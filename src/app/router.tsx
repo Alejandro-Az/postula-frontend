@@ -25,6 +25,7 @@ const SecurityPage = lazy(() => import('@/pages/SecurityPage'));
 const UsersPage = lazy(() => import('@/pages/UsersPage'));
 const VerifyEmailPage = lazy(() => import('@/pages/VerifyEmailPage'));
 const AuditLogsPage = lazy(() => import('@/pages/AuditLogsPage'));
+const PoliciesPage = lazy(() => import('@/pages/PoliciesPage'));
 
 const AppRouter: React.FC = () => {
   return (
@@ -89,6 +90,17 @@ const AppRouter: React.FC = () => {
                 }
               >
                 <Route path="security" element={<SecurityPage />} />
+              </Route>
+
+              <Route
+                element={
+                  <PermissionRoute
+                    permission="admin.policies.view"
+                    redirectTo="/dashboard/forbidden"
+                  />
+                }
+              >
+                <Route path="policies" element={<PoliciesPage />} />
               </Route>
             </Route>
           </Route>

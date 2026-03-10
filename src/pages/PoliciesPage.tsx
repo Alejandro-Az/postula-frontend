@@ -24,9 +24,15 @@ function formatGroupLabel(group: string): string {
         .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-function formatRules(rules: string[] | string | null): string {
+function formatRules(rules: unknown): string {
     if (!rules) return '-';
-    return Array.isArray(rules) ? rules.join(', ') : rules;
+    if (Array.isArray(rules)) return rules.join(', ');
+    if (typeof rules === 'object') {
+        return Object.entries(rules)
+            .map(([k, v]) => `${k}:${v}`)
+            .join(', ');
+    }
+    return String(rules);
 }
 
 function normalizeDisplayValue(value: PolicyValue, redacted: boolean): string {
@@ -81,13 +87,15 @@ function parseArrayDraft(raw: string, currentValue: PolicyValue): PolicyValue {
     return lines;
 }
 
+const CONCURRENT_CONFLICT_CODES = new Set<string>([
+    'PRECONDITION_FAILED',
+    'POLICY_CONFLICT',
+    'POLICY_VERSION_MISMATCH',
+    'VERSION_CONFLICT',
+]);
+
 function isConcurrentConflictCode(code: string): boolean {
-    return [
-        'PRECONDITION_FAILED',
-        'POLICY_CONFLICT',
-        'POLICY_VERSION_MISMATCH',
-        'VERSION_CONFLICT',
-    ].includes(code);
+    return CONCURRENT_CONFLICT_CODES.has(code);
 }
 
 const PoliciesPage: React.FC = () => {
