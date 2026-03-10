@@ -1,44 +1,44 @@
-## Summary
+## Resumen (Summary)
 
-- What problem does this PR solve?
-- What behavior changed?
+- ¿Qué problema resuelve esta PR?
+- ¿Qué comportamiento cambió?
 
-## Why This Approach
+## Por qué este Enfoque (Why This Approach)
 
-- Why does this implementation fit the current project architecture?
-- What alternatives were considered and why were they not chosen?
+- ¿Por qué esta implementación encaja en la arquitectura actual del proyecto?
+- ¿Qué alternativas se consideraron y por qué no se eligieron?
 
-## Scope
+## Alcance (Scope)
 
-- In scope:
-- Out of scope:
+- Dentro del alcance:
+- Fuera del alcance:
 
-## Checklist
+## Lista de Verificación (Checklist)
 
-- [ ] `coincide con el proyecto?`
-- [ ] `por qué hacerlo de esta manera?`
-- [ ] `puedo hacerlo mejor sin sobreingenieria?`
-- [ ] `debo revisar mi codigo antes de implementarlo?`
-- [ ] `bajo este contexto, es correcto lo que estamos implementando?`
+- [ ] ¿Coincide con el proyecto?
+- [ ] ¿Por qué hacerlo de esta manera? (Justificación técnica)
+- [ ] ¿Puedo hacerlo mejor sin sobreingeniería?
+- [ ] ¿Debo revisar mi código antes de implementarlo?
+- [ ] Bajo este contexto, ¿es correcto lo que estamos implementando?
 
-## Validation
+## Validación
 
 - [ ] `npm run lint`
 - [ ] `npm run build`
-- [ ] Manual smoke paths covered
+- [ ] Rutas críticas (smoke paths) manuales cubiertas
 
-## Regression Risk
+## Riesgo de Regresión
 
-- Risk level: `Low | Medium | High`
-- Potential regressions:
-- Mitigation:
+- Nivel de riesgo: `Bajo | Medio | Alto`
+- Regresiones potenciales:
+- Mitigación:
 
-## QA Notes
+## Notas de QA
 
-- Test data/setup:
-- Screens or recordings (if UI):
-- Edge cases validated:
+- Datos de prueba / configuración necesaria:
+- Capturas de pantalla o grabaciones (si hay cambios en la UI):
+- Casos de borde validados:
 
-## Rollback Plan
+## Plan de Rollback
 
-- How to safely rollback if needed:
+- Cómo revertir los cambios de forma segura si es necesario:

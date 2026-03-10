@@ -3,18 +3,31 @@
 
 @theme {
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  /* ── Paleta core (editar estas para adaptar branding) ── */
   --color-kf-gold: #C9A84C;
   --color-kf-jade: #1AAE7A;
   --color-kf-dark: #080C10;
   --color-kf-warm-white: #F0EDE6;
   --color-kf-muted: #7A8394;
+
+  /* ── Superficies ── */
+  --color-kf-bg-deep: #05080B;
+  --color-kf-bg-input: #0D1318;
+  --color-kf-bg-card: rgba(8, 12, 16, 0.88);
+
+  /* ── Bordes ── */
+  --color-kf-border: rgba(201, 168, 76, 0.18);
+  --color-kf-border-subtle: rgba(201, 168, 76, 0.20);
+
+  /* ── Radios ── */
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
 }
 
 body {
-  background-color: #080C10;
-  color: #F0EDE6;
+  background-color: var(--color-kf-dark);
+  color: var(--color-kf-warm-white);
   font-family: "Outfit", sans-serif;
   min-height: 100vh;
   margin: 0;
@@ -35,8 +48,8 @@ body::before {
 
 .glass-card {
   border-radius: 0.75rem;
-  border: 1px solid rgba(201, 168, 76, 0.18);
-  background-color: rgba(8, 12, 16, 0.88);
+  border: 1px solid var(--color-kf-border);
+  background-color: var(--color-kf-bg-card);
   padding: 1.5rem;
   backdrop-filter: none;
 }
@@ -46,11 +59,11 @@ body::before {
   align-items: center;
   justify-content: center;
   border-radius: 0.5rem;
-  border: 1px solid #C9A84C;
-  background-color: rgba(201, 168, 76, 0.2);
+  border: 1px solid var(--color-kf-gold);
+  background-color: color-mix(in srgb, var(--color-kf-gold) 20%, transparent);
   padding: 0.75rem 1.5rem;
   font-weight: 600;
-  color: #C9A84C;
+  color: var(--color-kf-gold);
   /* FIX 3: Evitar transition: all */
   transition: background-color 0.2s, box-shadow 0.2s;
   cursor: pointer;
@@ -66,18 +79,18 @@ body::before {
   align-items: center;
   justify-content: center;
   border-radius: 0.5rem;
-  border: 1px solid rgba(201, 168, 76, 0.5);
+  border: 1px solid color-mix(in srgb, var(--color-kf-gold) 50%, transparent);
   background-color: transparent;
   padding: 0.75rem 1.5rem;
   font-weight: 600;
-  color: #F0EDE6;
+  color: var(--color-kf-warm-white);
   transition: border-color 0.2s, background-color 0.2s;
   cursor: pointer;
 }
 
 .btn-outline-gold:hover {
-  border-color: #C9A84C;
-  background-color: rgba(201, 168, 76, 0.1);
+  border-color: var(--color-kf-gold);
+  background-color: color-mix(in srgb, var(--color-kf-gold) 10%, transparent);
 }
 
 .badge-active {
@@ -108,14 +121,14 @@ body::before {
   gap: 0.75rem;
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
-  color: #7A8394;
+  color: var(--color-kf-muted);
   transition: background-color 0.2s, color 0.2s;
   cursor: pointer;
 }
 
 .sidebar-item:hover {
-  background-color: rgba(201, 168, 76, 0.1);
-  color: #F0EDE6;
+  background-color: color-mix(in srgb, var(--color-kf-gold) 10%, transparent);
+  color: var(--color-kf-warm-white);
 }
 
 .sidebar-item-active {
@@ -123,11 +136,11 @@ body::before {
   align-items: center;
   gap: 0.75rem;
   border-radius: 0.5rem;
-  border-right: 4px solid #C9A84C;
-  background-color: rgba(201, 168, 76, 0.2);
+  border-right: 4px solid var(--color-kf-gold);
+  background-color: color-mix(in srgb, var(--color-kf-gold) 20%, transparent);
   padding: 0.75rem 1rem;
-  color: #F0EDE6;
-  box-shadow: 0 0 16px rgba(201, 168, 76, 0.3);
+  color: var(--color-kf-warm-white);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-kf-gold) 30%, transparent);
   cursor: pointer;
 }
 
@@ -139,17 +152,17 @@ body::before {
 .kf-input {
   width: 100%;
   border-radius: 0.5rem;
-  border: 1px solid rgba(201, 168, 76, 0.25);
-  background-color: #0D1318;
+  border: 1px solid color-mix(in srgb, var(--color-kf-gold) 25%, transparent);
+  background-color: var(--color-kf-bg-input);
   padding: 0.75rem 1rem;
-  color: #F0EDE6;
+  color: var(--color-kf-warm-white);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .kf-input:focus {
-  border-color: #C9A84C;
+  border-color: var(--color-kf-gold);
   outline: none;
-  box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-kf-gold) 20%, transparent);
 }
 
 /* Base utility classes for React components */

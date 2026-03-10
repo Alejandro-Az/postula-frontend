@@ -27,6 +27,7 @@ import Input from '@/components/ui/Input';
 import Modal from '@/components/ui/Modal';
 import Select from '@/components/ui/Select';
 import Tooltip from '@/components/ui/Tooltip';
+import TableSkeleton from '@/components/feedback/TableSkeleton';
 
 import {
     createUser,
@@ -653,14 +654,12 @@ const UsersPage: React.FC = () => {
                         <tbody>
                             {isLoadingUsers ? (
                                 <tr>
-                                    <td
-                                        colSpan={columns.length}
-                                        className="px-6 py-12 text-center text-[#7A8394]"
-                                    >
-                                        <div className="flex items-center justify-center gap-3">
-                                            <Loader2 size={18} className="animate-spin text-[#C9A84C]" />
-                                            Loading users...
-                                        </div>
+                                    <td colSpan={columns.length} className="p-0">
+                                        <TableSkeleton
+                                            rows={5}
+                                            columns={columns.length}
+                                            srLabel="Cargando usuarios..."
+                                        />
                                     </td>
                                 </tr>
                             ) : users.length === 0 ? (
