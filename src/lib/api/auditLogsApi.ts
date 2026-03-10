@@ -1,9 +1,7 @@
 // src/lib/api/auditLogsApi.ts
 
-import { apiRequest } from '@/lib/apiClient';
-import type { ApiResult, PaginatedData } from '@/lib/apiClient';
-
-// ── Types (aligned with AuditLogResource) ──────────────────────────
+import { apiRequest, buildQueryString } from '@/lib/apiClient';
+import type { ApiResult, PaginatedData } from '@/lib/types/api';
 
 export interface AuditLog {
     id: number;
@@ -33,17 +31,17 @@ export interface AuditLogsFilters {
     per_page?: number;
 }
 
-// ── API calls ──────────────────────────────────────────────────────
-
-export const getAuditLogs = (filters: AuditLogsFilters = {}): Promise<ApiResult<PaginatedData<AuditLog>>> => {
-    const params = new URLSearchParams();
-    if (filters.user_id) params.set('user_id', filters.user_id);
-    if (filters.action) params.set('action', filters.action);
-    if (filters.q) params.set('q', filters.q);
-    if (filters.from) params.set('from', filters.from);
-    if (filters.to) params.set('to', filters.to);
-    if (filters.page) params.set('page', String(filters.page));
-    if (filters.per_page) params.set('per_page', String(filters.per_page));
-    const qs = params.toString();
-    return apiRequest<PaginatedData<AuditLog>>(`/admin/audit-logs${qs ? `?${qs}` : ''}`);
-};
+export const getAuditLogs = (
+    filters: AuditLogsFilters = {},
+): Promise<ApiResult<PaginatedData<AuditLog>>> =>
+    apiRequest<PaginatedData<AuditLog>>(
+        `/admin/audit-logs${buildQueryString({
+            user_id: filters.user_id,
+            action: filters.action,
+            q: filters.q,
+            from: filters.from,
+            to: filters.to,
+            page: filters.page,
+            per_page: filters.per_page,
+        })}`,
+    );

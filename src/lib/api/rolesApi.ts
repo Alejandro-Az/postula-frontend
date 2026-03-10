@@ -1,65 +1,86 @@
 // src/lib/api/rolesApi.ts
 
-import { apiRequest } from '@/lib/apiClient';
-import type { ApiResult, PaginatedData } from '@/lib/apiClient';
-
-// ── Types (aligned with RoleResource) ──────────────────────────────
+import { apiRequest, buildQueryString } from '@/lib/apiClient';
+import type { ApiResult, PaginatedData } from '@/lib/types/api';
 
 export interface Role {
     id: number;
     name: string;
-    guard_name: string;
-    permissions?: string[];
-    created_at: string;
-    updated_at: string;
+    guard_name?: string | null;
+    created_at?: string | null;
+    updated_at?: string | null;
+    permissions: string[];
 }
 
-export interface RolesFilters {
-    q?: string;
+export interface GetRolesParams {
     page?: number;
     per_page?: number;
+    q?: string;
 }
 
-// ── API calls ──────────────────────────────────────────────────────
+export interface CreateRolePayload {
+    name: string;
+    permissions?: string[];
+}
 
-export const getRoles = (filters: RolesFilters = {}): Promise<ApiResult<PaginatedData<Role>>> => {
-    const params = new URLSearchParams();
-    if (filters.q) params.set('q', filters.q);
-    if (filters.page) params.set('page', String(filters.page));
-    if (filters.per_page) params.set('per_page', String(filters.per_page));
-    const qs = params.toString();
-    return apiRequest<PaginatedData<Role>>(`/admin/roles${qs ? `?${qs}` : ''}`);
-};
+export interface UpdateRolePayload {
+    name?: string;
+}
 
-/** Get all roles (single page with large per_page) — useful for dropdowns */
-export const getAllRoles = (): Promise<ApiResult<PaginatedData<Role>>> =>
-    getRoles({ per_page: 100 });
+export interface SyncPermissionsPayload {
+    permissions: string[];
+}
+
+export interface DeleteRoleResponse {
+    message?: string;
+    deleted?: boolean;
+}
+
+export const getRoles = (
+    params: GetRolesParams = {},
+): Promise<ApiResult<PaginatedData<Role>>> =>
+    apiRequest<PaginatedData<Role>>(
+        `/admin/roles${buildQueryString({
+            page: params.page,
+            per_page: params.per_page,
+            q: params.q,
+        })}`,
+    );
 
 export const getRole = (id: number): Promise<ApiResult<Role>> =>
     apiRequest<Role>(`/admin/roles/${id}`);
 
-export const createRole = (data: { name: string }): Promise<ApiResult<Role>> =>
+export const createRole = (
+    payload: CreateRolePayload,
+): Promise<ApiResult<Role>> =>
     apiRequest<Role>('/admin/roles', {
         method: 'POST',
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
     });
 
-export const updateRole = (id: number, data: { name: string }): Promise<ApiResult<Role>> =>
+export const updateRole = (
+    id: number,
+    payload: UpdateRolePayload,
+): Promise<ApiResult<Role>> =>
     apiRequest<Role>(`/admin/roles/${id}`, {
         method: 'PATCH',
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
     });
 
-export const deleteRole = (id: number): Promise<ApiResult<{ message: string }>> =>
-    apiRequest<{ message: string }>(`/admin/roles/${id}`, {
+export const deleteRole = (
+    id: number,
+): Promise<ApiResult<DeleteRoleResponse>> =>
+    apiRequest<DeleteRoleResponse>(`/admin/roles/${id}`, {
         method: 'DELETE',
     });
 
 export const syncPermissions = (
     roleId: number,
-    permissions: string[],
+    permissionNames: string[],
 ): Promise<ApiResult<Role>> =>
     apiRequest<Role>(`/admin/roles/${roleId}/permissions`, {
         method: 'PUT',
-        body: JSON.stringify({ permissions }),
+        body: JSON.stringify({
+            permissions: permissionNames,
+        } satisfies SyncPermissionsPayload),
     });

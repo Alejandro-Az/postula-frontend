@@ -21,14 +21,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                 ref={ref}
                 className={cn(
                     variants[variant],
-                    // CSS transform para el efecto hover/active — sin JS overhead
                     !disabled && 'hover:scale-[1.02] active:scale-[0.98]',
                     'transform transition-transform duration-100',
                     disabled && 'opacity-50 cursor-not-allowed',
                     className
                 )}
                 disabled={disabled}
-                style={{ willChange: 'transform' }}
                 {...props}
             >
                 {children}

@@ -23,6 +23,7 @@ export interface ApiSuccessResult<T> {
     data: T;
     error: null;
     retryAfter: null;
+    etag?: string | null;
 }
 
 export interface ApiErrorResult {
@@ -30,6 +31,7 @@ export interface ApiErrorResult {
     data: null;
     error: ApiError;
     retryAfter: number | null;
+    etag?: string | null;
 }
 
 export type ApiResult<T> = ApiSuccessResult<T> | ApiErrorResult;

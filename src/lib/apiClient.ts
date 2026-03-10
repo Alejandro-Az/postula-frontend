@@ -195,6 +195,7 @@ export async function apiRequest<T>(
             data: null,
             error: apiError,
             retryAfter: null,
+            etag: response.headers.get('ETag'),
         };
     }
 
@@ -211,6 +212,7 @@ export async function apiRequest<T>(
             data: null,
             error: apiError,
             retryAfter,
+            etag: response.headers.get('ETag'),
         };
     }
 
@@ -220,6 +222,7 @@ export async function apiRequest<T>(
             data: null as unknown as T,
             error: null,
             retryAfter: null,
+            etag: response.headers.get('ETag'),
         };
     }
 
@@ -242,5 +245,6 @@ export async function apiRequest<T>(
         data,
         error: null,
         retryAfter: null,
+        etag: response.headers.get('ETag'),
     };
 }

@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+// src/pages/UsersPage.tsx
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,184 +10,562 @@ import {
     flexRender,
 } from '@tanstack/react-table';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Edit, Trash2, Plus, Search, ChevronLeft, ChevronRight } from 'lucide-react';
-import { toast } from 'sonner';
-import Modal from '@/components/ui/Modal';
-import Input from '@/components/ui/Input';
-import Tooltip from '@/components/ui/Tooltip';
-import Button from '@/components/ui/Button';
-import Badge from '@/components/ui/Badge';
-import Select from '@/components/ui/Select';
 import {
-    getUsers,
+    ChevronLeft,
+    ChevronRight,
+    Edit,
+    Loader2,
+    Plus,
+    Search,
+    Trash2,
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+import Badge from '@/components/ui/Badge';
+import Button from '@/components/ui/Button';
+import Input from '@/components/ui/Input';
+import Modal from '@/components/ui/Modal';
+import Select from '@/components/ui/Select';
+import Tooltip from '@/components/ui/Tooltip';
+
+import {
     createUser,
-    updateUser,
     deleteUser,
+    getUsers,
+    updateUser,
+    type CreateUserPayload,
+    type UpdateUserPayload,
     type User,
-    type UsersFilters,
+    type UserStatus,
 } from '@/lib/api/usersApi';
-import { getAllRoles, type Role } from '@/lib/api/rolesApi';
+import { getRoles, type Role } from '@/lib/api/rolesApi';
 
-const createUserSchema = z.object({
-    name: z.string().min(2, 'Name must be at least 2 characters'),
-    email: z.string().email('Invalid email address'),
-    password: z.string().min(8, 'Password must be at least 8 characters'),
-    username: z.string().min(3, 'Username must be at least 3 characters').optional().or(z.literal('')),
-    role: z.string().optional(),
-});
+const createUserSchema = z
+    .object({
+        name: z.string().min(2, 'Name must be at least 2 characters'),
+        email: z.string().email('Invalid email address'),
+        username: z
+            .string()
+            .trim()
+            .optional()
+            .or(z.literal('')),
+        status: z.enum(['active', 'pending', 'suspended']),
+        password: z.string().min(8, 'Password must be at least 8 characters'),
+        password_confirmation: z.string().min(8, 'Please confirm the password'),
+        role_name: z.string().optional().or(z.literal('')),
+    })
+    .refine((data) => data.password === data.password_confirmation, {
+        message: 'Passwords do not match',
+        path: ['password_confirmation'],
+    });
 
-const updateUserSchema = z.object({
-    name: z.string().min(2, 'Name must be at least 2 characters'),
-    email: z.string().email('Invalid email address'),
-    username: z.string().min(3, 'Username must be at least 3 characters').optional().or(z.literal('')),
-    role: z.string().optional(),
-    status: z.string().optional(),
-});
+const updateUserSchema = z
+    .object({
+        name: z.string().min(2, 'Name must be at least 2 characters'),
+        email: z.string().email('Invalid email address'),
+        username: z
+            .string()
+            .trim()
+            .optional()
+            .or(z.literal('')),
+        status: z.enum(['active', 'pending', 'suspended']),
+        password: z
+            .string()
+            .optional()
+            .or(z.literal('')),
+        password_confirmation: z
+            .string()
+            .optional()
+            .or(z.literal('')),
+        role_name: z.string().optional().or(z.literal('')),
+    })
+    .refine(
+        (data) => {
+            const password = data.password?.trim() ?? '';
+            const confirmation = data.password_confirmation?.trim() ?? '';
+
+            if (!password && !confirmation) {
+                return true;
+            }
+
+            return password.length >= 8 && password === confirmation;
+        },
+        {
+            message: 'Passwords must match and be at least 8 characters',
+            path: ['password_confirmation'],
+        },
+    );
 
 type CreateFormValues = z.infer<typeof createUserSchema>;
 type UpdateFormValues = z.infer<typeof updateUserSchema>;
 
+const STATUS_OPTIONS: Array<{ label: string; value: UserStatus }> = [
+    { label: 'Active', value: 'active' },
+    { label: 'Pending', value: 'pending' },
+    { label: 'Suspended', value: 'suspended' },
+];
+
+function getStatusBadgeVariant(status: string): 'active' | 'warning' | 'suspended' {
+    if (status === 'active') return 'active';
+    if (status === 'pending') return 'warning';
+    return 'suspended';
+}
+
+function mapValidationErrorsToCreateForm(
+    details: Record<string, string[]> | null,
+    setError: ReturnType<typeof useForm<CreateFormValues>>['setError'],
+) {
+    if (!details) return;
+
+    if (details.name?.[0]) {
+        setError('name', { message: details.name[0] });
+    }
+
+    if (details.email?.[0]) {
+        setError('email', { message: details.email[0] });
+    }
+
+    if (details.username?.[0]) {
+        setError('username', { message: details.username[0] });
+    }
+
+    if (details.status?.[0]) {
+        setError('status', { message: details.status[0] });
+    }
+
+    if (details.password?.[0]) {
+        setError('password', { message: details.password[0] });
+    }
+
+    if (details.password_confirmation?.[0]) {
+        setError('password_confirmation', {
+            message: details.password_confirmation[0],
+        });
+    }
+
+    const roleError = details.roles?.[0] ?? details['roles.0']?.[0];
+    if (roleError) {
+        setError('role_name', { message: roleError });
+    }
+}
+
+function mapValidationErrorsToUpdateForm(
+    details: Record<string, string[]> | null,
+    setError: ReturnType<typeof useForm<UpdateFormValues>>['setError'],
+) {
+    if (!details) return;
+
+    if (details.name?.[0]) {
+        setError('name', { message: details.name[0] });
+    }
+
+    if (details.email?.[0]) {
+        setError('email', { message: details.email[0] });
+    }
+
+    if (details.username?.[0]) {
+        setError('username', { message: details.username[0] });
+    }
+
+    if (details.status?.[0]) {
+        setError('status', { message: details.status[0] });
+    }
+
+    if (details.password?.[0]) {
+        setError('password', { message: details.password[0] });
+    }
+
+    if (details.password_confirmation?.[0]) {
+        setError('password_confirmation', {
+            message: details.password_confirmation[0],
+        });
+    }
+
+    const roleError = details.roles?.[0] ?? details['roles.0']?.[0];
+    if (roleError) {
+        setError('role_name', { message: roleError });
+    }
+}
+
 const UsersPage: React.FC = () => {
-    // ── State ───────────────────────────────────────────────
     const [users, setUsers] = useState<User[]>([]);
     const [roles, setRoles] = useState<Role[]>([]);
+
+    const [isLoadingUsers, setIsLoadingUsers] = useState(true);
     const [isLoadingRoles, setIsLoadingRoles] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Pagination
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalUsers, setTotalUsers] = useState(0);
-    const [perPage] = useState(15);
+    const perPage = 15;
 
-    // Filters
     const [searchQuery, setSearchQuery] = useState('');
-    const [statusFilter, setStatusFilter] = useState('');
-    const [searchTimeout, setSearchTimeout] = useState<ReturnType<typeof setTimeout> | null>(null);
+    const [statusFilter, setStatusFilter] = useState<UserStatus | ''>('');
+    const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const searchInputRef = useRef<HTMLInputElement>(null);
 
-    // Modal
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
+    const [isDeletingUserId, setIsDeletingUserId] = useState<string | null>(null);
 
     const createForm = useForm<CreateFormValues>({
         resolver: zodResolver(createUserSchema),
+        defaultValues: {
+            name: '',
+            email: '',
+            username: '',
+            status: 'active',
+            password: '',
+            password_confirmation: '',
+            role_name: '',
+        },
     });
 
     const updateForm = useForm<UpdateFormValues>({
         resolver: zodResolver(updateUserSchema),
+        defaultValues: {
+            name: '',
+            email: '',
+            username: '',
+            status: 'active',
+            password: '',
+            password_confirmation: '',
+            role_name: '',
+        },
     });
 
-    // ── Fetch data ──────────────────────────────────────────
+    useEffect(() => {
+        return () => {
+            if (searchTimeoutRef.current) {
+                clearTimeout(searchTimeoutRef.current);
+            }
+        };
+    }, []);
+
     const fetchUsers = useCallback(
-        async (filters: UsersFilters = {}) => {
-            setIsLoading(true);
-            const result = await getUsers({
-                page: filters.page ?? currentPage,
-                per_page: perPage,
-                q: 'q' in filters ? filters.q : (searchQuery || undefined),
-                status: 'status' in filters ? filters.status : (statusFilter || undefined),
+        async () => {
+            setIsLoadingUsers(true);
+
+            try {
+                const result = await getUsers({
+                    page: currentPage,
+                    per_page: perPage,
+                    q: searchQuery || undefined,
+                    status: statusFilter || undefined,
+                });
+
+            if (!result.ok) {
+                toast.error(result.error.message || 'Unable to load users.');
+                return;
+            }
+
+            setUsers(result.data.data);
+            setCurrentPage(result.data.meta.current_page);
+            setTotalPages(result.data.meta.last_page);
+            setTotalUsers(result.data.meta.total);
+        } finally {
+            setIsLoadingUsers(false);
+        }
+    }, [currentPage, perPage, searchQuery, statusFilter]);
+
+    const fetchRoles = useCallback(async () => {
+        setIsLoadingRoles(true);
+
+        try {
+            const result = await getRoles({
+                page: 1,
+                per_page: 100,
             });
 
-            if (result.ok) {
-                setUsers(result.data.data);
-                setTotalPages(result.data.meta.last_page);
-                setTotalUsers(result.data.meta.total);
-                setCurrentPage(result.data.meta.current_page);
-            } else {
-                toast.error(result.error.message);
+            if (!result.ok) {
+                toast.error(result.error.message || 'Unable to load roles.');
+                return;
             }
-            setIsLoading(false);
-        },
-        [currentPage, perPage, searchQuery, statusFilter],
-    );
+
+            setRoles(result.data.data);
+        } finally {
+            setIsLoadingRoles(false);
+        }
+    }, []);
 
     useEffect(() => {
-        fetchUsers();
-        // Load roles for dropdown
-        setIsLoadingRoles(true);
-        getAllRoles().then((res) => {
-            if (res.ok) setRoles(res.data.data);
-            setIsLoadingRoles(false);
-        });
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+        void fetchUsers();
+    }, [fetchUsers]);
 
-    // Debounced search
+    useEffect(() => {
+        void fetchRoles();
+    }, [fetchRoles]);
+
     const handleSearchChange = (value: string) => {
-        setSearchQuery(value);
-        if (searchTimeout) clearTimeout(searchTimeout);
-        const timeout = setTimeout(() => {
+        if (searchTimeoutRef.current) {
+            clearTimeout(searchTimeoutRef.current);
+        }
+
+        searchTimeoutRef.current = setTimeout(() => {
+            setSearchQuery(value);
             setCurrentPage(1);
-            fetchUsers({ q: value || undefined, page: 1 });
-        }, 400);
-        setSearchTimeout(timeout);
+        }, 300);
     };
 
-    const handleStatusFilter = (value: string) => {
-        setStatusFilter(value);
-        setCurrentPage(1);
-        fetchUsers({ status: value || undefined, page: 1 });
+    const roleOptions = useMemo(
+        () => roles.map((role) => ({ label: role.name, value: role.name })),
+        [roles],
+    );
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setEditingUser(null);
+        setIsSubmitting(false);
+        createForm.reset();
+        updateForm.reset();
     };
 
-    // ── Table ───────────────────────────────────────────────
-    const columns: ColumnDef<User>[] = [
-        {
-            accessorKey: 'name',
-            header: 'Name',
-            cell: ({ row }) => (
-                <div>
-                    <p className="font-medium text-[#F0EDE6]">{row.original.name}</p>
-                    <p className="text-xs text-[#7A8394]">{row.original.email}</p>
-                </div>
-            ),
-        },
-        {
-            accessorKey: 'username',
-            header: 'Username',
-        },
-        {
-            accessorKey: 'role',
-            header: 'Role',
-            cell: ({ getValue }) => (
-                <span className="text-[#C9A84C]">{(getValue() as string) || '—'}</span>
-            ),
-        },
-        {
-            accessorKey: 'status',
-            header: 'Status',
-            cell: ({ getValue }) => (
-                <Badge variant={getValue() === 'active' ? 'active' : 'suspended'}>
-                    {getValue() as string}
-                </Badge>
-            ),
-        },
-        {
-            id: 'actions',
-            header: 'Actions',
-            cell: ({ row }) => (
-                <div className="flex space-x-2">
-                    <Tooltip content="Edit user">
-                        <button
-                            onClick={() => handleEdit(row.original)}
-                            className="text-[#C9A84C] transition-colors hover:text-[#C9A84C]/80 cursor-pointer"
-                        >
-                            <Edit size={18} />
-                        </button>
-                    </Tooltip>
-                    <Tooltip content="Delete user">
-                        <button
-                            onClick={() => handleDelete(row.original.id)}
-                            className="text-red-400 transition-colors hover:text-red-500 cursor-pointer"
-                        >
-                            <Trash2 size={18} />
-                        </button>
-                    </Tooltip>
-                </div>
-            ),
-        },
-    ];
+    const handleCreate = () => {
+        setEditingUser(null);
+        createForm.reset({
+            name: '',
+            email: '',
+            username: '',
+            status: 'active',
+            password: '',
+            password_confirmation: '',
+            role_name: '',
+        });
+        setIsModalOpen(true);
+    };
 
-    // eslint-disable-next-line
+    const handleEdit = useCallback((user: User) => {
+        setEditingUser(user);
+
+        updateForm.reset({
+            name: user.name,
+            email: user.email,
+            username: user.username ?? '',
+            status: (user.status as UserStatus) || 'active',
+            password: '',
+            password_confirmation: '',
+            role_name: user.roles?.[0] ?? '',
+        });
+
+        setIsModalOpen(true);
+    }, [updateForm]);
+
+    const handleDelete = useCallback(async (id: string) => {
+        const confirmed = window.confirm(
+            'This will permanently delete the user. Continue?',
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        setIsDeletingUserId(id);
+
+        try {
+            const result = await deleteUser(id);
+
+            if (!result.ok) {
+                toast.error(result.error.message || 'Unable to delete user.');
+                return;
+            }
+
+            toast.success('User deleted successfully.');
+
+            if (users.length === 1 && currentPage > 1) {
+                setCurrentPage((prev) => prev - 1);
+                return;
+            }
+
+            await fetchUsers();
+        } finally {
+            setIsDeletingUserId(null);
+        }
+    }, [users.length, currentPage, fetchUsers]);
+
+    const onCreateSubmit = async (data: CreateFormValues) => {
+        setIsSubmitting(true);
+
+        try {
+            const payload: CreateUserPayload = {
+                name: data.name.trim(),
+                email: data.email.trim(),
+                username: data.username?.trim() ? data.username.trim() : undefined,
+                status: data.status,
+                password: data.password,
+                password_confirmation: data.password_confirmation,
+                roles: data.role_name ? [data.role_name] : [],
+            };
+
+            const result = await createUser(payload);
+
+            if (!result.ok) {
+                if (result.error.code === 'VALIDATION_ERROR') {
+                    mapValidationErrorsToCreateForm(
+                        result.error.details as Record<string, string[]> | null,
+                        createForm.setError,
+                    );
+                    toast.error(result.error.message || 'Please check the form for errors.');
+                    return;
+                }
+
+                toast.error(result.error.message || 'Unable to create user.');
+                return;
+            }
+
+            toast.success('User created successfully.');
+            closeModal();
+
+            setCurrentPage(1);
+            setSearchQuery('');
+            setStatusFilter('');
+            
+            if (searchInputRef.current) {
+                searchInputRef.current.value = '';
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const onUpdateSubmit = async (data: UpdateFormValues) => {
+        if (!editingUser) return;
+
+        setIsSubmitting(true);
+
+        try {
+            const payload: UpdateUserPayload = {
+                name: data.name.trim(),
+                email: data.email.trim(),
+                username: data.username?.trim() ? data.username.trim() : undefined,
+                status: data.status,
+                roles: data.role_name ? [data.role_name] : [],
+            };
+
+            if (data.password?.trim()) {
+                payload.password = data.password.trim();
+                payload.password_confirmation = data.password_confirmation?.trim() || '';
+            }
+
+            const result = await updateUser(editingUser.id, payload);
+
+            if (!result.ok) {
+                if (result.error.code === 'VALIDATION_ERROR') {
+                    mapValidationErrorsToUpdateForm(
+                        result.error.details as Record<string, string[]> | null,
+                        updateForm.setError,
+                    );
+                    toast.error(result.error.message || 'Please check the form for errors.');
+                    return;
+                }
+
+                toast.error(result.error.message || 'Unable to update user.');
+                return;
+            }
+
+            toast.success('User updated successfully.');
+            closeModal();
+            await fetchUsers();
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const columns = useMemo<ColumnDef<User>[]>(
+        () => [
+            {
+                accessorKey: 'name',
+                header: 'User',
+                cell: ({ row }) => (
+                    <div>
+                        <p className="font-medium text-[#F0EDE6]">{row.original.name}</p>
+                        <p className="text-xs text-[#7A8394]">{row.original.email}</p>
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'username',
+                header: 'Username',
+                cell: ({ getValue }) => (
+                    <span className="text-[#7A8394]">
+                        {(getValue() as string | null | undefined) || '—'}
+                    </span>
+                ),
+            },
+            {
+                id: 'roles',
+                header: 'Roles',
+                cell: ({ row }) => (
+                    <span className="text-[#C9A84C]">
+                        {row.original.roles && row.original.roles.length > 0
+                            ? row.original.roles.join(', ')
+                            : '—'}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'status',
+                header: 'Status',
+                cell: ({ getValue }) => {
+                    const status = String(getValue() || 'unknown');
+
+                    return (
+                        <Badge variant={getStatusBadgeVariant(status)}>
+                            {status}
+                        </Badge>
+                    );
+                },
+            },
+            {
+                accessorKey: 'email_verified_at',
+                header: 'Email Verification',
+                cell: ({ getValue }) =>
+                    getValue() ? (
+                        <Badge variant="info">Verified</Badge>
+                    ) : (
+                        <Badge variant="warning">Pending</Badge>
+                    ),
+            },
+            {
+                id: 'actions',
+                header: 'Actions',
+                cell: ({ row }) => {
+                    const isDeleting = isDeletingUserId === row.original.id;
+
+                    return (
+                        <div className="flex items-center gap-3">
+                            <Tooltip content="Edit user">
+                                <button
+                                    type="button"
+                                    onClick={() => handleEdit(row.original)}
+                                    className="cursor-pointer text-[#C9A84C] transition-colors hover:text-[#E5C56B]"
+                                >
+                                    <Edit size={18} />
+                                </button>
+                            </Tooltip>
+
+                            <Tooltip content="Delete user">
+                                <button
+                                    type="button"
+                                    onClick={() => void handleDelete(row.original.id)}
+                                    disabled={isDeleting}
+                                    className="cursor-pointer text-red-400 transition-colors hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {isDeleting ? (
+                                        <Loader2 size={18} className="animate-spin" />
+                                    ) : (
+                                        <Trash2 size={18} />
+                                    )}
+                                </button>
+                            </Tooltip>
+                        </div>
+                    );
+                },
+            },
+        ],
+        [isDeletingUserId, handleEdit, handleDelete],
+    );
+
     const table = useReactTable({
         data: users,
         columns,
@@ -194,161 +574,101 @@ const UsersPage: React.FC = () => {
         pageCount: totalPages,
     });
 
-    // ── Handlers ────────────────────────────────────────────
-    const handleEdit = (user: User) => {
-        setEditingUser(user);
-        updateForm.reset({
-            name: user.name,
-            email: user.email,
-            username: user.username ?? '',
-            role: user.role ?? '',
-            status: user.status,
-        });
-        setIsModalOpen(true);
-    };
-
-    const handleDelete = async (id: string) => {
-        const result = await deleteUser(id);
-        if (result.ok) {
-            toast.success('User deleted successfully');
-            fetchUsers();
-        } else {
-            toast.error(result.error.message);
-        }
-    };
-
-    const handleCreate = () => {
-        setEditingUser(null);
-        createForm.reset({ name: '', email: '', username: '', password: '', role: '' });
-        setIsModalOpen(true);
-    };
-
-    const onCreateSubmit = async (data: CreateFormValues) => {
-        setIsSubmitting(true);
-        const payload: Parameters<typeof createUser>[0] = {
-            name: data.name,
-            email: data.email,
-            password: data.password,
-            role: data.role || undefined,
-        };
-        if (data.username && data.username.trim() !== '') {
-            payload.username = data.username.trim();
-        }
-
-        const result = await createUser(payload);
-
-        if (result.ok) {
-            toast.success('User created successfully');
-            setIsModalOpen(false);
-            fetchUsers();
-        } else {
-            if (result.error.code === 'VALIDATION_ERROR' && result.error.details) {
-                Object.entries(result.error.details).forEach(([field, msgs]) => {
-                    if (field in createUserSchema.shape) {
-                        createForm.setError(field as keyof CreateFormValues, { message: msgs[0] });
-                    }
-                });
-            } else {
-                toast.error(result.error.message);
-            }
-        }
-        setIsSubmitting(false);
-    };
-
-    const onUpdateSubmit = async (data: UpdateFormValues) => {
-        if (!editingUser) return;
-        setIsSubmitting(true);
-        const payload: Parameters<typeof updateUser>[1] = {
-            name: data.name,
-            email: data.email,
-            role: data.role || undefined,
-            status: data.status || undefined,
-        };
-        if (data.username && data.username.trim() !== '') {
-            payload.username = data.username.trim();
-        }
-
-        const result = await updateUser(editingUser.id, payload);
-
-        if (result.ok) {
-            toast.success('User updated successfully');
-            setIsModalOpen(false);
-            fetchUsers();
-        } else {
-            if (result.error.code === 'VALIDATION_ERROR' && result.error.details) {
-                Object.entries(result.error.details).forEach(([field, msgs]) => {
-                    if (field in updateUserSchema.shape) {
-                        updateForm.setError(field as keyof UpdateFormValues, { message: msgs[0] });
-                    }
-                });
-            } else {
-                toast.error(result.error.message);
-            }
-        }
-        setIsSubmitting(false);
-    };
+    const modalTitle = editingUser ? 'Edit User' : 'Create User';
 
     return (
-        <div>
-            <div className="mb-8 flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-[#F0EDE6]">Users Management</h1>
+        <div className="space-y-6">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold text-[#F0EDE6]">Users Management</h1>
+                    <p className="mt-2 text-sm text-[#7A8394]">
+                        Manage platform users, access status, and assigned roles.
+                    </p>
+                </div>
+
                 <Button variant="gold" onClick={handleCreate}>
                     <Plus size={20} className="mr-2" />
                     Create User
                 </Button>
             </div>
 
-            {/* Filters */}
-            <div className="glass-card mb-6 border-[#C9A84C]/20 p-6">
-                <div className="flex flex-wrap gap-4">
-                    <div className="relative flex-1 min-w-[200px]">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8394]" size={20} />
+            <div className="glass-card border-[#C9A84C]/20 p-6">
+                <div className="flex flex-col gap-4 lg:flex-row">
+                    <div className="relative flex-1">
+                        <Search
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8394]"
+                            size={18}
+                        />
                         <input
                             type="text"
+                            ref={searchInputRef}
+                            defaultValue={searchQuery}
+                            onChange={(event) => handleSearchChange(event.target.value)}
                             placeholder="Search by name, email, or username..."
-                            value={searchQuery}
-                            onChange={(e) => handleSearchChange(e.target.value)}
                             className="kf-input !pl-10"
                         />
                     </div>
-                    <select
-                        value={statusFilter}
-                        onChange={(e) => handleStatusFilter(e.target.value)}
-                        className="kf-input !w-48 appearance-none cursor-pointer"
-                    >
-                        <option value="">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="suspended">Suspended</option>
-                    </select>
+
+                    <div className="w-full lg:w-56">
+                        <select
+                            value={statusFilter}
+                            onChange={(event) => {
+                                setStatusFilter((event.target.value || '') as UserStatus | '');
+                                setCurrentPage(1);
+                            }}
+                            className="kf-input cursor-pointer appearance-none"
+                        >
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="pending">Pending</option>
+                            <option value="suspended">Suspended</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
-            {/* Table */}
             <div className="glass-card overflow-hidden border-[#C9A84C]/20">
                 <div className="overflow-x-auto">
                     <table className="w-full">
                         <thead className="border-b border-[#C9A84C]/20 bg-[#080C10]/50">
-                            <tr>
-                                {table.getHeaderGroups()[0].headers.map((header) => (
-                                    <th
-                                        key={header.id}
-                                        className="px-6 py-4 text-left text-sm font-semibold text-[#F0EDE6]"
-                                    >
-                                        {flexRender(header.column.columnDef.header, header.getContext())}
-                                    </th>
-                                ))}
-                            </tr>
+                            {table.getHeaderGroups().map((headerGroup) => (
+                                <tr key={headerGroup.id}>
+                                    {headerGroup.headers.map((header) => (
+                                        <th
+                                            key={header.id}
+                                            className="px-6 py-4 text-left text-sm font-semibold text-[#F0EDE6]"
+                                        >
+                                            {header.isPlaceholder
+                                                ? null
+                                                : flexRender(
+                                                    header.column.columnDef.header,
+                                                    header.getContext(),
+                                                )}
+                                        </th>
+                                    ))}
+                                </tr>
+                            ))}
                         </thead>
+
                         <tbody>
-                            {isLoading ? (
+                            {isLoadingUsers ? (
                                 <tr>
-                                    <td colSpan={columns.length} className="px-6 py-12 text-center text-[#7A8394]">
-                                        Loading...
+                                    <td
+                                        colSpan={columns.length}
+                                        className="px-6 py-12 text-center text-[#7A8394]"
+                                    >
+                                        <div className="flex items-center justify-center gap-3">
+                                            <Loader2 size={18} className="animate-spin text-[#C9A84C]" />
+                                            Loading users...
+                                        </div>
                                     </td>
                                 </tr>
                             ) : users.length === 0 ? (
                                 <tr>
-                                    <td colSpan={columns.length} className="px-6 py-12 text-center text-[#7A8394]">
+                                    <td
+                                        colSpan={columns.length}
+                                        className="px-6 py-12 text-center text-[#7A8394]"
+                                    >
                                         No users found.
                                     </td>
                                 </tr>
@@ -356,11 +676,20 @@ const UsersPage: React.FC = () => {
                                 table.getRowModel().rows.map((row, index) => (
                                     <tr
                                         key={row.id}
-                                        className={`transition-all hover:bg-[#C9A84C]/5 ${index % 2 === 0 ? 'bg-transparent' : 'bg-[#080C10]/30'}`}
+                                        className={`transition-colors hover:bg-[#C9A84C]/5 ${index % 2 === 0
+                                            ? 'bg-transparent'
+                                            : 'bg-[#080C10]/25'
+                                            }`}
                                     >
                                         {row.getVisibleCells().map((cell) => (
-                                            <td key={cell.id} className="px-6 py-4 text-sm text-[#F0EDE6]">
-                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                            <td
+                                                key={cell.id}
+                                                className="px-6 py-4 text-sm text-[#F0EDE6]"
+                                            >
+                                                {flexRender(
+                                                    cell.column.columnDef.cell,
+                                                    cell.getContext(),
+                                                )}
                                             </td>
                                         ))}
                                     </tr>
@@ -370,34 +699,29 @@ const UsersPage: React.FC = () => {
                     </table>
                 </div>
 
-                {/* Pagination */}
-                <div className="flex items-center justify-between border-t border-[#C9A84C]/20 p-4">
+                <div className="flex flex-col gap-4 border-t border-[#C9A84C]/20 p-4 md:flex-row md:items-center md:justify-between">
                     <p className="text-sm text-[#7A8394]">
                         {totalUsers > 0
                             ? `Page ${currentPage} of ${totalPages} — ${totalUsers} total users`
                             : 'No results'}
                     </p>
-                    <div className="flex space-x-2">
+
+                    <div className="flex gap-2">
                         <Button
                             variant="outline-gold"
-                            onClick={() => {
-                                const p = currentPage - 1;
-                                setCurrentPage(p);
-                                fetchUsers({ page: p });
-                            }}
-                            disabled={currentPage <= 1}
+                            onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                            disabled={currentPage <= 1 || isLoadingUsers}
                         >
                             <ChevronLeft size={16} className="mr-1" />
                             Previous
                         </Button>
+
                         <Button
                             variant="outline-gold"
-                            onClick={() => {
-                                const p = currentPage + 1;
-                                setCurrentPage(p);
-                                fetchUsers({ page: p });
-                            }}
-                            disabled={currentPage >= totalPages}
+                            onClick={() =>
+                                setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                            }
+                            disabled={currentPage >= totalPages || isLoadingUsers}
                         >
                             Next
                             <ChevronRight size={16} className="ml-1" />
@@ -406,60 +730,181 @@ const UsersPage: React.FC = () => {
                 </div>
             </div>
 
-            {/* Create / Edit Modal */}
             <Modal
                 isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                title={editingUser ? 'Edit User' : 'Create User'}
+                onClose={closeModal}
+                title={modalTitle}
+                size="md"
             >
                 {editingUser ? (
-                    <form onSubmit={updateForm.handleSubmit(onUpdateSubmit)} className="space-y-4">
-                        <Input label="Name" error={updateForm.formState.errors.name?.message} {...updateForm.register('name')} />
-                        <Input label="Email" type="email" error={updateForm.formState.errors.email?.message} {...updateForm.register('email')} />
-                        <Input label="Username" error={updateForm.formState.errors.username?.message} {...updateForm.register('username')} />
+                    <form
+                        onSubmit={updateForm.handleSubmit(onUpdateSubmit)}
+                        className="space-y-4"
+                    >
+                        <Input
+                            label="Name"
+                            error={updateForm.formState.errors.name?.message}
+                            {...updateForm.register('name')}
+                        />
+
+                        <Input
+                            label="Email"
+                            type="email"
+                            error={updateForm.formState.errors.email?.message}
+                            {...updateForm.register('email')}
+                        />
+
+                        <Input
+                            label="Username"
+                            error={updateForm.formState.errors.username?.message}
+                            {...updateForm.register('username')}
+                        />
+
                         <Select
                             label="Role"
-                            error={updateForm.formState.errors.role?.message}
                             isLoading={isLoadingRoles}
-                            options={roles.map((r) => ({ label: r.name, value: r.name }))}
-                            {...updateForm.register('role')}
+                            options={roleOptions}
+                            error={updateForm.formState.errors.role_name?.message}
+                            {...updateForm.register('role_name')}
                         />
-                        <Select
-                            label="Status"
-                            options={[
-                                { label: 'Active', value: 'active' },
-                                { label: 'Suspended', value: 'suspended' },
-                            ]}
-                            {...updateForm.register('status')}
+
+                        <div className="w-full">
+                            <label className="mb-2 block text-sm font-medium text-[#F0EDE6]">
+                                Status
+                            </label>
+                            <select
+                                className="kf-input cursor-pointer appearance-none"
+                                {...updateForm.register('status')}
+                            >
+                                {STATUS_OPTIONS.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                            {updateForm.formState.errors.status?.message && (
+                                <p className="mt-1 text-sm text-red-400">
+                                    {updateForm.formState.errors.status.message}
+                                </p>
+                            )}
+                        </div>
+
+                        <Input
+                            label="New Password (optional)"
+                            type="password"
+                            error={updateForm.formState.errors.password?.message}
+                            {...updateForm.register('password')}
                         />
-                        <div className="flex justify-end space-x-3">
-                            <Button variant="outline-gold" type="button" onClick={() => setIsModalOpen(false)}>
+
+                        <Input
+                            label="Confirm New Password"
+                            type="password"
+                            error={updateForm.formState.errors.password_confirmation?.message}
+                            {...updateForm.register('password_confirmation')}
+                        />
+
+                        <div className="flex justify-end gap-3 pt-2">
+                            <Button
+                                type="button"
+                                variant="outline-gold"
+                                onClick={closeModal}
+                                disabled={isSubmitting}
+                            >
                                 Cancel
                             </Button>
-                            <Button variant="gold" type="submit" disabled={isSubmitting}>
-                                {isSubmitting ? 'Saving...' : 'Update'}
+
+                            <Button
+                                type="submit"
+                                variant="gold"
+                                disabled={isSubmitting}
+                            >
+                                {isSubmitting ? 'Saving...' : 'Update User'}
                             </Button>
                         </div>
                     </form>
                 ) : (
-                    <form onSubmit={createForm.handleSubmit(onCreateSubmit)} className="space-y-4">
-                        <Input label="Name" error={createForm.formState.errors.name?.message} {...createForm.register('name')} />
-                        <Input label="Email" type="email" error={createForm.formState.errors.email?.message} {...createForm.register('email')} />
-                        <Input label="Username" error={createForm.formState.errors.username?.message} {...createForm.register('username')} />
-                        <Input label="Password" type="password" error={createForm.formState.errors.password?.message} {...createForm.register('password')} />
+                    <form
+                        onSubmit={createForm.handleSubmit(onCreateSubmit)}
+                        className="space-y-4"
+                    >
+                        <Input
+                            label="Name"
+                            error={createForm.formState.errors.name?.message}
+                            {...createForm.register('name')}
+                        />
+
+                        <Input
+                            label="Email"
+                            type="email"
+                            error={createForm.formState.errors.email?.message}
+                            {...createForm.register('email')}
+                        />
+
+                        <Input
+                            label="Username"
+                            error={createForm.formState.errors.username?.message}
+                            {...createForm.register('username')}
+                        />
+
                         <Select
                             label="Role"
-                            error={createForm.formState.errors.role?.message}
                             isLoading={isLoadingRoles}
-                            options={roles.map((r) => ({ label: r.name, value: r.name }))}
-                            {...createForm.register('role')}
+                            options={roleOptions}
+                            error={createForm.formState.errors.role_name?.message}
+                            {...createForm.register('role_name')}
                         />
-                        <div className="flex justify-end space-x-3">
-                            <Button variant="outline-gold" type="button" onClick={() => setIsModalOpen(false)}>
+
+                        <div className="w-full">
+                            <label className="mb-2 block text-sm font-medium text-[#F0EDE6]">
+                                Status
+                            </label>
+                            <select
+                                className="kf-input cursor-pointer appearance-none"
+                                {...createForm.register('status')}
+                            >
+                                {STATUS_OPTIONS.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                            {createForm.formState.errors.status?.message && (
+                                <p className="mt-1 text-sm text-red-400">
+                                    {createForm.formState.errors.status.message}
+                                </p>
+                            )}
+                        </div>
+
+                        <Input
+                            label="Password"
+                            type="password"
+                            error={createForm.formState.errors.password?.message}
+                            {...createForm.register('password')}
+                        />
+
+                        <Input
+                            label="Confirm Password"
+                            type="password"
+                            error={createForm.formState.errors.password_confirmation?.message}
+                            {...createForm.register('password_confirmation')}
+                        />
+
+                        <div className="flex justify-end gap-3 pt-2">
+                            <Button
+                                type="button"
+                                variant="outline-gold"
+                                onClick={closeModal}
+                                disabled={isSubmitting}
+                            >
                                 Cancel
                             </Button>
-                            <Button variant="gold" type="submit" disabled={isSubmitting}>
-                                {isSubmitting ? 'Creating...' : 'Create'}
+
+                            <Button
+                                type="submit"
+                                variant="gold"
+                                disabled={isSubmitting}
+                            >
+                                {isSubmitting ? 'Creating...' : 'Create User'}
                             </Button>
                         </div>
                     </form>
