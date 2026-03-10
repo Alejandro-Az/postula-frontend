@@ -1,30 +1,22 @@
 // src/lib/api/authApi.ts
 
 import { apiRequest } from '@/lib/apiClient';
-import type { ApiResult } from '@/lib/apiClient';
+import type { ApiResult } from '@/lib/types/api';
 import type { User } from '@/lib/store/authStore';
 
-// ── Response types ─────────────────────────────────────────────────
+export interface AuthUserSummary {
+    id: string;
+    name: string;
+    email: string;
+    username?: string | null;
+    status?: string | null;
+}
 
 export interface LoginResponse {
     token_type: string;
     access_token: string;
     expires_in: number;
-    user: {
-        id: string;
-        name: string;
-        email: string;
-        username: string;
-    };
-}
-
-export interface MeResponse {
-    id: string;
-    name: string;
-    email: string;
-    username: string;
-    roles: string[];
-    permissions: string[];
+    user: AuthUserSummary;
 }
 
 export interface RefreshResponse {
@@ -33,64 +25,110 @@ export interface RefreshResponse {
     expires_in: number;
 }
 
+export interface MeResponse {
+    id: string;
+    name: string;
+    email: string;
+    username: string | null;
+    roles: string[];
+    permissions: string[];
+}
+
+export interface RegisterPayload {
+    name: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+    profile?: {
+        phone?: string;
+        company?: string;
+    };
+}
+
 export interface RegisterResponse {
-    user: User;
-    access_token?: string;
+    user: Pick<User, 'id' | 'name' | 'email' | 'status'>;
+    requires_email_verification: boolean;
     token_type?: string;
+    access_token?: string;
     expires_in?: number;
 }
 
-// ── API calls ──────────────────────────────────────────────────────
+export interface ForgotPasswordPayload {
+    email: string;
+}
 
-export const login = (loginValue: string, password: string): Promise<ApiResult<LoginResponse>> =>
+export interface ResetPasswordPayload {
+    email: string;
+    token: string;
+    password: string;
+    password_confirmation: string;
+}
+
+export interface MessageResponse {
+    message: string;
+}
+
+export interface VerificationStatusResponse {
+    verified: boolean;
+    message?: string;
+}
+
+export const login = (
+    loginValue: string,
+    password: string,
+): Promise<ApiResult<LoginResponse>> =>
     apiRequest<LoginResponse>('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ login: loginValue, password }),
+        body: JSON.stringify({
+            login: loginValue,
+            password,
+        }),
     });
 
 export const getMe = (): Promise<ApiResult<MeResponse>> =>
     apiRequest<MeResponse>('/auth/me');
 
-export const logout = (): Promise<ApiResult<{ message: string }>> =>
-    apiRequest<{ message: string }>('/auth/logout', { method: 'POST' });
+export const logout = (): Promise<ApiResult<MessageResponse>> =>
+    apiRequest<MessageResponse>('/auth/logout', {
+        method: 'POST',
+    });
 
 export const refresh = (): Promise<ApiResult<RefreshResponse>> =>
-    apiRequest<RefreshResponse>('/auth/refresh', { method: 'POST' });
+    apiRequest<RefreshResponse>('/auth/refresh', {
+        method: 'POST',
+    });
 
-export const register = (data: {
-    name: string;
-    email: string;
-    password: string;
-    password_confirmation: string;
-    profile?: { phone?: string; company?: string };
-}): Promise<ApiResult<RegisterResponse>> =>
+export const register = (
+    payload: RegisterPayload,
+): Promise<ApiResult<RegisterResponse>> =>
     apiRequest<RegisterResponse>('/auth/register', {
         method: 'POST',
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
     });
 
-export const forgotPassword = (email: string): Promise<ApiResult<{ message: string }>> =>
-    apiRequest<{ message: string }>('/auth/forgot-password', {
+export const forgotPassword = (
+    email: string,
+): Promise<ApiResult<MessageResponse>> =>
+    apiRequest<MessageResponse>('/auth/forgot-password', {
         method: 'POST',
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email } satisfies ForgotPasswordPayload),
     });
 
-export const resetPassword = (data: {
-    email: string;
-    token: string;
-    password: string;
-    password_confirmation: string;
-}): Promise<ApiResult<{ message: string }>> =>
-    apiRequest<{ message: string }>('/auth/reset-password', {
+export const resetPassword = (
+    payload: ResetPasswordPayload,
+): Promise<ApiResult<MessageResponse>> =>
+    apiRequest<MessageResponse>('/auth/reset-password', {
         method: 'POST',
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
     });
 
-export const getVerificationStatus = (): Promise<ApiResult<{ verified: boolean; message: string }>> =>
-    apiRequest<{ verified: boolean; message: string }>('/auth/email/verification-status');
+export const getVerificationStatus = (): Promise<ApiResult<VerificationStatusResponse>> =>
+    apiRequest<VerificationStatusResponse>('/auth/email/verification-status');
 
-export const resendVerification = (): Promise<ApiResult<{ message: string }>> =>
-    apiRequest<{ message: string }>('/auth/email/verification-notification', { method: 'POST' });
+export const resendVerification = (): Promise<ApiResult<MessageResponse>> =>
+    apiRequest<MessageResponse>('/auth/email/verification-notification', {
+        method: 'POST',
+    });
 
 export const updateProfile = (data: {
     name?: string;
@@ -100,3 +138,4 @@ export const updateProfile = (data: {
         method: 'PATCH',
         body: JSON.stringify(data),
     });
+

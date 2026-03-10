@@ -2,7 +2,9 @@
 
 import React, { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+
 import AppBootScreen from '@/components/feedback/AppBootScreen';
+import { useAuthBootstrap } from '@/lib/hooks/useAuthBootstrap';
 import useAuthStore from '@/lib/store/authStore';
 
 const ProtectedRoute: React.FC = () => {
@@ -15,6 +17,7 @@ const ProtectedRoute: React.FC = () => {
     const isTokenExpired = useAuthStore((state) => state.isTokenExpired);
 
     const expired = isTokenExpired();
+    const { isBootstrapping } = useAuthBootstrap({ auto: true });
 
     useEffect(() => {
         if (hasHydrated && expired && (user || token)) {
@@ -34,6 +37,10 @@ const ProtectedRoute: React.FC = () => {
                 state={{ from: location.pathname }}
             />
         );
+    }
+
+    if (isBootstrapping) {
+        return <AppBootScreen message="Validando sesión..." />;
     }
 
     return <Outlet />;

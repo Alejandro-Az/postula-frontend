@@ -24,13 +24,16 @@ interface AuthState {
 
     setHasHydrated: (value: boolean) => void;
     setAuth: (user: User, token: string, expiresIn: number) => void;
-    setProfile: (user: User, roles: string[], permissions: string[]) => void;
-    clearAuth: () => void;
+    setProfile: (user: Partial<User> & Pick<User, 'id' | 'name' | 'email'>, roles: string[], permissions: string[]) => void;
+    setAccessContext: (roles: string[], permissions: string[]) => void;
     updateUser: (userData: Partial<User>) => void;
     updateToken: (token: string, expiresIn: number) => void;
+    clearAuth: () => void;
     isAuthenticated: () => boolean;
     isTokenExpired: () => boolean;
 }
+
+const unique = (values: string[]): string[] => Array.from(new Set(values));
 
 const initialState = {
     hasHydrated: false,
@@ -40,8 +43,6 @@ const initialState = {
     permissions: [] as string[],
     roles: [] as string[],
 };
-
-const unique = (values: string[]): string[] => Array.from(new Set(values));
 
 const useAuthStore = create<AuthState>()(
     persist(
@@ -64,14 +65,10 @@ const useAuthStore = create<AuthState>()(
                     permissions: unique(permissions),
                 })),
 
-            clearAuth: () =>
+            setAccessContext: (roles, permissions) =>
                 set({
-                    hasHydrated: true,
-                    user: null,
-                    token: null,
-                    expiresAt: null,
-                    permissions: [],
-                    roles: [],
+                    roles: unique(roles),
+                    permissions: unique(permissions),
                 }),
 
             updateUser: (userData) =>
@@ -83,6 +80,16 @@ const useAuthStore = create<AuthState>()(
                 set({
                     token,
                     expiresAt: Date.now() + Math.max(expiresIn, 0) * 1000,
+                }),
+
+            clearAuth: () =>
+                set({
+                    hasHydrated: true,
+                    user: null,
+                    token: null,
+                    expiresAt: null,
+                    permissions: [],
+                    roles: [],
                 }),
 
             isAuthenticated: () => {
@@ -107,7 +114,9 @@ const useAuthStore = create<AuthState>()(
                 roles: state.roles,
             }),
             onRehydrateStorage: () => (state) => {
-                if (!state) return;
+                if (!state) {
+                    return;
+                }
 
                 if (state.isTokenExpired()) {
                     state.clearAuth();

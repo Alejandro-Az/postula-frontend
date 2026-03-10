@@ -1,43 +1,58 @@
 // src/lib/api/sessionsApi.ts
 
-import { apiRequest } from '@/lib/apiClient';
-import type { ApiResult, PaginatedData } from '@/lib/apiClient';
-
-// ── Types (aligned with AuthSessionResource) ───────────────────────
+import { apiRequest, buildQueryString } from '@/lib/apiClient';
+import type { ApiResult, PaginatedData } from '@/lib/types/api';
 
 export interface Session {
     id: number;
     ip_address: string;
     user_agent: string;
-    last_seen_at: string;
-    created_at: string;
-    expires_at: string;
+    last_seen_at: string | null;
+    created_at: string | null;
+    expires_at: string | null;
     revoked_at: string | null;
     is_current: boolean;
 }
 
-// ── API calls ──────────────────────────────────────────────────────
-
-export const getSessions = (params: {
+export interface GetSessionsParams {
     include_revoked?: boolean;
     per_page?: number;
     page?: number;
-} = {}): Promise<ApiResult<PaginatedData<Session>>> => {
-    const qs = new URLSearchParams();
-    if (params.include_revoked) qs.set('include_revoked', '1');
-    if (params.per_page) qs.set('per_page', String(params.per_page));
-    if (params.page) qs.set('page', String(params.page));
-    const q = qs.toString();
-    return apiRequest<PaginatedData<Session>>(`/auth/sessions${q ? `?${q}` : ''}`);
-};
+}
+
+export interface RevokeSessionResponse {
+    revoked: boolean;
+    was_already_revoked: boolean;
+}
+
+export interface RevokeBulkSessionsResponse {
+    revoked_count: number;
+}
+
+export const getSessions = (
+    params: GetSessionsParams = {},
+): Promise<ApiResult<PaginatedData<Session>>> =>
+    apiRequest<PaginatedData<Session>>(
+        `/auth/sessions${buildQueryString({
+            include_revoked: params.include_revoked,
+            per_page: params.per_page,
+            page: params.page,
+        })}`,
+    );
 
 export const revokeSession = (
     id: number,
-): Promise<ApiResult<{ revoked: boolean; was_already_revoked: boolean }>> =>
-    apiRequest(`/auth/sessions/${id}`, { method: 'DELETE' });
+): Promise<ApiResult<RevokeSessionResponse>> =>
+    apiRequest<RevokeSessionResponse>(`/auth/sessions/${id}`, {
+        method: 'DELETE',
+    });
 
-export const revokeOtherSessions = (): Promise<ApiResult<{ revoked_count: number }>> =>
-    apiRequest('/auth/sessions/revoke-others', { method: 'POST' });
+export const revokeOtherSessions = (): Promise<ApiResult<RevokeBulkSessionsResponse>> =>
+    apiRequest<RevokeBulkSessionsResponse>('/auth/sessions/revoke-others', {
+        method: 'POST',
+    });
 
-export const revokeAllSessions = (): Promise<ApiResult<{ revoked_count: number }>> =>
-    apiRequest('/auth/sessions/revoke-all', { method: 'POST' });
+export const revokeAllSessions = (): Promise<ApiResult<RevokeBulkSessionsResponse>> =>
+    apiRequest<RevokeBulkSessionsResponse>('/auth/sessions/revoke-all', {
+        method: 'POST',
+    });

@@ -1,275 +1,834 @@
-import React, { useState, useEffect } from 'react';
-import { Shield, Check, Plus, Edit, Trash2, Loader2 } from 'lucide-react';
+// src/pages/RolesPage.tsx
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import {
+    useReactTable,
+    getCoreRowModel,
+    flexRender,
+} from '@tanstack/react-table';
+import type { ColumnDef } from '@tanstack/react-table';
+import {
+    ChevronLeft,
+    ChevronRight,
+    Edit,
+    KeyRound,
+    Loader2,
+    Plus,
+    Search,
+    ShieldAlert,
+    Trash2,
+} from 'lucide-react';
 import { toast } from 'sonner';
-import Modal from '@/components/ui/Modal';
+
+import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
+import Modal from '@/components/ui/Modal';
 import Tooltip from '@/components/ui/Tooltip';
+
 import {
-    getRoles,
-    getRole,
     createRole,
-    updateRole,
     deleteRole,
+    getRoles,
     syncPermissions,
+    updateRole,
+    type CreateRolePayload,
     type Role,
+    type UpdateRolePayload,
 } from '@/lib/api/rolesApi';
-import { getAllPermissions, type Permission } from '@/lib/api/permissionsApi';
+import {
+    getPermissions,
+    type Permission,
+} from '@/lib/api/permissionsApi';
+
+const roleSchema = z.object({
+    name: z.string().min(2, 'Role name must be at least 2 characters'),
+});
+
+type RoleFormValues = z.infer<typeof roleSchema>;
+
+function getRolePermissionNames(role: Role): string[] {
+    return Array.isArray(role.permissions) ? role.permissions : [];
+}
+
+function mapValidationErrorsToRoleForm(
+    details: Record<string, string[]> | null,
+    setError: ReturnType<typeof useForm<RoleFormValues>>['setError'],
+) {
+    if (!details) return;
+
+    if (details.name?.[0]) {
+        setError('name', { message: details.name[0] });
+    }
+}
 
 const RolesPage: React.FC = () => {
     const [roles, setRoles] = useState<Role[]>([]);
-    const [allPermissions, setAllPermissions] = useState<Permission[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const [permissionsCatalog, setPermissionsCatalog] = useState<Permission[]>([]);
 
-    // CRUD modal
-    const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-    const [editingRole, setEditingRole] = useState<Role | null>(null);
-    const [roleName, setRoleName] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isLoadingRoles, setIsLoadingRoles] = useState(true);
+    const [isLoadingPermissionsCatalog, setIsLoadingPermissionsCatalog] = useState(false);
+    const [isSubmittingRole, setIsSubmittingRole] = useState(false);
+    const [isSubmittingPermissions, setIsSubmittingPermissions] = useState(false);
 
-    // Permissions modal
-    const [isPermModalOpen, setIsPermModalOpen] = useState(false);
-    const [selectedRole, setSelectedRole] = useState<Role | null>(null);
-    const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
-    const [isSyncingPerms, setIsSyncingPerms] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [totalRoles, setTotalRoles] = useState(0);
+    const perPage = 15;
 
-    const fetchRoles = async () => {
-        setIsLoading(true);
-        const result = await getRoles({ per_page: 100 });
-        if (result.ok) {
-            setRoles(result.data.data);
-        } else {
-            toast.error(result.error.message);
-        }
-        setIsLoading(false);
-    };
+    const [searchQuery, setSearchQuery] = useState('');
+    const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
-        getRoles({ per_page: 100 }).then((result) => {
-            if (result.ok) {
-                setRoles(result.data.data);
-            } else {
-                toast.error(result.error.message);
+        return () => {
+            if (searchTimeoutRef.current) {
+                clearTimeout(searchTimeoutRef.current);
             }
-            setIsLoading(false);
-        });
-        getAllPermissions().then((res) => {
-            if (res.ok) setAllPermissions(res.data.data);
-        });
+        };
     }, []);
 
-    // ── CRUD handlers ───────────────────────────────────────
-    const handleCreateOpen = () => {
-        setEditingRole(null);
-        setRoleName('');
-        setIsFormModalOpen(true);
-    };
+    const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
+    const [editingRole, setEditingRole] = useState<Role | null>(null);
 
-    const handleEditOpen = (role: Role) => {
-        setEditingRole(role);
-        setRoleName(role.name);
-        setIsFormModalOpen(true);
-    };
+    const [isPermissionsModalOpen, setIsPermissionsModalOpen] = useState(false);
+    const [permissionsRole, setPermissionsRole] = useState<Role | null>(null);
+    const [selectedPermissionNames, setSelectedPermissionNames] = useState<string[]>([]);
+    const [permissionSearchQuery, setPermissionSearchQuery] = useState('');
 
-    const handleFormSubmit = async () => {
-        if (!roleName.trim()) return;
-        setIsSubmitting(true);
+    const [deletingRoleId, setDeletingRoleId] = useState<number | null>(null);
 
-        if (editingRole) {
-            const result = await updateRole(editingRole.id, { name: roleName.trim() });
-            if (result.ok) {
-                toast.success('Role updated');
-                setIsFormModalOpen(false);
-                fetchRoles();
-            } else {
-                toast.error(result.error.message);
+    const [permissionsCatalogAvailable, setPermissionsCatalogAvailable] = useState(true);
+    const [permissionsCatalogMessage, setPermissionsCatalogMessage] = useState('');
+
+    const createForm = useForm<RoleFormValues>({
+        resolver: zodResolver(roleSchema),
+        defaultValues: {
+            name: '',
+        },
+    });
+
+    const updateForm = useForm<RoleFormValues>({
+        resolver: zodResolver(roleSchema),
+        defaultValues: {
+            name: '',
+        },
+    });
+
+    
+    const loadRoles = useCallback(
+        async (pageOverride?: number, qOverride?: string) => {
+            const targetPage = pageOverride ?? currentPage;
+            const targetQuery = qOverride !== undefined ? qOverride : searchQuery;
+
+            setIsLoadingRoles(true);
+
+            try {
+                const result = await getRoles({
+                    page: targetPage,
+                    per_page: perPage,
+                    q: targetQuery || undefined,
+                });
+
+                if (!result.ok) {
+                    toast.error(result.error.message || 'Unable to load roles.');
+                    return;
+                }
+
+                const normalizedRoles = result.data.data.map((role) => ({
+                    ...role,
+                    permissions: getRolePermissionNames(role),
+                }));
+
+                setRoles(normalizedRoles);
+                setCurrentPage(result.data.meta.current_page);
+                setTotalPages(result.data.meta.last_page);
+                setTotalRoles(result.data.meta.total);
+            } finally {
+                setIsLoadingRoles(false);
             }
-        } else {
-            const result = await createRole({ name: roleName.trim() });
-            if (result.ok) {
-                toast.success('Role created');
-                setIsFormModalOpen(false);
-                fetchRoles();
-            } else {
-                toast.error(result.error.message);
-            }
+        },
+        [currentPage, searchQuery],
+    );
+
+    const loadPermissionsCatalog = useCallback(async () => {
+        setIsLoadingPermissionsCatalog(true);
+
+        try {
+            const collected: Permission[] = [];
+            let page = 1;
+            let lastPage = 1;
+
+            do {
+                const result = await getPermissions({
+                    page,
+                    per_page: 100,
+                });
+
+                if (!result.ok) {
+                    setPermissionsCatalog([]);
+                    setPermissionsCatalogAvailable(false);
+                    setPermissionsCatalogMessage(
+                        result.error.message ||
+                            'Permissions catalog is unavailable for this session.',
+                    );
+                    return;
+                }
+
+                collected.push(...result.data.data);
+                lastPage = result.data.meta.last_page;
+                page += 1;
+            } while (page <= lastPage);
+
+            setPermissionsCatalog(collected);
+            setPermissionsCatalogAvailable(true);
+            setPermissionsCatalogMessage('');
+        } finally {
+            setIsLoadingPermissionsCatalog(false);
         }
-        setIsSubmitting(false);
+    }, []);
+
+    useEffect(() => {
+        void loadRoles();
+    }, [loadRoles]);
+
+    useEffect(() => {
+        void loadPermissionsCatalog();
+    }, [loadPermissionsCatalog]);
+
+    const closeRoleModal = () => {
+        setIsRoleModalOpen(false);
+        setEditingRole(null);
+        setIsSubmittingRole(false);
+        createForm.reset({ name: '' });
+        updateForm.reset({ name: '' });
     };
 
-    const handleDelete = async (role: Role) => {
-        if (role.name === 'admin') {
-            toast.error('Cannot delete the admin role.');
+    const closePermissionsModal = () => {
+        setIsPermissionsModalOpen(false);
+        setPermissionsRole(null);
+        setSelectedPermissionNames([]);
+        setPermissionSearchQuery('');
+        setIsSubmittingPermissions(false);
+    };
+
+    const handleCreateRole = () => {
+        setEditingRole(null);
+        createForm.reset({ name: '' });
+        setIsRoleModalOpen(true);
+    };
+
+    const handleEditRole = useCallback((role: Role) => {
+        setEditingRole(role);
+        updateForm.reset({ name: role.name });
+        setIsRoleModalOpen(true);
+    }, [updateForm]);
+
+    const handleOpenPermissionsModal = useCallback((role: Role) => {
+        if (!permissionsCatalogAvailable) {
+            toast.error(
+                permissionsCatalogMessage ||
+                'Permissions catalog is unavailable for this session.',
+            );
             return;
         }
-        const result = await deleteRole(role.id);
-        if (result.ok) {
-            toast.success('Role deleted');
-            fetchRoles();
-        } else {
-            toast.error(result.error.message);
-        }
-    };
 
-    // ── Permissions handlers ────────────────────────────────
-    const handleManagePermissions = async (role: Role) => {
-        setSelectedRole(role);
-        // Fetch role with permissions loaded
-        const result = await getRole(role.id);
-        if (result.ok && result.data.permissions) {
-            setSelectedPermissions(result.data.permissions);
-        } else {
-            setSelectedPermissions([]);
-        }
-        setIsPermModalOpen(true);
-    };
+        setPermissionsRole(role);
+        setSelectedPermissionNames(getRolePermissionNames(role));
+        setPermissionSearchQuery('');
+        setIsPermissionsModalOpen(true);
+    }, [permissionsCatalogAvailable, permissionsCatalogMessage]);
 
-    const togglePermission = (permName: string) => {
-        setSelectedPermissions((prev) =>
-            prev.includes(permName) ? prev.filter((p) => p !== permName) : [...prev, permName],
+    const handleDeleteRole = useCallback(async (role: Role) => {
+        const confirmed = window.confirm(
+            `This will permanently delete the role "${role.name}". Continue?`,
         );
-    };
 
-    const handleSyncPermissions = async () => {
-        if (!selectedRole) return;
-        setIsSyncingPerms(true);
-        const result = await syncPermissions(selectedRole.id, selectedPermissions);
-        if (result.ok) {
-            toast.success(`Permissions updated for ${selectedRole.name}`);
-            setIsPermModalOpen(false);
-            fetchRoles();
-        } else {
-            toast.error(result.error.message);
+        if (!confirmed) {
+            return;
         }
-        setIsSyncingPerms(false);
+
+        setDeletingRoleId(role.id);
+
+        try {
+            const result = await deleteRole(role.id);
+
+            if (!result.ok) {
+                toast.error(result.error.message || 'Unable to delete role.');
+                return;
+            }
+
+            toast.success('Role deleted successfully.');
+
+            if (roles.length === 1 && currentPage > 1) {
+                setCurrentPage((prev) => prev - 1);
+                return;
+            }
+
+            await loadRoles();
+        } finally {
+            setDeletingRoleId(null);
+        }
+    }, [roles.length, currentPage, loadRoles]);
+
+    const onCreateSubmit = async (data: RoleFormValues) => {
+        setIsSubmittingRole(true);
+
+        try {
+            const payload: CreateRolePayload = {
+                name: data.name.trim(),
+            };
+
+            const result = await createRole(payload);
+
+            if (!result.ok) {
+                if (result.error.code === 'VALIDATION_ERROR') {
+                    mapValidationErrorsToRoleForm(
+                        result.error.details as Record<string, string[]> | null,
+                        createForm.setError,
+                    );
+                    return;
+                }
+
+                toast.error(result.error.message || 'Unable to create role.');
+                return;
+            }
+
+            toast.success('Role created successfully.');
+            closeRoleModal();
+
+            setSearchQuery('');
+            await loadRoles(1, '');
+        } finally {
+            setIsSubmittingRole(false);
+        }
     };
 
-    if (isLoading) {
-        return (
-            <div className="flex items-center justify-center py-20">
-                <Loader2 className="h-8 w-8 text-[#C9A84C] animate-spin" />
-            </div>
+    const onUpdateSubmit = async (data: RoleFormValues) => {
+        if (!editingRole) return;
+
+        setIsSubmittingRole(true);
+
+        try {
+            const payload: UpdateRolePayload = {
+                name: data.name.trim(),
+            };
+
+            const result = await updateRole(editingRole.id, payload);
+
+            if (!result.ok) {
+                if (result.error.code === 'VALIDATION_ERROR') {
+                    mapValidationErrorsToRoleForm(
+                        result.error.details as Record<string, string[]> | null,
+                        updateForm.setError,
+                    );
+                    return;
+                }
+
+                toast.error(result.error.message || 'Unable to update role.');
+                return;
+            }
+
+            toast.success('Role updated successfully.');
+            closeRoleModal();
+            await loadRoles();
+        } finally {
+            setIsSubmittingRole(false);
+        }
+    };
+
+    const handleTogglePermission = (permissionName: string) => {
+        setSelectedPermissionNames((prev) => {
+            if (prev.includes(permissionName)) {
+                return prev.filter((name) => name !== permissionName);
+            }
+
+            return [...prev, permissionName];
+        });
+    };
+
+    const handleSubmitPermissions = async () => {
+        if (!permissionsRole) return;
+
+        setIsSubmittingPermissions(true);
+
+        try {
+            const result = await syncPermissions(
+                permissionsRole.id,
+                selectedPermissionNames,
+            );
+
+            if (!result.ok) {
+                toast.error(result.error.message || 'Unable to sync permissions.');
+                return;
+            }
+
+            toast.success('Permissions synchronized successfully.');
+
+            closePermissionsModal();
+            await loadRoles();
+        } finally {
+            setIsSubmittingPermissions(false);
+        }
+    };
+
+    const filteredPermissions = useMemo(() => {
+        const query = permissionSearchQuery.trim().toLowerCase();
+
+        const sorted = [...permissionsCatalog].sort((a, b) =>
+            a.name.localeCompare(b.name),
         );
-    }
+
+        if (!query) return sorted;
+
+        return sorted.filter((permission) =>
+            permission.name.toLowerCase().includes(query),
+        );
+    }, [permissionsCatalog, permissionSearchQuery]);
+
+    const columns = useMemo<ColumnDef<Role>[]>(
+        () => [
+            {
+                accessorKey: 'name',
+                header: 'Role',
+                cell: ({ row }) => (
+                    <div>
+                        <p className="font-medium text-[#F0EDE6]">{row.original.name}</p>
+                        <p className="text-xs text-[#7A8394]">
+                            {row.original.guard_name || 'api'}
+                        </p>
+                    </div>
+                ),
+            },
+            {
+                id: 'permissions_count',
+                header: 'Permissions',
+                cell: ({ row }) => {
+                    const permissions = getRolePermissionNames(row.original);
+                    const count = permissions.length;
+
+                    return count > 0 ? (
+                        <Badge variant="info">{count} assigned</Badge>
+                    ) : (
+                        <Badge variant="inactive">0 assigned</Badge>
+                    );
+                },
+            },
+            {
+                id: 'permissions_preview',
+                header: 'Preview',
+                cell: ({ row }) => {
+                    const permissions = getRolePermissionNames(row.original);
+                    const preview = permissions.slice(0, 3);
+
+                    if (preview.length === 0) {
+                        return <span className="text-[#7A8394]">—</span>;
+                    }
+
+                    return (
+                        <div className="flex flex-wrap gap-2">
+                            {preview.map((permission) => (
+                                <span
+                                    key={permission}
+                                    className="rounded-md border border-[#1AAE7A]/20 bg-[#1AAE7A]/10 px-2 py-1 text-xs text-[#F0EDE6]"
+                                >
+                                    {permission}
+                                </span>
+                            ))}
+                            {permissions.length > preview.length && (
+                                <span className="text-xs text-[#7A8394]">
+                                    +{permissions.length - preview.length} more
+                                </span>
+                            )}
+                        </div>
+                    );
+                },
+            },
+            {
+                id: 'actions',
+                header: 'Actions',
+                cell: ({ row }) => {
+                    const isDeleting = deletingRoleId === row.original.id;
+
+                    return (
+                        <div className="flex items-center gap-3">
+                            <Tooltip content="Edit role">
+                                <button
+                                    type="button"
+                                    onClick={() => handleEditRole(row.original)}
+                                    className="cursor-pointer text-[#C9A84C] transition-colors hover:text-[#E5C56B]"
+                                >
+                                    <Edit size={18} />
+                                </button>
+                            </Tooltip>
+
+                            <Tooltip
+                                content={
+                                    permissionsCatalogAvailable
+                                        ? 'Manage permissions'
+                                        : 'Permissions catalog unavailable'
+                                }
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => handleOpenPermissionsModal(row.original)}
+                                    disabled={!permissionsCatalogAvailable}
+                                    className="cursor-pointer text-[#1AAE7A] transition-colors hover:text-[#3fd6a4] disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                    <KeyRound size={18} />
+                                </button>
+                            </Tooltip>
+
+                            <Tooltip content="Delete role">
+                                <button
+                                    type="button"
+                                    onClick={() => void handleDeleteRole(row.original)}
+                                    disabled={isDeleting}
+                                    className="cursor-pointer text-red-400 transition-colors hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {isDeleting ? (
+                                        <Loader2 size={18} className="animate-spin" />
+                                    ) : (
+                                        <Trash2 size={18} />
+                                    )}
+                                </button>
+                            </Tooltip>
+                        </div>
+                    );
+                },
+            },
+        ],
+        [
+            deletingRoleId,
+            permissionsCatalogAvailable,
+            handleEditRole,
+            handleOpenPermissionsModal,
+            handleDeleteRole,
+        ],
+    );
+
+    const table = useReactTable({
+        data: roles,
+        columns,
+        getCoreRowModel: getCoreRowModel(),
+        manualPagination: true,
+        pageCount: totalPages,
+    });
+
+    const modalTitle = editingRole ? 'Edit Role' : 'Create Role';
 
     return (
-        <div>
-            <div className="mb-8 flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-[#F0EDE6]">Roles Management</h1>
-                <Button variant="gold" onClick={handleCreateOpen}>
+        <div className="space-y-6">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold text-[#F0EDE6]">Roles Management</h1>
+                    <p className="mt-2 text-sm text-[#7A8394]">
+                        Manage RBAC roles and synchronize effective permissions.
+                    </p>
+                </div>
+
+                <Button variant="gold" onClick={handleCreateRole}>
                     <Plus size={20} className="mr-2" />
                     Create Role
                 </Button>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {roles.map((role) => (
-                    <div
-                        key={role.id}
-                        className="glass-card group border-[#C9A84C]/20 p-6 hover:border-[#C9A84C]/40 hover:shadow-[0_0_24px_rgba(201,168,76,0.2)]"
-                    >
-                        <div className="mb-4 flex items-center justify-between">
-                            <div className="rounded-lg bg-[#C9A84C]/20 p-3">
-                                <Shield size={24} className="text-[#C9A84C]" />
-                            </div>
-                            <div className="flex gap-2">
-                                <Tooltip content="Edit role">
-                                    <button
-                                        onClick={() => handleEditOpen(role)}
-                                        className="text-[#C9A84C] hover:text-[#C9A84C]/80 cursor-pointer"
-                                    >
-                                        <Edit size={16} />
-                                    </button>
-                                </Tooltip>
-                                {role.name !== 'admin' && (
-                                    <Tooltip content="Delete role">
-                                        <button
-                                            onClick={() => handleDelete(role)}
-                                            className="text-red-400 hover:text-red-500 cursor-pointer"
-                                        >
-                                            <Trash2 size={16} />
-                                        </button>
-                                    </Tooltip>
-                                )}
-                            </div>
+            {!permissionsCatalogAvailable && (
+                <div className="glass-card border-amber-500/20 bg-amber-500/5 p-5">
+                    <div className="flex items-start gap-3">
+                        <ShieldAlert className="mt-0.5 text-amber-400" size={20} />
+                        <div>
+                            <p className="font-medium text-[#F0EDE6]">
+                                Permissions catalog unavailable
+                            </p>
+                            <p className="mt-1 text-sm text-[#7A8394]">
+                                CRUD for roles remains available, but permission synchronization
+                                is disabled for this session.
+                            </p>
+                            {permissionsCatalogMessage && (
+                                <p className="mt-2 text-sm text-amber-300">
+                                    {permissionsCatalogMessage}
+                                </p>
+                            )}
                         </div>
+                    </div>
+                </div>
+            )}
 
-                        <h3 className="mb-2 text-xl font-semibold text-[#F0EDE6]">{role.name}</h3>
-                        <p className="mb-4 text-sm text-[#7A8394]">Guard: {role.guard_name}</p>
+            <div className="glass-card border-[#C9A84C]/20 p-6">
+                <div className="relative max-w-xl">
+                    <Search
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8394]"
+                        size={18}
+                    />
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(event) => setSearchQuery(event.target.value)}
+                        placeholder="Search roles by name..."
+                        className="kf-input !pl-10"
+                    />
+                </div>
+            </div>
+
+            <div className="glass-card overflow-hidden border-[#C9A84C]/20">
+                <div className="overflow-x-auto">
+                    <table className="w-full">
+                        <thead className="border-b border-[#C9A84C]/20 bg-[#080C10]/50">
+                            {table.getHeaderGroups().map((headerGroup) => (
+                                <tr key={headerGroup.id}>
+                                    {headerGroup.headers.map((header) => (
+                                        <th
+                                            key={header.id}
+                                            className="px-6 py-4 text-left text-sm font-semibold text-[#F0EDE6]"
+                                        >
+                                            {header.isPlaceholder
+                                                ? null
+                                                : flexRender(
+                                                    header.column.columnDef.header,
+                                                    header.getContext(),
+                                                )}
+                                        </th>
+                                    ))}
+                                </tr>
+                            ))}
+                        </thead>
+
+                        <tbody>
+                            {isLoadingRoles ? (
+                                <tr>
+                                    <td
+                                        colSpan={columns.length}
+                                        className="px-6 py-12 text-center text-[#7A8394]"
+                                    >
+                                        <div className="flex items-center justify-center gap-3">
+                                            <Loader2 size={18} className="animate-spin text-[#C9A84C]" />
+                                            Loading roles...
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) : roles.length === 0 ? (
+                                <tr>
+                                    <td
+                                        colSpan={columns.length}
+                                        className="px-6 py-12 text-center text-[#7A8394]"
+                                    >
+                                        No roles found.
+                                    </td>
+                                </tr>
+                            ) : (
+                                table.getRowModel().rows.map((row, index) => (
+                                    <tr
+                                        key={row.id}
+                                        className={`transition-colors hover:bg-[#C9A84C]/5 ${index % 2 === 0
+                                            ? 'bg-transparent'
+                                            : 'bg-[#080C10]/25'
+                                            }`}
+                                    >
+                                        {row.getVisibleCells().map((cell) => (
+                                            <td
+                                                key={cell.id}
+                                                className="px-6 py-4 text-sm text-[#F0EDE6]"
+                                            >
+                                                {flexRender(
+                                                    cell.column.columnDef.cell,
+                                                    cell.getContext(),
+                                                )}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div className="flex flex-col gap-4 border-t border-[#C9A84C]/20 p-4 md:flex-row md:items-center md:justify-between">
+                    <p className="text-sm text-[#7A8394]">
+                        {totalRoles > 0
+                            ? `Page ${currentPage} of ${totalPages} — ${totalRoles} total roles`
+                            : 'No results'}
+                    </p>
+
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline-gold"
+                            onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                            disabled={currentPage <= 1 || isLoadingRoles}
+                        >
+                            <ChevronLeft size={16} className="mr-1" />
+                            Previous
+                        </Button>
 
                         <Button
                             variant="outline-gold"
-                            className="w-full"
-                            onClick={() => handleManagePermissions(role)}
+                            onClick={() =>
+                                setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                            }
+                            disabled={currentPage >= totalPages || isLoadingRoles}
                         >
-                            Manage Permissions
+                            Next
+                            <ChevronRight size={16} className="ml-1" />
                         </Button>
                     </div>
-                ))}
+                </div>
             </div>
 
-            {/* Create / Edit Role Modal */}
             <Modal
-                isOpen={isFormModalOpen}
-                onClose={() => setIsFormModalOpen(false)}
-                title={editingRole ? 'Edit Role' : 'Create Role'}
-                size="sm"
+                isOpen={isRoleModalOpen}
+                onClose={closeRoleModal}
+                title={modalTitle}
+                size="md"
             >
-                <div className="space-y-4">
-                    <Input
-                        label="Role Name"
-                        value={roleName}
-                        onChange={(e) => setRoleName(e.target.value)}
-                        placeholder="e.g. manager"
-                    />
-                    <div className="flex justify-end space-x-3">
-                        <Button variant="outline-gold" onClick={() => setIsFormModalOpen(false)}>
-                            Cancel
-                        </Button>
-                        <Button variant="gold" onClick={handleFormSubmit} disabled={isSubmitting || !roleName.trim()}>
-                            {isSubmitting ? 'Saving...' : editingRole ? 'Update' : 'Create'}
-                        </Button>
-                    </div>
-                </div>
+                {editingRole ? (
+                    <form
+                        onSubmit={updateForm.handleSubmit(onUpdateSubmit)}
+                        className="space-y-4"
+                    >
+                        <Input
+                            label="Role Name"
+                            error={updateForm.formState.errors.name?.message}
+                            {...updateForm.register('name')}
+                        />
+
+                        <div className="flex justify-end gap-3 pt-2">
+                            <Button
+                                type="button"
+                                variant="outline-gold"
+                                onClick={closeRoleModal}
+                                disabled={isSubmittingRole}
+                            >
+                                Cancel
+                            </Button>
+
+                            <Button
+                                type="submit"
+                                variant="gold"
+                                disabled={isSubmittingRole}
+                            >
+                                {isSubmittingRole ? 'Saving...' : 'Update Role'}
+                            </Button>
+                        </div>
+                    </form>
+                ) : (
+                    <form
+                        onSubmit={createForm.handleSubmit(onCreateSubmit)}
+                        className="space-y-4"
+                    >
+                        <Input
+                            label="Role Name"
+                            error={createForm.formState.errors.name?.message}
+                            {...createForm.register('name')}
+                        />
+
+                        <div className="flex justify-end gap-3 pt-2">
+                            <Button
+                                type="button"
+                                variant="outline-gold"
+                                onClick={closeRoleModal}
+                                disabled={isSubmittingRole}
+                            >
+                                Cancel
+                            </Button>
+
+                            <Button
+                                type="submit"
+                                variant="gold"
+                                disabled={isSubmittingRole}
+                            >
+                                {isSubmittingRole ? 'Creating...' : 'Create Role'}
+                            </Button>
+                        </div>
+                    </form>
+                )}
             </Modal>
 
-            {/* Permissions Modal */}
             <Modal
-                isOpen={isPermModalOpen}
-                onClose={() => setIsPermModalOpen(false)}
-                title={`Permissions for ${selectedRole?.name}`}
+                isOpen={isPermissionsModalOpen}
+                onClose={closePermissionsModal}
+                title={
+                    permissionsRole
+                        ? `Manage Permissions — ${permissionsRole.name}`
+                        : 'Manage Permissions'
+                }
                 size="lg"
             >
-                <div className="mb-4 text-sm text-[#7A8394]">
-                    {selectedPermissions.length} of {allPermissions.length} permissions selected
-                </div>
+                <div className="space-y-4">
+                    <div className="relative">
+                        <Search
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8394]"
+                            size={18}
+                        />
+                        <input
+                            type="text"
+                            value={permissionSearchQuery}
+                            onChange={(event) => setPermissionSearchQuery(event.target.value)}
+                            placeholder="Filter permissions..."
+                            className="kf-input !pl-10"
+                        />
+                    </div>
 
-                <div className="grid gap-3 md:grid-cols-2 max-h-[400px] overflow-y-auto pr-2">
-                    {allPermissions.map((perm) => {
-                        const isChecked = selectedPermissions.includes(perm.name);
-                        return (
-                            <button
-                                key={perm.id}
-                                onClick={() => togglePermission(perm.name)}
-                                className={`flex w-full items-center justify-between rounded-lg border p-3 transition-all cursor-pointer text-left ${isChecked
-                                    ? 'border-[#1AAE7A]/50 bg-[#1AAE7A]/10'
-                                    : 'border-[#C9A84C]/20 bg-transparent hover:border-[#C9A84C]/40'
-                                    }`}
-                            >
-                                <span className="text-sm text-[#F0EDE6]">{perm.name}</span>
-                                {isChecked && <Check size={18} className="text-[#1AAE7A] flex-shrink-0" />}
-                            </button>
-                        );
-                    })}
-                </div>
+                    <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4 text-sm text-[#7A8394]">
+                        Selected permissions: {selectedPermissionNames.length}
+                    </div>
 
-                <div className="mt-6 flex justify-end space-x-3">
-                    <Button variant="outline-gold" onClick={() => setIsPermModalOpen(false)}>
-                        Cancel
-                    </Button>
-                    <Button variant="gold" onClick={handleSyncPermissions} disabled={isSyncingPerms}>
-                        {isSyncingPerms ? 'Saving...' : 'Save Permissions'}
-                    </Button>
+                    <div className="max-h-[420px] overflow-y-auto rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-3">
+                        {isLoadingPermissionsCatalog ? (
+                            <div className="flex items-center justify-center py-10 text-[#7A8394]">
+                                <Loader2 size={18} className="mr-3 animate-spin text-[#C9A84C]" />
+                                Loading permissions...
+                            </div>
+                        ) : filteredPermissions.length === 0 ? (
+                            <div className="py-10 text-center text-sm text-[#7A8394]">
+                                No permissions found.
+                            </div>
+                        ) : (
+                            <div className="space-y-2">
+                                {filteredPermissions.map((permission) => {
+                                    const checked = selectedPermissionNames.includes(permission.name);
+
+                                    return (
+                                        <label
+                                            key={permission.id}
+                                            className="flex cursor-pointer items-center gap-3 rounded-lg border border-transparent px-3 py-2 transition-colors hover:border-[#C9A84C]/20 hover:bg-[#C9A84C]/5"
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={checked}
+                                                onChange={() => handleTogglePermission(permission.name)}
+                                                className="h-4 w-4 accent-[#C9A84C]"
+                                            />
+                                            <span className="text-sm text-[#F0EDE6]">
+                                                {permission.name}
+                                            </span>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="flex justify-end gap-3 pt-2">
+                        <Button
+                            type="button"
+                            variant="outline-gold"
+                            onClick={closePermissionsModal}
+                            disabled={isSubmittingPermissions}
+                        >
+                            Cancel
+                        </Button>
+
+                        <Button
+                            type="button"
+                            variant="gold"
+                            onClick={handleSubmitPermissions}
+                            disabled={isSubmittingPermissions || isLoadingPermissionsCatalog}
+                        >
+                            {isSubmittingPermissions ? 'Saving...' : 'Sync Permissions'}
+                        </Button>
+                    </div>
                 </div>
             </Modal>
         </div>

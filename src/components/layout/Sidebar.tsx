@@ -8,6 +8,7 @@ import {
     FileText,
     LayoutDashboard,
     LogOut,
+    Settings2,
     Shield,
     ShieldAlert,
     User,
@@ -17,6 +18,7 @@ import {
 import { logout } from '@/lib/api/authApi';
 import { hasPermission } from '@/lib/permissions';
 import useAuthStore from '@/lib/store/authStore';
+import useCapabilitiesStore from '@/lib/store/capabilitiesStore';
 import useUiStore from '@/lib/store/uiStore';
 
 interface NavItem {
@@ -24,6 +26,7 @@ interface NavItem {
     label: string;
     path: string;
     permission?: string;
+    requiresCapability?: 'policyCenterEnabled';
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -32,6 +35,7 @@ const NAV_ITEMS: NavItem[] = [
     { icon: Shield, label: 'Roles', path: '/dashboard/roles', permission: 'admin.roles.manage' },
     { icon: FileText, label: 'Audit Logs', path: '/dashboard/audit-logs', permission: 'admin.audit.view' },
     { icon: ShieldAlert, label: 'Security', path: '/dashboard/security', permission: 'admin.security.view' },
+    { icon: Settings2, label: 'Policies', path: '/dashboard/policies', permission: 'admin.policies.view', requiresCapability: 'policyCenterEnabled' },
     { icon: User, label: 'Profile', path: '/dashboard/profile' },
 ];
 
@@ -44,23 +48,31 @@ const Sidebar: React.FC = () => {
 
     const isSidebarCollapsed = useUiStore((state) => state.isSidebarCollapsed);
     const toggleSidebar = useUiStore((state) => state.toggleSidebar);
+    const policyCenterEnabled = useCapabilitiesStore((state) => state.policyCenterEnabled);
 
-    const visibleItems = NAV_ITEMS.filter(
-        (item) => !item.permission || hasPermission(permissions, item.permission),
-    );
+    const visibleItems = NAV_ITEMS.filter((item) => {
+        if (item.permission && !hasPermission(permissions, item.permission)) {
+            return false;
+        }
+        if (item.requiresCapability === 'policyCenterEnabled' && !policyCenterEnabled) {
+            return false;
+        }
+        return true;
+    });
 
     const handleLogout = async () => {
         try {
             await logout();
         } finally {
             clearAuth();
+            useCapabilitiesStore.getState().resetCapabilities();
             navigate('/login', { replace: true });
         }
     };
 
     return (
         <aside
-            className={`fixed left-0 top-0 z-40 h-screen border-r border-[#C9A84C]/20 bg-[#080C10]/95 backdrop-blur-xl transition-[width] duration-300 ease-in-out ${isSidebarCollapsed ? 'w-20' : 'w-[280px]'
+            className={`fixed left-0 top-0 z-40 h-screen border-r border-[#C9A84C]/20 bg-[#080C10]/98 transition-[width] duration-300 ease-in-out ${isSidebarCollapsed ? 'w-20' : 'w-[280px]'
                 }`}
         >
             <div className="flex h-full flex-col">

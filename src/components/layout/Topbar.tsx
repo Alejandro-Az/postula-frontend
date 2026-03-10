@@ -60,7 +60,7 @@ const Topbar: React.FC = () => {
     }, [isDropdownOpen]);
 
     return (
-        <div className="sticky top-0 z-30 h-20 border-b border-[#C9A84C]/20 bg-[#080C10]/80 backdrop-blur-xl">
+        <div className="sticky top-0 z-30 h-20 border-b border-[#C9A84C]/20 bg-[#080C10]/96">
             <div className="flex h-full items-center justify-between px-6 md:px-8">
                 <div className="flex min-w-0 items-center space-x-2 overflow-hidden text-sm">
                     {breadcrumbs.map((crumb, index) => (

@@ -124,7 +124,6 @@ const RegisterPage: React.FC = () => {
                         id: response.user.id,
                         name: response.user.name,
                         email: response.user.email,
-                        username: response.user.username ?? null,
                     },
                     response.access_token,
                     response.expires_in ?? 3600,
