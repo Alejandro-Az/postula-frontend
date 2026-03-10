@@ -24,9 +24,15 @@ function formatGroupLabel(group: string): string {
         .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-function formatRules(rules: string[] | string | null): string {
+function formatRules(rules: unknown): string {
     if (!rules) return '-';
-    return Array.isArray(rules) ? rules.join(', ') : rules;
+    if (Array.isArray(rules)) return rules.join(', ');
+    if (typeof rules === 'object') {
+        return Object.entries(rules)
+            .map(([k, v]) => `${k}:${v}`)
+            .join(', ');
+    }
+    return String(rules);
 }
 
 function normalizeDisplayValue(value: PolicyValue, redacted: boolean): string {
@@ -81,6 +87,17 @@ function parseArrayDraft(raw: string, currentValue: PolicyValue): PolicyValue {
     return lines;
 }
 
+const CONCURRENT_CONFLICT_CODES = new Set<string>([
+    'PRECONDITION_FAILED',
+    'POLICY_CONFLICT',
+    'POLICY_VERSION_MISMATCH',
+    'VERSION_CONFLICT',
+]);
+
+function isConcurrentConflictCode(code: string): boolean {
+    return CONCURRENT_CONFLICT_CODES.has(code);
+}
+
 const PoliciesPage: React.FC = () => {
     const permissions = useAuthStore((state) => state.permissions);
     const policyCenterDegraded = useCapabilitiesStore((state) => state.policyCenterDegraded);
@@ -88,7 +105,9 @@ const PoliciesPage: React.FC = () => {
     const [groups, setGroups] = useState<PoliciesListResponse['groups']>({});
     const [policyVersion, setPolicyVersion] = useState<number | null>(null);
     const [degraded, setDegraded] = useState(false);
+    const [etag, setEtag] = useState<string | null>(null);
     const [drafts, setDrafts] = useState<Record<string, PolicyValue>>({});
+    const [conflictMessage, setConflictMessage] = useState<string | null>(null);
 
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
@@ -109,7 +128,9 @@ const PoliciesPage: React.FC = () => {
             setGroups(result.data.groups);
             setPolicyVersion(result.data.policy_version);
             setDegraded(result.data.degraded);
+            setEtag(result.etag ?? null);
             setDrafts({});
+            setConflictMessage(null);
         } finally {
             setIsLoading(false);
         }
@@ -131,12 +152,25 @@ const PoliciesPage: React.FC = () => {
             return;
         }
 
+        if (!etag) {
+            toast.error('Unable to save safely: missing policy version token. Refresh and try again.');
+            return;
+        }
+
         setIsSaving(true);
 
         try {
-            const result = await updatePolicies(drafts);
+            const result = await updatePolicies(drafts, etag);
 
             if (!result.ok) {
+                if (isConcurrentConflictCode(result.error.code)) {
+                    setConflictMessage(
+                        result.error.message ||
+                        'Policies changed on the server while you were editing.',
+                    );
+                    toast.error('Update conflict detected. Reload latest policies before saving again.');
+                    return;
+                }
                 toast.error(result.error.message || 'Unable to update policies.');
                 return;
             }
@@ -172,6 +206,7 @@ const PoliciesPage: React.FC = () => {
                                     ...prev,
                                     [key]: event.target.checked,
                                 }));
+                                setConflictMessage(null);
                             }}
                             className="h-4 w-4 accent-[#C9A84C]"
                         />
@@ -195,6 +230,7 @@ const PoliciesPage: React.FC = () => {
                             const raw = event.target.value.trim();
                             if (raw === '') {
                                 setDrafts((prev) => ({ ...prev, [key]: null }));
+                                setConflictMessage(null);
                                 return;
                             }
                             
@@ -204,6 +240,7 @@ const PoliciesPage: React.FC = () => {
                                     ...prev,
                                     [key]: parsed,
                                 }));
+                                setConflictMessage(null);
                             }
                         }}
                         placeholder={redacted ? 'Current value hidden' : ''}
@@ -225,6 +262,7 @@ const PoliciesPage: React.FC = () => {
                                 ...prev,
                                 [key]: parseArrayDraft(event.target.value, currentValue),
                             }));
+                            setConflictMessage(null);
                         }}
                         rows={5}
                         placeholder={redacted ? 'Current value hidden. Enter one item per line.' : 'One item per line'}
@@ -247,6 +285,7 @@ const PoliciesPage: React.FC = () => {
                                 ...prev,
                                 [key]: event.target.value,
                             }));
+                            setConflictMessage(null);
                         }}
                         placeholder={redacted ? 'Current value hidden' : ''}
                         className="kf-input"
@@ -282,7 +321,7 @@ const PoliciesPage: React.FC = () => {
                     <Button
                         variant="gold"
                         onClick={() => void handleSave()}
-                        disabled={!canManagePolicies || dirtyCount === 0 || isSaving}
+                        disabled={!canManagePolicies || dirtyCount === 0 || isSaving || !etag}
                     >
                         <Save size={16} className="mr-2" />
                         {isSaving ? 'Saving...' : 'Save Changes'}
@@ -303,6 +342,14 @@ const PoliciesPage: React.FC = () => {
                     variant="warning"
                     title="Policy Center is degraded"
                     message="Backend reported degraded/fallback mode. Validate critical policy behavior carefully."
+                />
+            )}
+
+            {conflictMessage && (
+                <InlineAlert
+                    variant="error"
+                    title="Concurrent update conflict"
+                    message={`${conflictMessage} Reload latest policies to reconcile your edits.`}
                 />
             )}
 
@@ -392,14 +439,16 @@ const PoliciesPage: React.FC = () => {
                 </div>
             )}
 
-            <div className="glass-card border-[#C9A84C]/20 bg-[#080C10]/35 p-4">
-                <div className="flex items-start gap-3">
-                    <AlertTriangle className="mt-0.5 text-amber-400" size={18} />
-                    <p className="text-sm leading-6 text-[#7A8394]">
-                        This MVP intentionally avoids advanced conflict handling. Concurrency hardening (ETag validation and conflict UX) should be completed in PR7.
-                    </p>
+            {!etag && (
+                <div className="glass-card border-[#C9A84C]/20 bg-[#080C10]/35 p-4">
+                    <div className="flex items-start gap-3">
+                        <AlertTriangle className="mt-0.5 text-amber-400" size={18} />
+                        <p className="text-sm leading-6 text-[#7A8394]">
+                            Missing policy version token from backend response. Safe updates are disabled until refresh succeeds.
+                        </p>
+                    </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 };
