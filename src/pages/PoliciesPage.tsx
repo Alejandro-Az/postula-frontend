@@ -72,7 +72,10 @@ function parseArrayDraft(raw: string, currentValue: PolicyValue): PolicyValue {
     }
 
     if (typeof sample === 'boolean') {
-        return lines.map((line) => line.toLowerCase()).map((line) => line === 'true' || line === '1');
+        return lines
+            .map((line) => line.toLowerCase())
+            .filter((line) => ['true', 'false', '1', '0'].includes(line))
+            .map((line) => line === 'true' || line === '1');
     }
 
     return lines;
@@ -190,10 +193,18 @@ const PoliciesPage: React.FC = () => {
                         value={displayValue}
                         onChange={(event) => {
                             const raw = event.target.value.trim();
-                            setDrafts((prev) => ({
-                                ...prev,
-                                [key]: raw === '' ? null : Number.parseInt(raw, 10),
-                            }));
+                            if (raw === '') {
+                                setDrafts((prev) => ({ ...prev, [key]: null }));
+                                return;
+                            }
+                            
+                            const parsed = Number.parseInt(raw, 10);
+                            if (!Number.isNaN(parsed)) {
+                                setDrafts((prev) => ({
+                                    ...prev,
+                                    [key]: parsed,
+                                }));
+                            }
                         }}
                         placeholder={redacted ? 'Current value hidden' : ''}
                         className="kf-input"
