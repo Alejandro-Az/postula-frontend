@@ -1,48 +1,48 @@
-# Frontend Permission and Capability Matrix - Kaan Core
+# Matriz de Permisos y Capacidades del Frontend - Kaan Core
 
-Route-level access control matrix documenting what guards each route.
+Matriz de control de acceso a nivel de ruta que documenta qué guardas protegen cada ruta.
 
 ---
 
-## Route Matrix
+## Matriz de Rutas
 
-| Route | Permission Required | Capability Required | Visible in Sidebar? | Redirect (Missing Permission) | Redirect (Missing Capability) |
+| Ruta | Permiso Requerido | Capacidad Requerida | ¿Visible en el Sidebar? | Redirección (Sin Permiso) | Redirección (Sin Capacidad) |
 |---|---|---|---|---|---|
-| `/dashboard` | none | none | Yes | N/A | N/A |
-| `/dashboard/profile` | none | none | Yes | N/A | N/A |
-| `/dashboard/users` | `admin.users.manage` | none | Only if permitted | `/dashboard/forbidden` | N/A |
-| `/dashboard/roles` | `admin.roles.manage` | none | Only if permitted | `/dashboard/forbidden` | N/A |
-| `/dashboard/audit-logs` | `admin.audit.view` | none | Only if permitted | `/dashboard/forbidden` | N/A |
-| `/dashboard/security` | `admin.security.view` | none | Only if permitted | `/dashboard/forbidden` | N/A |
-| `/dashboard/policies` | `admin.policies.view` | `policyCenterEnabled` | Only if permitted and capability enabled | `/dashboard/forbidden` | `/dashboard` |
-| `/dashboard/forbidden` | none | none | No | N/A | N/A |
+| `/dashboard` | ninguno | ninguna | Sí | N/A | N/A |
+| `/dashboard/profile` | ninguno | ninguna | Sí | N/A | N/A |
+| `/dashboard/users` | `admin.users.manage` | ninguna | Solo si tiene permiso | `/dashboard/forbidden` | N/A |
+| `/dashboard/roles` | `admin.roles.manage` | ninguna | Solo si tiene permiso | `/dashboard/forbidden` | N/A |
+| `/dashboard/audit-logs` | `admin.audit.view` | ninguna | Solo si tiene permiso | `/dashboard/forbidden` | N/A |
+| `/dashboard/security` | `admin.security.view` | ninguna | Solo si tiene permiso | `/dashboard/forbidden` | N/A |
+| `/dashboard/policies` | `admin.policies.view` | `policyCenterEnabled` | Solo si tiene permiso y capacidad activa | `/dashboard/forbidden` | `/dashboard` |
+| `/dashboard/forbidden` | ninguno | ninguna | No | N/A | N/A |
 
 ---
 
-## Auth Routes (Guest Only)
+## Rutas de Autenticación (Solo Invitados)
 
-| Route | Guard | Behavior if Authenticated |
+| Ruta | Guarda | Comportamiento si está Autenticado |
 |---|---|---|
-| `/login` | `GuestRoute` | Redirects to `/dashboard` |
-| `/register` | `GuestRoute` | Redirects to `/dashboard` |
-| `/forgot-password` | `GuestRoute` | Redirects to `/dashboard` |
-| `/reset-password` | `GuestRoute` | Redirects to `/dashboard` |
-| `/verify-email` | `GuestRoute` | Redirects to `/dashboard` |
+| `/login` | `GuestRoute` | Redirige a `/dashboard` |
+| `/register` | `GuestRoute` | Redirige a `/dashboard` |
+| `/forgot-password` | `GuestRoute` | Redirige a `/dashboard` |
+| `/reset-password` | `GuestRoute` | Redirige a `/dashboard` |
+| `/verify-email` | `GuestRoute` | Redirige a `/dashboard` |
 
 ---
 
-## Guard Components
+## Componentes de Guardas
 
-| Guard | File | Purpose |
+| Guarda | Archivo | Propósito |
 |---|---|---|
-| `ProtectedRoute` | `src/app/routes/ProtectedRoute.tsx` | Requires valid auth token; redirects to `/login` if missing |
-| `GuestRoute` | `src/app/routes/GuestRoute.tsx` | Requires no auth token; redirects to `/dashboard` if authenticated |
-| `PermissionRoute` | `src/app/routes/PermissionRoute.tsx` | Checks `authStore.permissions` via `hasPermission()`; redirects to `redirectTo` |
-| `CapabilityRoute` | `src/app/routes/CapabilityRoute.tsx` | Checks `capabilitiesStore[capability]`; shows loading/error/retry or redirects |
+| `ProtectedRoute` | `src/app/routes/ProtectedRoute.tsx` | Requiere token de autenticación válido; redirige a `/login` si falta. |
+| `GuestRoute` | `src/app/routes/GuestRoute.tsx` | Requiere que NO haya token; redirige a `/dashboard` si ya está autenticado. |
+| `PermissionRoute` | `src/app/routes/PermissionRoute.tsx` | Verifica `authStore.permissions` vía `hasPermission()`; redirige a `redirectTo`. |
+| `CapabilityRoute` | `src/app/routes/CapabilityRoute.tsx` | Verifica `capabilitiesStore[capability]`; muestra carga/error/reintentar o redirige. |
 
 ---
 
-## Sidebar Visibility Logic
+## Lógica de Visibilidad del Sidebar
 
 ```ts
 NAV_ITEMS.filter(item => {
@@ -52,24 +52,24 @@ NAV_ITEMS.filter(item => {
 });
 ```
 
-Source: `src/components/layout/Sidebar.tsx`
+Fuente: `src/components/layout/Sidebar.tsx`
 
 ---
 
-## Capabilities (Runtime from `/health`)
+## Capacidades (Runtime desde `/health`)
 
-| Capability Key | Source Field | Controls |
+| Clave de Capacidad | Campo de Origen | Controla |
 |---|---|---|
-| `policyCenterEnabled` | `health.policy_center_enabled` | Policies route and sidebar link |
-| `policyCenterDegraded` | `health.policy_center_degraded` | Dashboard and policy degraded warnings |
+| `policyCenterEnabled` | `health.policy_center_enabled` | Ruta de Políticas y enlace en el sidebar. |
+| `policyCenterDegraded` | `health.policy_center_degraded` | Avisos de degradación en dashboard y políticas. |
 
 ---
 
-## State Reset on Logout
+## Reinicio de Estado al Cerrar Sesión
 
-On logout, the following stores are cleared:
+Al cerrar sesión, se limpian los siguientes stores:
 
-| Store | Action | Why |
+| Store | Acción | Por qué |
 |---|---|---|
-| `authStore` | `clearAuth()` | Removes token, user, roles, permissions |
-| `capabilitiesStore` | `resetCapabilities()` | Prevents stale capability state between sessions |
+| `authStore` | `clearAuth()` | Elimina token, usuario, roles y permisos. |
+| `capabilitiesStore` | `resetCapabilities()` | Previene el estado de capacidad obsoleto entre sesiones. |

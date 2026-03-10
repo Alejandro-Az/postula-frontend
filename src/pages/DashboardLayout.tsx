@@ -1,15 +1,17 @@
 // src/pages/DashboardLayout.tsx
 
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '@/components/layout/Sidebar';
 import Topbar from '@/components/layout/Topbar';
+import ModuleErrorBoundary from '@/components/feedback/ModuleErrorBoundary';
 import { useCapabilitiesBootstrap } from '@/lib/hooks/useCapabilitiesBootstrap';
 import useCapabilitiesStore from '@/lib/store/capabilitiesStore';
 import useUiStore from '@/lib/store/uiStore';
 import { Loader2 } from 'lucide-react';
 
 const DashboardLayout: React.FC = () => {
+    const location = useLocation();
     const isSidebarCollapsed = useUiStore((state) => state.isSidebarCollapsed);
     const { isBootstrappingCapabilities } = useCapabilitiesBootstrap({ auto: true });
     const hasAttempted = useCapabilitiesStore((state) => state.hasAttempted);
@@ -33,7 +35,9 @@ const DashboardLayout: React.FC = () => {
                 <Topbar />
 
                 <main className="p-6 md:p-8">
-                    <Outlet />
+                    <ModuleErrorBoundary resetKeys={[location.pathname]}>
+                        <Outlet />
+                    </ModuleErrorBoundary>
                 </main>
             </div>
         </div>

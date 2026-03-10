@@ -1,25 +1,25 @@
-# API Contracts — v0.1.0-alpha
+# Contratos de API — v0.1.0-alpha
 
-> **Ley del Core.** Este documento define qué está congelado, qué no, y qué constituye un breaking change.
+> **Ley del Core.** Este documento define qué está congelado, qué no, y qué constituye un cambio de ruptura (breaking change).
 > Cualquier módulo nuevo (incluido **Módulo 4: API Keys / Service Accounts**) **debe heredar estos contratos**.
 
 ---
 
-## 1) Principio rector
+## 1) Principio Rector
 
-| Nivel | Qué aplica |
+| Nivel | Qué Aplica |
 |---|---|
-| **Contrato fuerte** (no romper) | HTTP status + `error.code` + shape mínimo |
-| **Contrato débil** (puede evolucionar) | `error.message` (copy/i18n), contenido exacto de `error.details` |
-| **No congelar** (expansión libre) | Campos adicionales, orden de llaves JSON, textos |
+| **Contrato fuerte** (No romper) | Status HTTP + `error.code` + forma mínima (shape) |
+| **Contrato débil** (Puede evolucionar) | `error.message` (copy/i18n), contenido exacto de `error.details` |
+| **No congelar** (Expansión libre) | Campos adicionales, orden de llaves JSON, textos |
 
-> **Ley:** cambiar `error.code` o el status HTTP de un error existente es un **breaking change**, aunque el JSON "se vea igual".
+> **Ley:** Cambiar el `error.code` o el status HTTP de un error existente es un **cambio de ruptura**, aunque el JSON "se vea igual".
 
 ---
 
-## 2) Envelope global
+## 2) Sobre Global (Envelope)
 
-### Success
+### Éxito (Success)
 ```json
 { "ok": true, "data": { } }
 ```
@@ -36,36 +36,36 @@
 }
 ```
 
-**Invariantes congeladas**
+**Invariantes Congeladas**
 
-- `ok` siempre existe y es boolean.
-- Success: existe `data` y no existe `error`.
+- `ok` siempre existe y es booleano.
+- Éxito: existe `data` y no existe `error`.
 - Error: existe `error` y no existe `data`.
 - `error` siempre incluye `code`, `message`, `details`.
-- `details` puede ser `null` si no aplica (pero la key siempre está presente).
+- `details` puede ser `null` si no aplica (pero la clave siempre está presente).
 
 ---
 
-## 3) Semántica HTTP — política canónica
+## 3) Semántica HTTP — Política Canónica
 
-El Core evita `204` para no romper el envelope universal. En su lugar se usa `200` con `data`.
+El Core evita el status `204` para no romper el sobre universal. En su lugar se usa `200` con `data`.
 
 | Status | Semántica |
 | ------ | --------- |
 | `200`  | OK |
 | `201`  | Recurso creado |
 | `401`  | No autenticado / identidad no confiable (token/sesión/credenciales) |
-| `403`  | Autenticado pero bloqueado por regla (RBAC/estado/verificación/feature behavior) |
+| `403`  | Autenticado pero bloqueado por regla (RBAC/estado/verificación/comportamiento de feature) |
 | `404`  | Ruta o recurso no existe |
 | `422`  | Error de validación |
-| `429`  | Rate limit / bloqueo por abuso |
+| `429`  | Límite de tasa (Rate limit) / bloqueo por abuso |
 | `500`  | Error interno no controlado |
 
-> **Ley:** cambiar 403→401 o 404→403 es breaking change aunque el JSON sea igual.
+> **Ley:** Cambiar 403→401 o 404→403 es un cambio de ruptura aunque el JSON sea igual.
 
 ---
 
-## 4) Catálogo oficial de `error.code` (v0.1.0-alpha)
+## 4) Catálogo Oficial de `error.code` (v0.1.0-alpha)
 
 > Un módulo nuevo no puede inventar códigos fuera de este catálogo sin actualizar este documento + Swagger + tests.
 
@@ -75,7 +75,7 @@ El Core evita `204` para no romper el envelope universal. En su lugar se usa `20
 
 ### Auth / JWT / Sesiones
 
-- `AUTH_UNAUTHENTICATED` (401) — falta token / guard no autentica
+- `AUTH_UNAUTHENTICATED` (401) — falta token / guarda no autentica
 - `AUTH_INVALID` (401) — credenciales incorrectas
 - `AUTH_TOKEN_EXPIRED` (401) — JWT expirado
 - `AUTH_TOKEN_INVALID` (401) — JWT inválido/malformado
@@ -84,7 +84,7 @@ El Core evita `204` para no romper el envelope universal. En su lugar se usa `20
 - `AUTH_SESSION_EXPIRED` (401) — sesión DB expirada
 - `AUTH_JWT_ERROR` (401) — error JWT general (no clasificado)
 
-### Autorización y reglas
+### Autorización y Reglas
 
 - `AUTH_FORBIDDEN` (403)
 - `AUTH_USER_INACTIVE` (403)
@@ -92,32 +92,32 @@ El Core evita `204` para no romper el envelope universal. En su lugar se usa `20
 - `AUTH_VERIFICATION_INVALID` (403)
 - `REGISTRATION_DISABLED` (403)
 
-### Rate limit / bloqueos
+### Límite de Tasa (Rate limit) / Bloqueos
 
-- `AUTH_TOO_MANY_ATTEMPTS` (429) — rate limit login/forgot
-- `AUTH_TOO_MANY_REQUESTS` (429) — rate limit registro/resend — header recomendado: `Retry-After`
+- `AUTH_TOO_MANY_ATTEMPTS` (429) — límite de tasa login/olvido
+- `AUTH_TOO_MANY_REQUESTS` (429) — límite de tasa registro/reenvío — cabecera recomendada: `Retry-After`
 - `AUTH_ACCOUNT_LOCKED` (429) — bloqueo por intentos fallidos
 
-### Not Found
+### No Encontrado (Not Found)
 
 - `NOT_FOUND` (404) — modelo/recurso no existe (Eloquent)
-- `RESOURCE_NOT_FOUND` (404) — ruta no existe (incluye routing feature OFF)
+- `RESOURCE_NOT_FOUND` (404) — ruta no existe (incluye característica de ruteo apagada)
 
-### Errores internos
+### Errores Internos
 
 - `SERVER_ERROR` (500)
 - `CONFIG_VERIFY_EMAIL_URL_MISSING` (500)
 
-### Password Reset
+### Restablecimiento de Contraseña (Password Reset)
 
-- `AUTH_PASSWORD_RESET_INVALID` (422) — token de reset inválido o expirado
+- `AUTH_PASSWORD_RESET_INVALID` (422) — token de restablecimiento inválido o expirado
 
 ---
 
 ## 5) Política 401 vs 403
 
-- **401** = identidad no válida/verificable (token/sesión/credenciales).
-- **403** = identidad válida, pero regla bloquea (RBAC/estado/verificación/feature behavior).
+- **401** = Identidad no válida/verificable (token/sesión/credenciales).
+- **403** = Identidad válida, pero una regla bloquea (RBAC/estado/verificación/comportamiento de feature).
 
 Ejemplos congelados:
 - Token revocado / sesión inválida → 401
@@ -130,24 +130,24 @@ Ejemplos congelados:
 
 ## 6) Gating por Feature Flags
 
-### Routing feature flags
+### Flags de ruteo (Routing feature flags)
 
 Aplican a flags tipo `config('kaan.features.*')`.
 
-- **Feature OFF** → la ruta no se registra → `404 RESOURCE_NOT_FOUND`
-- **Feature ON** → la ruta existe y responde normalmente (puede ser 401/403 según auth/RBAC)
+- **Característica APAGADA (OFF)** → la ruta no se registra → `404 RESOURCE_NOT_FOUND`
+- **Característica ENCENDIDA (ON)** → la ruta existe y responde normalmente (puede ser 401/403 según auth/RBAC)
 
-**Congelado:** Feature OFF nunca devuelve 401/403/500. Solo `404 RESOURCE_NOT_FOUND`.
+**Congelado:** Característica APAGADA nunca devuelve 401/403/500. Solo `404 RESOURCE_NOT_FOUND`.
 
-**Restricción intencional:** Flags deben ser estables al momento de `php artisan route:cache`. Cambios requieren limpiar cachés en deploy (`config:clear`, `route:clear`).
+**Restricción intencional:** Las flags deben ser estables al momento de `php artisan route:cache`. Los cambios requieren limpiar cachés en el despliegue (`config:clear`, `route:clear`).
 
-### Behavior flags
+### Flags de comportamiento (Behavior flags)
 
-Ejemplo: `kaan.auth.allow_public_registration=false` → `403 REGISTRATION_DISABLED` (ruta existe pero la acción se niega).
+Ejemplo: `kaan.auth.allow_public_registration=false` → `403 REGISTRATION_DISABLED` (la ruta existe pero la acción se niega).
 
 ---
 
-## 7) Paginación estándar
+## 7) Paginación Estándar
 
 ```json
 {
@@ -157,28 +157,28 @@ Ejemplo: `kaan.auth.allow_public_registration=false` → `403 REGISTRATION_DISAB
 ```
 
 **Invariantes mínimas congeladas:**
-- `data.data` existe y es array.
-- `data.links` existe y es objeto.
-- `data.meta` existe y es objeto.
+- `data.data` existe y es un array.
+- `data.links` existe y es un objeto.
+- `data.meta` existe y es un objeto.
 - `data.meta.current_page`, `data.meta.per_page`, `data.meta.total` existen y son numéricos.
 
-**No congelar:** set completo de keys en `meta`, URLs exactas en `links`.
+**No congelar:** conjunto completo de claves en `meta`, URLs exactas en `links`.
 
 ---
 
-## 8) Identificadores públicos
+## 8) Identificadores Públicos
 
-- Todo recurso expone `id` como string (ULID).
-- Endpoints `show/update/delete` usan ese `id` como route key.
-- IDs internos auto-increment nunca se exponen.
+- Todo recurso expone `id` como cadena (ULID).
+- Los endpoints `show/update/delete` usan ese `id` como clave de ruta.
+- Los IDs internos autoincrementables nunca se exponen.
 
 ---
 
-## 9) Contratos mínimos por endpoint (Core)
+## 9) Contratos Mínimos por Endpoint (Core)
 
-> "Mínimo" = campos que siempre estarán. Agregar campos es non-breaking.
+> "Mínimo" = campos que siempre estarán. Agregar campos no es un cambio de ruptura.
 
-| Endpoint | Mínimo garantizado |
+| Endpoint | Mínimo Garantizado |
 | --- | --- |
 | `POST /auth/login` (200) | `data.access_token`, `data.token_type`, `data.expires_in`, `data.user` |
 | `GET /auth/me` (200) | `data.id`, `data.email` |
@@ -192,16 +192,16 @@ Ejemplo: `kaan.auth.allow_public_registration=false` → `403 REGISTRATION_DISAB
 ## 10) RBAC (Spatie)
 
 - Sin permiso → `403` + `AUTH_FORBIDDEN` (sin excepciones).
-- Guard RBAC = `api` (cambiarlo es breaking change).
+- Guarda RBAC = `api` (cambiarlo es un cambio de ruptura).
 - Los nombres de permisos se consideran "contrato" desde que se asignan en producción.
 
 ---
 
-## 11) Reglas para Contract Tests
+## 11) Reglas para Pruebas de Contrato (Contract Tests)
 
-### A) Contrato valida interfaz, no lógica
-- Interfaz: rutas, shape mínimo, status, error.code, paginación.
-- Lógica: auditoría, revocación, prune, etc. → van en feature/security tests.
+### A) El contrato valida la interfaz, no la lógica
+- Interfaz: rutas, forma mínima (shape), status, error.code, paginación.
+- Lógica: auditoría, revocación, limpieza (prune), etc. → van en pruebas de feature/seguridad.
 
 ### B) Congelar mínimos, permitir expansión
 - ✅ `assertJsonStructure`, `assertJsonPath`
@@ -212,7 +212,7 @@ Ejemplo: `kaan.auth.allow_public_registration=false` → `403 REGISTRATION_DISAB
 - No congelar: texto
 
 ### D) Matriz de flags
-Los contracts de routing requieren tests ON/OFF para:
+Los contratos de ruteo requieren pruebas ON/OFF para:
 - `KAAN_FEATURE_ADMIN`
 - `KAAN_FEATURE_AUDIT`
 - `KAAN_FEATURE_SECURITY_CENTER`
@@ -220,18 +220,18 @@ Los contracts de routing requieren tests ON/OFF para:
 
 ---
 
-## 12) Política de versionado (breaking vs non-breaking)
+## 12) Política de Versionado (Breaking vs Non-breaking)
 
-### Non-breaking
+### Sin ruptura (Non-breaking)
 - Agregar campos a respuestas existentes.
 - Agregar endpoints.
-- Agregar nuevos `error.code` (sin eliminar/alterar existentes).
+- Agregar nuevos `error.code` (sin eliminar/alterar los existentes).
 - Agregar permisos nuevos.
 
-### Breaking (requiere bump mayor / `/api/v2`)
+### Con ruptura (Breaking) — Requiere incremento de versión mayor / `/api/v2`
 - Eliminar/renombrar campos o cambiar tipos.
 - Cambiar status HTTP de un error existente.
 - Cambiar/eliminar un `error.code` existente.
-- Cambiar semántica de endpoint sin cambiar path/version.
+- Cambiar semántica de un endpoint sin cambiar ruta/versión.
 - Cambiar política de presencia de `details`.
-- Cambiar guard RBAC.
+- Cambiar guarda RBAC.
