@@ -76,18 +76,15 @@ const SecurityPage: React.FC = () => {
     }, []);
 
     const fetchAttempts = useCallback(
-        async (qOverride?: string, ipOverride?: string) => {
+        async () => {
             setIsLoading(true);
 
             try {
-                const targetQuery = qOverride !== undefined ? qOverride : searchQuery;
-                const targetIp = ipOverride !== undefined ? ipOverride : ipFilter;
-
                 const result = await getLoginAttempts({
                     page: currentPage,
                     per_page: PER_PAGE,
-                    q: targetQuery || undefined,
-                    ip: targetIp.trim() || undefined,
+                    q: searchQuery || undefined,
+                    ip: ipFilter.trim() || undefined,
                     status: statusFilter || undefined,
                     from: fromDate || undefined,
                     to: toDate || undefined,
@@ -120,7 +117,6 @@ const SecurityPage: React.FC = () => {
         searchTimeoutRef.current = setTimeout(() => {
             setSearchQuery(value);
             setCurrentPage(1);
-            fetchAttempts(value, undefined);
         }, 300);
     };
 
@@ -131,7 +127,6 @@ const SecurityPage: React.FC = () => {
         searchTimeoutRef.current = setTimeout(() => {
             setIpFilter(value);
             setCurrentPage(1);
-            fetchAttempts(undefined, value);
         }, 300);
     };
 

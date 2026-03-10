@@ -203,6 +203,7 @@ const UsersPage: React.FC = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState<UserStatus | ''>('');
     const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const searchInputRef = useRef<HTMLInputElement>(null);
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
@@ -243,17 +244,16 @@ const UsersPage: React.FC = () => {
     }, []);
 
     const fetchUsers = useCallback(
-        async (qOverride?: string) => {
+        async () => {
             setIsLoadingUsers(true);
 
             try {
-                const targetQuery = qOverride !== undefined ? qOverride : searchQuery;
                 const result = await getUsers({
                     page: currentPage,
                     per_page: perPage,
-                    q: targetQuery || undefined,
-                status: statusFilter || undefined,
-            });
+                    q: searchQuery || undefined,
+                    status: statusFilter || undefined,
+                });
 
             if (!result.ok) {
                 toast.error(result.error.message || 'Unable to load users.');
@@ -305,7 +305,6 @@ const UsersPage: React.FC = () => {
         searchTimeoutRef.current = setTimeout(() => {
             setSearchQuery(value);
             setCurrentPage(1);
-            fetchUsers(value);
         }, 300);
     };
 
@@ -419,18 +418,11 @@ const UsersPage: React.FC = () => {
 
             setCurrentPage(1);
             setSearchQuery('');
-
             setStatusFilter('');
-            await getUsers({ page: 1, per_page: perPage }).then((fresh) => {
-                if (fresh.ok) {
-                    setUsers(fresh.data.data);
-                    setCurrentPage(fresh.data.meta.current_page);
-                    setTotalPages(fresh.data.meta.last_page);
-                    setTotalUsers(fresh.data.meta.total);
-                } else {
-                    toast.error('User created, but failed to refresh the grid.');
-                }
-            });
+            
+            if (searchInputRef.current) {
+                searchInputRef.current.value = '';
+            }
         } finally {
             setIsSubmitting(false);
         }
@@ -609,6 +601,7 @@ const UsersPage: React.FC = () => {
                         />
                         <input
                             type="text"
+                            ref={searchInputRef}
                             defaultValue={searchQuery}
                             onChange={(event) => handleSearchChange(event.target.value)}
                             placeholder="Search by name, email, or username..."

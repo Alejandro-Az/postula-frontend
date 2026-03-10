@@ -98,21 +98,18 @@ const AuditLogsPage: React.FC = () => {
     }, []);
 
     const fetchLogs = useCallback(
-        async (qOverride?: string, actionOverride?: string) => {
+        async () => {
             setIsLoading(true);
 
             try {
-                const targetQuery = qOverride !== undefined ? qOverride : searchQuery;
-                const targetAction = actionOverride !== undefined ? actionOverride : actionFilter;
-
                 const result = await getAuditLogs({
                     page: currentPage,
                     per_page: PER_PAGE,
-                    q: targetQuery || undefined,
-                    action: targetAction.trim() || undefined,
-                from: fromDate || undefined,
-                to: toDate || undefined,
-            });
+                    q: searchQuery || undefined,
+                    action: actionFilter.trim() || undefined,
+                    from: fromDate || undefined,
+                    to: toDate || undefined,
+                });
 
             if (!result.ok) {
                 toast.error(result.error.message || 'Unable to load audit logs.');
@@ -139,7 +136,6 @@ const AuditLogsPage: React.FC = () => {
         searchTimeoutRef.current = setTimeout(() => {
             setSearchQuery(value);
             setCurrentPage(1);
-            fetchLogs(value, undefined);
         }, 300);
     };
 
@@ -150,7 +146,6 @@ const AuditLogsPage: React.FC = () => {
         searchTimeoutRef.current = setTimeout(() => {
             setActionFilter(value);
             setCurrentPage(1);
-            fetchLogs(undefined, value);
         }, 300);
     };
 

@@ -81,6 +81,7 @@ const RolesPage: React.FC = () => {
 
     const [searchQuery, setSearchQuery] = useState('');
     const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const searchInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         return () => {
@@ -197,6 +198,16 @@ const RolesPage: React.FC = () => {
     useEffect(() => {
         void loadPermissionsCatalog();
     }, [loadPermissionsCatalog]);
+
+    const handleSearchChange = (value: string) => {
+        if (searchTimeoutRef.current) {
+            clearTimeout(searchTimeoutRef.current);
+        }
+        searchTimeoutRef.current = setTimeout(() => {
+            setSearchQuery(value);
+            setCurrentPage(1);
+        }, 300);
+    };
 
     const closeRoleModal = () => {
         setIsRoleModalOpen(false);
@@ -565,8 +576,9 @@ const RolesPage: React.FC = () => {
                     />
                     <input
                         type="text"
-                        value={searchQuery}
-                        onChange={(event) => setSearchQuery(event.target.value)}
+                        ref={searchInputRef}
+                        defaultValue={searchQuery}
+                        onChange={(event) => handleSearchChange(event.target.value)}
                         placeholder="Search roles by name..."
                         className="kf-input !pl-10"
                     />
