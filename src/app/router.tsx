@@ -10,6 +10,7 @@ import AppBootScreen from '@/components/feedback/AppBootScreen';
 import GuestRoute from '@/app/routes/GuestRoute';
 import PermissionRoute from '@/app/routes/PermissionRoute';
 import ProtectedRoute from '@/app/routes/ProtectedRoute';
+import CapabilityRoute from '@/app/routes/CapabilityRoute';
 
 const DashboardLayout = lazy(() => import('@/pages/DashboardLayout'));
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
@@ -94,13 +95,22 @@ const AppRouter: React.FC = () => {
 
               <Route
                 element={
-                  <PermissionRoute
-                    permission="admin.policies.view"
-                    redirectTo="/dashboard/forbidden"
+                  <CapabilityRoute
+                    capability="policyCenterEnabled"
+                    redirectTo="/dashboard"
                   />
                 }
               >
-                <Route path="policies" element={<PoliciesPage />} />
+                <Route
+                  element={
+                    <PermissionRoute
+                      permission="admin.policies.view"
+                      redirectTo="/dashboard/forbidden"
+                    />
+                  }
+                >
+                  <Route path="policies" element={<PoliciesPage />} />
+                </Route>
               </Route>
             </Route>
           </Route>

@@ -1,4 +1,4 @@
-﻿# Frontend Regression Checklist - Kaan Core
+# Frontend Regression Checklist - Kaan Core
 
 Manual QA pass to validate before tagging a release or merging to main.
 

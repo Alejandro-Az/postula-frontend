@@ -1,4 +1,4 @@
-﻿# Frontend Permission and Capability Matrix - Kaan Core
+# Frontend Permission and Capability Matrix - Kaan Core
 
 Route-level access control matrix documenting what guards each route.
 
@@ -37,7 +37,7 @@ Route-level access control matrix documenting what guards each route.
 |---|---|---|
 | `ProtectedRoute` | `src/app/routes/ProtectedRoute.tsx` | Requires valid auth token; redirects to `/login` if missing |
 | `GuestRoute` | `src/app/routes/GuestRoute.tsx` | Requires no auth token; redirects to `/dashboard` if authenticated |
-| `PermissionRoute` | `src/app/routes/PermissionRoute.tsx` | Checks `authStore.permissions` via `hasPermission()`; redirects to forbidden |
+| `PermissionRoute` | `src/app/routes/PermissionRoute.tsx` | Checks `authStore.permissions` via `hasPermission()`; redirects to `redirectTo` |
 | `CapabilityRoute` | `src/app/routes/CapabilityRoute.tsx` | Checks `capabilitiesStore[capability]`; shows loading/error/retry or redirects |
 
 ---
