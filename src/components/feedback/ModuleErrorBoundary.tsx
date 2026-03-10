@@ -45,6 +45,11 @@ class ModuleErrorBoundary extends React.Component<
         const prevKeys = prevProps.resetKeys ?? [];
         const nextKeys = this.props.resetKeys ?? [];
 
+        if (prevKeys.length !== nextKeys.length) {
+            this.setState({ hasError: false, error: null });
+            return;
+        }
+
         const changed = nextKeys.some(
             (key, index) => key !== prevKeys[index],
         );

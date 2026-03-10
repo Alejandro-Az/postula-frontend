@@ -35,13 +35,11 @@ const TableSkeleton: React.FC<TableSkeletonProps> = ({
                     }`}
                 >
                     {Array.from({ length: columns }).map((_, colIndex) => {
-                        // Primera columna más ancha (simula nombre + email)
-                        const widthClass =
-                            colIndex === 0
-                                ? 'w-1/3'
-                                : colIndex === columns - 1
-                                  ? 'w-16'
-                                  : 'w-1/5';
+                        // Layout flexible para adaptarse al número de columnas
+                        // Última columna: ancho fijo para acciones
+                        // El resto: crecen equitativamente (flex-1)
+                        const isLastColumn = colIndex === columns - 1;
+                        const widthClass = isLastColumn ? 'w-16 flex-none' : 'flex-1 min-w-0';
 
                         return (
                             <div key={colIndex} className={`${widthClass} space-y-2`}>
