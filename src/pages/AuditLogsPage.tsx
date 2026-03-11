@@ -15,6 +15,7 @@ import {
     Loader2,
     Search,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import Badge from '@/components/ui/Badge';
@@ -72,6 +73,7 @@ function buildModelLabel(log: AuditLog): string {
 }
 
 const AuditLogsPage: React.FC = () => {
+    const { t } = useTranslation();
     const [logs, setLogs] = useState<AuditLog[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -112,7 +114,7 @@ const AuditLogsPage: React.FC = () => {
                 });
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to load audit logs.');
+                toast.error(result.error.message || t('auditLogs.toast.loadError'));
                 return;
             }
 
@@ -123,7 +125,7 @@ const AuditLogsPage: React.FC = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [currentPage, searchQuery, actionFilter, fromDate, toDate]);
+    }, [currentPage, searchQuery, actionFilter, fromDate, toDate, t]);
 
     useEffect(() => {
         void fetchLogs();
@@ -153,7 +155,7 @@ const AuditLogsPage: React.FC = () => {
         () => [
             {
                 accessorKey: 'action',
-                header: 'Action',
+                header: t('auditLogs.table.action'),
                 cell: ({ row }) => (
                     <Badge variant={getActionVariant(row.original.action)}>
                         {row.original.action}
@@ -162,12 +164,12 @@ const AuditLogsPage: React.FC = () => {
             },
             {
                 id: 'user',
-                header: 'User',
+                header: t('auditLogs.table.user'),
                 cell: ({ row }) => {
                     const user = row.original.user;
 
                     if (!user) {
-                        return <span className="text-[#7A8394]">System</span>;
+                        return <span className="text-[#7A8394]">{t('auditLogs.table.system')}</span>;
                     }
 
                     return (
@@ -180,7 +182,7 @@ const AuditLogsPage: React.FC = () => {
             },
             {
                 id: 'model',
-                header: 'Model',
+                header: t('auditLogs.table.model'),
                 cell: ({ row }) => (
                     <span className="text-sm text-[#7A8394]">
                         {buildModelLabel(row.original)}
@@ -189,7 +191,7 @@ const AuditLogsPage: React.FC = () => {
             },
             {
                 accessorKey: 'ip_address',
-                header: 'IP',
+                header: t('auditLogs.table.ip'),
                 cell: ({ getValue }) => (
                     <span className="font-mono text-xs text-[#7A8394]">
                         {(getValue() as string | null) || '—'}
@@ -198,7 +200,7 @@ const AuditLogsPage: React.FC = () => {
             },
             {
                 id: 'details',
-                header: 'Details',
+                header: t('auditLogs.table.details'),
                 cell: ({ row }) => {
                     const detailsText = stringifyJson(row.original.details);
 
@@ -218,7 +220,7 @@ const AuditLogsPage: React.FC = () => {
             },
             {
                 accessorKey: 'created_at',
-                header: 'Date',
+                header: t('auditLogs.table.date'),
                 cell: ({ getValue }) => (
                     <span className="text-xs text-[#7A8394]">
                         {formatDate(getValue() as string)}
@@ -227,9 +229,9 @@ const AuditLogsPage: React.FC = () => {
             },
             {
                 id: 'actions',
-                header: 'Actions',
+                header: t('auditLogs.table.actions'),
                 cell: ({ row }) => (
-                    <Tooltip content="View details">
+                    <Tooltip content={t('auditLogs.tooltips.viewDetails')}>
                         <button
                             type="button"
                             onClick={() => {
@@ -244,7 +246,7 @@ const AuditLogsPage: React.FC = () => {
                 ),
             },
         ],
-        [],
+        [t],
     );
 
     const table = useReactTable({
@@ -260,9 +262,9 @@ const AuditLogsPage: React.FC = () => {
             <div className="flex items-center gap-3">
                 <FileText size={28} className="text-[#C9A84C]" />
                 <div>
-                    <h1 className="text-3xl font-bold text-[#F0EDE6]">Audit Logs</h1>
+                    <h1 className="text-3xl font-bold text-[#F0EDE6]">{t('auditLogs.title')}</h1>
                     <p className="mt-2 text-sm text-[#7A8394]">
-                        Trace administrative and system actions across the platform.
+                        {t('auditLogs.subtitle')}
                     </p>
                 </div>
             </div>
@@ -278,7 +280,7 @@ const AuditLogsPage: React.FC = () => {
                             type="text"
                             defaultValue={searchQuery}
                             onChange={(event) => handleSearchChange(event.target.value)}
-                            placeholder="Search by action, user name, or email..."
+                            placeholder={t('auditLogs.search.placeholder')}
                             className="kf-input !pl-10"
                         />
                     </div>
@@ -287,7 +289,7 @@ const AuditLogsPage: React.FC = () => {
                         type="text"
                         defaultValue={actionFilter}
                         onChange={(event) => handleActionChange(event.target.value)}
-                        placeholder="Exact action (case-sensitive)"
+                        placeholder={t('auditLogs.filters.exactAction')}
                         className="kf-input"
                     />
 
@@ -345,7 +347,7 @@ const AuditLogsPage: React.FC = () => {
                                     >
                                         <div className="flex items-center justify-center gap-3">
                                             <Loader2 size={18} className="animate-spin text-[#C9A84C]" />
-                                            Loading audit logs...
+                                            {t('auditLogs.table.loading')}
                                         </div>
                                     </td>
                                 </tr>
@@ -355,7 +357,7 @@ const AuditLogsPage: React.FC = () => {
                                         colSpan={columns.length}
                                         className="px-6 py-12 text-center text-[#7A8394]"
                                     >
-                                        No audit logs found.
+                                        {t('auditLogs.table.noResults')}
                                     </td>
                                 </tr>
                             ) : (
@@ -388,8 +390,8 @@ const AuditLogsPage: React.FC = () => {
                 <div className="flex flex-col gap-4 border-t border-[#C9A84C]/20 p-4 md:flex-row md:items-center md:justify-between">
                     <p className="text-sm text-[#7A8394]">
                         {totalItems > 0
-                            ? `Page ${currentPage} of ${totalPages} — ${totalItems} total logs`
-                            : 'No results'}
+                            ? t('auditLogs.pagination.page', { current: currentPage, total: totalPages, count: totalItems })
+                            : t('auditLogs.pagination.noResults')}
                     </p>
 
                     <div className="flex gap-2">
@@ -399,7 +401,7 @@ const AuditLogsPage: React.FC = () => {
                             disabled={currentPage <= 1 || isLoading}
                         >
                             <ChevronLeft size={16} className="mr-1" />
-                            Previous
+                            {t('auditLogs.pagination.previous')}
                         </Button>
 
                         <Button
@@ -409,7 +411,7 @@ const AuditLogsPage: React.FC = () => {
                             }
                             disabled={currentPage >= totalPages || isLoading}
                         >
-                            Next
+                            {t('auditLogs.pagination.next')}
                             <ChevronRight size={16} className="ml-1" />
                         </Button>
                     </div>
@@ -422,49 +424,49 @@ const AuditLogsPage: React.FC = () => {
                     setIsModalOpen(false);
                     setSelectedLog(null);
                 }}
-                title={selectedLog ? `Audit Log #${selectedLog.id}` : 'Audit Log Detail'}
+                title={selectedLog ? t('auditLogs.modal.title', { id: selectedLog.id }) : t('auditLogs.modal.titleFallback')}
                 size="lg"
             >
                 {selectedLog && (
                     <div className="space-y-5">
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">Action</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('auditLogs.modal.action')}</p>
                                 <p className="mt-2 text-sm text-[#F0EDE6]">{selectedLog.action}</p>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">Date</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('auditLogs.modal.date')}</p>
                                 <p className="mt-2 text-sm text-[#F0EDE6]">
                                     {formatDate(selectedLog.created_at)}
                                 </p>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">User</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('auditLogs.modal.user')}</p>
                                 <p className="mt-2 text-sm text-[#F0EDE6]">
                                     {selectedLog.user
                                         ? `${selectedLog.user.name} (${selectedLog.user.email})`
-                                        : 'System'}
+                                        : t('auditLogs.table.system')}
                                 </p>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">Model</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('auditLogs.modal.model')}</p>
                                 <p className="mt-2 text-sm text-[#F0EDE6]">
                                     {buildModelLabel(selectedLog)}
                                 </p>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">IP Address</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('auditLogs.modal.ipAddress')}</p>
                                 <p className="mt-2 font-mono text-sm text-[#F0EDE6]">
                                     {selectedLog.ip_address || '—'}
                                 </p>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">User Agent</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('auditLogs.modal.userAgent')}</p>
                                 <p className="mt-2 break-words text-sm text-[#F0EDE6]">
                                     {selectedLog.user_agent || '—'}
                                 </p>
@@ -472,7 +474,7 @@ const AuditLogsPage: React.FC = () => {
                         </div>
 
                         <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                            <p className="text-xs uppercase tracking-wide text-[#7A8394]">Details</p>
+                            <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('auditLogs.modal.details')}</p>
                             <pre className="mt-3 max-h-[360px] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[#080C10] p-4 text-xs text-[#F0EDE6]">
                                 {stringifyJson(selectedLog.details)}
                             </pre>

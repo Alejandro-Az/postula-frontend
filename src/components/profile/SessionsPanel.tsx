@@ -1,6 +1,7 @@
 // src/components/profile/SessionsPanel.tsx
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2, LogOut, RefreshCcw, ShieldAlert, Trash2 } from 'lucide-react';
 
 import Button from '@/components/ui/Button';
@@ -52,15 +53,17 @@ const SessionsPanel: React.FC<SessionsPanelProps> = ({
     onRevokeOthers,
     onRevokeAll,
 }) => {
+    const { t } = useTranslation();
+
     return (
         <div className="glass-card border-[#C9A84C]/20 p-8">
             <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                     <h2 className="text-xl font-semibold text-[#F0EDE6]">
-                        Active Sessions
+                        {t('sessions.title')}
                     </h2>
                     <p className="mt-1 text-sm text-[#7A8394]">
-                        Review where your account is currently signed in and revoke access when necessary.
+                        {t('sessions.subtitle')}
                     </p>
                 </div>
 
@@ -75,7 +78,7 @@ const SessionsPanel: React.FC<SessionsPanelProps> = ({
                         ) : (
                             <RefreshCcw size={16} className="mr-2" />
                         )}
-                        Refresh
+                        {t('sessions.actions.refresh')}
                     </Button>
 
                     <Button
@@ -88,7 +91,7 @@ const SessionsPanel: React.FC<SessionsPanelProps> = ({
                         ) : (
                             <LogOut size={16} className="mr-2" />
                         )}
-                        Revoke Others
+                        {t('sessions.actions.revokeOthers')}
                     </Button>
 
                     <Button
@@ -101,7 +104,7 @@ const SessionsPanel: React.FC<SessionsPanelProps> = ({
                         ) : (
                             <ShieldAlert size={16} className="mr-2" />
                         )}
-                        Revoke All
+                        {t('sessions.actions.revokeAll')}
                     </Button>
                 </div>
             </div>
@@ -112,7 +115,7 @@ const SessionsPanel: React.FC<SessionsPanelProps> = ({
                 </div>
             ) : sessions.length === 0 ? (
                 <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-6 text-sm text-[#7A8394]">
-                    No active sessions found.
+                    {t('sessions.noSessions')}
                 </div>
             ) : (
                 <div className="space-y-4">
@@ -135,19 +138,19 @@ const SessionsPanel: React.FC<SessionsPanelProps> = ({
                                             </p>
 
                                             {session.is_current && (
-                                                <Badge variant="active">Current</Badge>
+                                                <Badge variant="active">{t('sessions.current')}</Badge>
                                             )}
 
                                             {session.revoked_at && (
-                                                <Badge variant="inactive">Revoked</Badge>
+                                                <Badge variant="inactive">{t('sessions.revoked')}</Badge>
                                             )}
                                         </div>
 
                                         <div className="mt-3 grid gap-2 text-xs text-[#7A8394] md:grid-cols-2">
-                                            <p>IP: {session.ip_address || 'N/A'}</p>
-                                            <p>Last seen: {formatDate(session.last_seen_at)}</p>
-                                            <p>Created: {formatDate(session.created_at)}</p>
-                                            <p>Expires: {formatDate(session.expires_at)}</p>
+                                            <p>{t('sessions.ip')}: {session.ip_address || 'N/A'}</p>
+                                            <p>{t('sessions.lastSeen')}: {formatDate(session.last_seen_at)}</p>
+                                            <p>{t('sessions.created')}: {formatDate(session.created_at)}</p>
+                                            <p>{t('sessions.expires')}: {formatDate(session.expires_at)}</p>
                                         </div>
                                     </div>
 
@@ -162,7 +165,7 @@ const SessionsPanel: React.FC<SessionsPanelProps> = ({
                                             ) : (
                                                 <Trash2 size={16} className="mr-2" />
                                             )}
-                                            Revoke
+                                            {t('sessions.actions.revoke')}
                                         </Button>
                                     )}
                                 </div>

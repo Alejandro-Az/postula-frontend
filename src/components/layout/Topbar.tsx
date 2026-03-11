@@ -2,12 +2,14 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ChevronRight, LogOut, User as UserIcon } from 'lucide-react';
 
 import { logout } from '@/lib/api/authApi';
 import useAuthStore from '@/lib/store/authStore';
 
 const Topbar: React.FC = () => {
+    const { t } = useTranslation();
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -116,7 +118,7 @@ const Topbar: React.FC = () => {
                                 type="button"
                             >
                                 <UserIcon size={16} />
-                                <span>Profile</span>
+                                <span>{t('topbar.profile')}</span>
                             </button>
 
                             <button
@@ -125,7 +127,7 @@ const Topbar: React.FC = () => {
                                 type="button"
                             >
                                 <LogOut size={16} />
-                                <span>Logout</span>
+                                <span>{t('topbar.logout')}</span>
                             </button>
                         </div>
                     )}

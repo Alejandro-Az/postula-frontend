@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -189,6 +190,7 @@ function mapValidationErrorsToUpdateForm(
 }
 
 const UsersPage: React.FC = () => {
+    const { t } = useTranslation();
     const [users, setUsers] = useState<User[]>([]);
     const [roles, setRoles] = useState<Role[]>([]);
 
@@ -257,7 +259,7 @@ const UsersPage: React.FC = () => {
                 });
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to load users.');
+                toast.error(result.error.message || t('users.toast.loadError'));
                 return;
             }
 
@@ -268,7 +270,7 @@ const UsersPage: React.FC = () => {
         } finally {
             setIsLoadingUsers(false);
         }
-    }, [currentPage, perPage, searchQuery, statusFilter]);
+    }, [currentPage, perPage, searchQuery, statusFilter, t]);
 
     const fetchRoles = useCallback(async () => {
         setIsLoadingRoles(true);
@@ -280,7 +282,7 @@ const UsersPage: React.FC = () => {
             });
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to load roles.');
+                toast.error(result.error.message || t('users.toast.rolesLoadError'));
                 return;
             }
 
@@ -288,7 +290,7 @@ const UsersPage: React.FC = () => {
         } finally {
             setIsLoadingRoles(false);
         }
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         void fetchUsers();
@@ -354,7 +356,7 @@ const UsersPage: React.FC = () => {
 
     const handleDelete = useCallback(async (id: string) => {
         const confirmed = window.confirm(
-            'This will permanently delete the user. Continue?',
+            t('users.confirm.deleteMessage'),
         );
 
         if (!confirmed) {
@@ -367,11 +369,11 @@ const UsersPage: React.FC = () => {
             const result = await deleteUser(id);
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to delete user.');
+                toast.error(result.error.message || t('users.toast.deleteError'));
                 return;
             }
 
-            toast.success('User deleted successfully.');
+            toast.success(t('users.toast.deleteSuccess'));
 
             if (users.length === 1 && currentPage > 1) {
                 setCurrentPage((prev) => prev - 1);
@@ -382,7 +384,7 @@ const UsersPage: React.FC = () => {
         } finally {
             setIsDeletingUserId(null);
         }
-    }, [users.length, currentPage, fetchUsers]);
+    }, [users.length, currentPage, fetchUsers, t]);
 
     const onCreateSubmit = async (data: CreateFormValues) => {
         setIsSubmitting(true);
@@ -406,15 +408,15 @@ const UsersPage: React.FC = () => {
                         result.error.details as Record<string, string[]> | null,
                         createForm.setError,
                     );
-                    toast.error(result.error.message || 'Please check the form for errors.');
+                    toast.error(result.error.message || t('users.toast.validationError'));
                     return;
                 }
 
-                toast.error(result.error.message || 'Unable to create user.');
+                toast.error(result.error.message || t('users.toast.createError'));
                 return;
             }
 
-            toast.success('User created successfully.');
+            toast.success(t('users.toast.createSuccess'));
             closeModal();
 
             setCurrentPage(1);
@@ -456,15 +458,15 @@ const UsersPage: React.FC = () => {
                         result.error.details as Record<string, string[]> | null,
                         updateForm.setError,
                     );
-                    toast.error(result.error.message || 'Please check the form for errors.');
+                    toast.error(result.error.message || t('users.toast.validationError'));
                     return;
                 }
 
-                toast.error(result.error.message || 'Unable to update user.');
+                toast.error(result.error.message || t('users.toast.updateError'));
                 return;
             }
 
-            toast.success('User updated successfully.');
+            toast.success(t('users.toast.updateSuccess'));
             closeModal();
             await fetchUsers();
         } finally {
@@ -476,7 +478,7 @@ const UsersPage: React.FC = () => {
         () => [
             {
                 accessorKey: 'name',
-                header: 'User',
+                header: t('users.table.user'),
                 cell: ({ row }) => (
                     <div>
                         <p className="font-medium text-[#F0EDE6]">{row.original.name}</p>
@@ -486,27 +488,27 @@ const UsersPage: React.FC = () => {
             },
             {
                 accessorKey: 'username',
-                header: 'Username',
+                header: t('users.table.username'),
                 cell: ({ getValue }) => (
                     <span className="text-[#7A8394]">
-                        {(getValue() as string | null | undefined) || '—'}
+                        {(getValue() as string | null | undefined) || t('users.table.noData')}
                     </span>
                 ),
             },
             {
                 id: 'roles',
-                header: 'Roles',
+                header: t('users.table.roles'),
                 cell: ({ row }) => (
                     <span className="text-[#C9A84C]">
                         {row.original.roles && row.original.roles.length > 0
                             ? row.original.roles.join(', ')
-                            : '—'}
+                            : t('users.table.noData')}
                     </span>
                 ),
             },
             {
                 accessorKey: 'status',
-                header: 'Status',
+                header: t('users.table.status'),
                 cell: ({ getValue }) => {
                     const status = String(getValue() || 'unknown');
 
@@ -519,17 +521,17 @@ const UsersPage: React.FC = () => {
             },
             {
                 accessorKey: 'email_verified_at',
-                header: 'Email Verification',
+                header: t('users.table.emailVerification'),
                 cell: ({ getValue }) =>
                     getValue() ? (
-                        <Badge variant="info">Verified</Badge>
+                        <Badge variant="info">{t('users.table.verified')}</Badge>
                     ) : (
-                        <Badge variant="warning">Pending</Badge>
+                        <Badge variant="warning">{t('users.table.unverified')}</Badge>
                     ),
             },
             {
                 id: 'actions',
-                header: 'Actions',
+                header: t('users.table.actions'),
                 cell: ({ row }) => {
                     const isDeleting = isDeletingUserId === row.original.id;
 
@@ -564,7 +566,7 @@ const UsersPage: React.FC = () => {
                 },
             },
         ],
-        [isDeletingUserId, handleEdit, handleDelete],
+        [isDeletingUserId, handleEdit, handleDelete, t],
     );
 
     const table = useReactTable({
@@ -575,21 +577,21 @@ const UsersPage: React.FC = () => {
         pageCount: totalPages,
     });
 
-    const modalTitle = editingUser ? 'Edit User' : 'Create User';
+            const modalTitle = editingUser ? t('users.form.editTitle') : t('users.form.createTitle');
 
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-[#F0EDE6]">Users Management</h1>
+                    <h1 className="text-3xl font-bold text-[#F0EDE6]">{t('users.title')}</h1>
                     <p className="mt-2 text-sm text-[#7A8394]">
-                        Manage platform users, access status, and assigned roles.
+                        {t('users.subtitle')}
                     </p>
                 </div>
 
                 <Button variant="gold" onClick={handleCreate}>
                     <Plus size={20} className="mr-2" />
-                    Create User
+                    {t('users.actions.createUser')}
                 </Button>
             </div>
 
@@ -605,7 +607,7 @@ const UsersPage: React.FC = () => {
                             ref={searchInputRef}
                             defaultValue={searchQuery}
                             onChange={(event) => handleSearchChange(event.target.value)}
-                            placeholder="Search by name, email, or username..."
+                            placeholder={t('users.search.placeholder')}
                             className="kf-input !pl-10"
                         />
                     </div>
@@ -619,10 +621,10 @@ const UsersPage: React.FC = () => {
                             }}
                             className="kf-input cursor-pointer appearance-none"
                         >
-                            <option value="">All Status</option>
-                            <option value="active">Active</option>
-                            <option value="pending">Pending</option>
-                            <option value="suspended">Suspended</option>
+                            <option value="">{t('users.filters.allStatus')}</option>
+                            <option value="active">{t('users.status.active')}</option>
+                            <option value="pending">{t('users.status.pending')}</option>
+                            <option value="suspended">{t('users.status.suspended')}</option>
                         </select>
                     </div>
                 </div>
@@ -701,8 +703,8 @@ const UsersPage: React.FC = () => {
                 <div className="flex flex-col gap-4 border-t border-[#C9A84C]/20 p-4 md:flex-row md:items-center md:justify-between">
                     <p className="text-sm text-[#7A8394]">
                         {totalUsers > 0
-                            ? `Page ${currentPage} of ${totalPages} — ${totalUsers} total users`
-                            : 'No results'}
+                            ? t('users.pagination.page', { current: currentPage, total: totalPages, count: totalUsers })
+                            : t('users.pagination.noResults')}
                     </p>
 
                     <div className="flex gap-2">
@@ -712,7 +714,7 @@ const UsersPage: React.FC = () => {
                             disabled={currentPage <= 1 || isLoadingUsers}
                         >
                             <ChevronLeft size={16} className="mr-1" />
-                            Previous
+                            {t('users.pagination.previous')}
                         </Button>
 
                         <Button
@@ -722,7 +724,7 @@ const UsersPage: React.FC = () => {
                             }
                             disabled={currentPage >= totalPages || isLoadingUsers}
                         >
-                            Next
+                            {t('users.pagination.next')}
                             <ChevronRight size={16} className="ml-1" />
                         </Button>
                     </div>

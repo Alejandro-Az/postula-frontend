@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { KeyRound, Mail, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import Badge from '@/components/ui/Badge';
@@ -17,6 +18,7 @@ import {
 import useAuthStore from '@/lib/store/authStore';
 
 const ProfilePage: React.FC = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
 
     const user = useAuthStore((state) => state.user);
@@ -49,7 +51,7 @@ const ProfilePage: React.FC = () => {
             const result = await getSessions({ per_page: 50 });
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to load active sessions.');
+                toast.error(result.error.message || t('sessions.toast.loadError'));
                 return;
             }
 
@@ -61,7 +63,7 @@ const ProfilePage: React.FC = () => {
                 setIsRefreshingSessions(false);
             }
         }
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         void loadSessions('initial');
@@ -78,14 +80,14 @@ const ProfilePage: React.FC = () => {
             const result = await revokeSession(id);
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to revoke the session.');
+                toast.error(result.error.message || t('sessions.toast.revokeError'));
                 return;
             }
 
             toast.success(
                 result.data.was_already_revoked
-                    ? 'The session was already revoked.'
-                    : 'Session revoked successfully.',
+                    ? t('sessions.toast.alreadyRevoked')
+                    : t('sessions.toast.revokeSuccess'),
             );
 
             await loadSessions('refresh');
@@ -101,11 +103,11 @@ const ProfilePage: React.FC = () => {
             const result = await revokeOtherSessions();
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to revoke other sessions.');
+                toast.error(result.error.message || t('sessions.toast.revokeOthersError'));
                 return;
             }
 
-            toast.success(`Revoked ${result.data.revoked_count} session(s).`);
+            toast.success(t('sessions.toast.revokeOthersSuccess', { count: result.data.revoked_count }));
             await loadSessions('refresh');
         } finally {
             setIsRevokingOthers(false);
@@ -114,7 +116,7 @@ const ProfilePage: React.FC = () => {
 
     const handleRevokeAll = async () => {
         const confirmed = window.confirm(
-            'This will revoke every active session, including your current one. You will be signed out immediately. Continue?',
+            t('sessions.confirm.revokeAllMessage'),
         );
 
         if (!confirmed) {
@@ -127,12 +129,12 @@ const ProfilePage: React.FC = () => {
             const result = await revokeAllSessions();
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to revoke all sessions.');
+                toast.error(result.error.message || t('sessions.toast.revokeAllError'));
                 return;
             }
 
             clearAuth();
-            toast.success(`Revoked ${result.data.revoked_count} session(s).`);
+            toast.success(t('sessions.toast.revokeOthersSuccess', { count: result.data.revoked_count }));
             navigate('/login', { replace: true });
         } finally {
             setIsRevokingAll(false);
@@ -142,9 +144,9 @@ const ProfilePage: React.FC = () => {
     return (
         <div className="space-y-8">
             <div>
-                <h1 className="text-3xl font-bold text-[#F0EDE6]">Profile</h1>
+                <h1 className="text-3xl font-bold text-[#F0EDE6]">{t('profile.title')}</h1>
                 <p className="mt-2 text-sm text-[#7A8394]">
-                    Identity overview and security controls for your current account.
+                    {t('profile.subtitle')}
                 </p>
             </div>
 
@@ -185,14 +187,14 @@ const ProfilePage: React.FC = () => {
                                         </Badge>
                                     ))
                                 ) : (
-                                    <Badge variant="inactive">No roles</Badge>
+                                    <Badge variant="inactive">{t('profile.noRoles')}</Badge>
                                 )}
                             </div>
                         </div>
                     </div>
 
                     <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4 text-sm text-[#7A8394] lg:max-w-sm">
-                        This profile is currently read-only. Self-service profile editing is intentionally disabled until the backend exposes a dedicated update endpoint.
+                        {t('profile.readOnlyNote')}
                     </div>
                 </div>
 
@@ -201,7 +203,7 @@ const ProfilePage: React.FC = () => {
                 <div>
                     <h3 className="mb-4 flex items-center text-lg font-semibold text-[#F0EDE6]">
                         <Shield size={20} className="mr-2 text-[#C9A84C]" />
-                        Effective Permissions
+                        {t('profile.effectivePermissions')}
                     </h3>
 
                     {permissions.length > 0 ? (
@@ -217,7 +219,7 @@ const ProfilePage: React.FC = () => {
                         </div>
                     ) : (
                         <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-5 text-sm text-[#7A8394]">
-                            No permissions assigned.
+                            {t('profile.noPermissions')}
                         </div>
                     )}
                 </div>

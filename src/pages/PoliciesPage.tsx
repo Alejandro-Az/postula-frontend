@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, RefreshCcw, Save, Settings2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
@@ -99,6 +100,7 @@ function isConcurrentConflictCode(code: string): boolean {
 }
 
 const PoliciesPage: React.FC = () => {
+    const { t } = useTranslation();
     const permissions = useAuthStore((state) => state.permissions);
     const policyCenterDegraded = useCapabilitiesStore((state) => state.policyCenterDegraded);
 
@@ -121,7 +123,7 @@ const PoliciesPage: React.FC = () => {
             const result = await getPolicies();
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to load policies.');
+                toast.error(result.error.message || t('policies.toast.loadError'));
                 return;
             }
 
@@ -134,7 +136,7 @@ const PoliciesPage: React.FC = () => {
         } finally {
             setIsLoading(false);
         }
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         void loadPolicies();
@@ -153,7 +155,7 @@ const PoliciesPage: React.FC = () => {
         }
 
         if (!etag) {
-            toast.error('Unable to save safely: missing policy version token. Refresh and try again.');
+            toast.error(t('policies.alerts.missingEtagSave'));
             return;
         }
 
@@ -168,14 +170,14 @@ const PoliciesPage: React.FC = () => {
                         result.error.message ||
                         'Policies changed on the server while you were editing.',
                     );
-                    toast.error('Update conflict detected. Reload latest policies before saving again.');
+                    toast.error(t('policies.toast.conflictError'));
                     return;
                 }
-                toast.error(result.error.message || 'Unable to update policies.');
+                toast.error(result.error.message || t('policies.toast.updateError'));
                 return;
             }
 
-            toast.success('Policies updated successfully.');
+            toast.success(t('policies.toast.updateSuccess'));
             await loadPolicies();
         } finally {
             setIsSaving(false);
@@ -211,7 +213,7 @@ const PoliciesPage: React.FC = () => {
                             className="h-4 w-4 accent-[#C9A84C]"
                         />
                         <span className="text-sm text-[#F0EDE6]">
-                            {checked ? 'Enabled' : 'Disabled'}
+                            {checked ? t('policies.fields.enabled') : t('policies.fields.disabled')}
                         </span>
                     </label>
                 );
@@ -243,7 +245,7 @@ const PoliciesPage: React.FC = () => {
                                 setConflictMessage(null);
                             }
                         }}
-                        placeholder={redacted ? 'Current value hidden' : ''}
+                        placeholder={redacted ? t('policies.fields.currentValueHidden') : ''}
                         className="kf-input"
                     />
                 );
@@ -265,7 +267,7 @@ const PoliciesPage: React.FC = () => {
                             setConflictMessage(null);
                         }}
                         rows={5}
-                        placeholder={redacted ? 'Current value hidden. Enter one item per line.' : 'One item per line'}
+                        placeholder={redacted ? t('policies.fields.currentValueHiddenArray') : t('policies.fields.oneItemPerLine')}
                         className="kf-input min-h-[120px] resize-y"
                     />
                 );
@@ -287,7 +289,7 @@ const PoliciesPage: React.FC = () => {
                             }));
                             setConflictMessage(null);
                         }}
-                        placeholder={redacted ? 'Current value hidden' : ''}
+                        placeholder={redacted ? t('policies.fields.currentValueHidden') : ''}
                         className="kf-input"
                     />
                 );
@@ -301,9 +303,9 @@ const PoliciesPage: React.FC = () => {
                 <div className="flex items-center gap-3">
                     <Settings2 size={28} className="text-[#C9A84C]" />
                     <div>
-                        <h1 className="text-3xl font-bold text-[#F0EDE6]">Policy Center</h1>
+                        <h1 className="text-3xl font-bold text-[#F0EDE6]">{t('policies.title')}</h1>
                         <p className="mt-2 text-sm text-[#7A8394]">
-                            Runtime configuration exposed by the Kaan Core policy engine.
+                            {t('policies.subtitle')}
                         </p>
                     </div>
                 </div>
@@ -315,7 +317,7 @@ const PoliciesPage: React.FC = () => {
                         disabled={isLoading || isSaving}
                     >
                         <RefreshCcw size={16} className="mr-2" />
-                        Refresh
+                        {t('policies.actions.refresh')}
                     </Button>
 
                     <Button
@@ -324,7 +326,7 @@ const PoliciesPage: React.FC = () => {
                         disabled={!canManagePolicies || dirtyCount === 0 || isSaving || !etag}
                     >
                         <Save size={16} className="mr-2" />
-                        {isSaving ? 'Saving...' : 'Save Changes'}
+                        {isSaving ? t('policies.actions.saving') : t('policies.actions.saveChanges')}
                     </Button>
                 </div>
             </div>
@@ -332,47 +334,47 @@ const PoliciesPage: React.FC = () => {
             {!canManagePolicies && (
                 <InlineAlert
                     variant="info"
-                    title="Read-only access"
-                    message="Your session has view permission, but not manage permission. Policy editing is disabled."
+                    title={t('policies.alerts.readOnlyTitle')}
+                    message={t('policies.alerts.readOnlyMessage')}
                 />
             )}
 
             {(degraded || policyCenterDegraded) && (
                 <InlineAlert
                     variant="warning"
-                    title="Policy Center is degraded"
-                    message="Backend reported degraded/fallback mode. Validate critical policy behavior carefully."
+                    title={t('policies.alerts.degradedTitle')}
+                    message={t('policies.alerts.degradedMessage')}
                 />
             )}
 
             {conflictMessage && (
                 <InlineAlert
                     variant="error"
-                    title="Concurrent update conflict"
-                    message={`${conflictMessage} Reload latest policies to reconcile your edits.`}
+                    title={t('policies.alerts.conflictTitle')}
+                    message={`${conflictMessage} ${t('policies.alerts.conflictSuffix')}`}
                 />
             )}
 
             <div className="glass-card border-[#C9A84C]/20 p-5">
                 <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                     <p className="text-sm text-[#7A8394]">
-                        Policy version: <span className="font-medium text-[#F0EDE6]">{policyVersion ?? '-'}</span>
+                        {t('policies.info.policyVersion')}: <span className="font-medium text-[#F0EDE6]">{policyVersion ?? '-'}</span>
                     </p>
                     <p className="text-sm text-[#7A8394]">
-                        Pending changes: <span className="font-medium text-[#F0EDE6]">{dirtyCount}</span>
+                        {t('policies.info.pendingChanges')}: <span className="font-medium text-[#F0EDE6]">{dirtyCount}</span>
                     </p>
                 </div>
             </div>
 
             {isLoading ? (
                 <div className="glass-card border-[#C9A84C]/20 p-8">
-                    <PageSectionLoader message="Loading policies..." />
+                    <PageSectionLoader message={t('policies.info.loading')} />
                 </div>
             ) : sortedGroups.length === 0 ? (
                 <InlineAlert
                     variant="info"
-                    title="No policies available"
-                    message="The backend returned no policy groups for this environment."
+                    title={t('policies.alerts.noPoliciesTitle')}
+                    message={t('policies.alerts.noPoliciesMessage')}
                 />
             ) : (
                 <div className="space-y-8">
@@ -383,7 +385,7 @@ const PoliciesPage: React.FC = () => {
                                     {formatGroupLabel(groupName)}
                                 </h2>
                                 <p className="mt-1 text-sm text-[#7A8394]">
-                                    {items.length} polic{items.length === 1 ? 'y' : 'ies'} in this group
+                                    {t('policies.info.policiesInGroup', { count: items.length })}
                                 </p>
                             </div>
 
@@ -401,26 +403,26 @@ const PoliciesPage: React.FC = () => {
                                                 </h3>
                                                 <Badge variant="info">{policy.meta.type}</Badge>
                                                 <Badge variant="inactive">{policy.meta.source}</Badge>
-                                                {!policy.meta.editable && <Badge variant="warning">Read Only</Badge>}
-                                                {policy.meta.sensitive && <Badge variant="warning">Sensitive</Badge>}
-                                                {policy.meta.redacted && <Badge variant="warning">Redacted</Badge>}
-                                                {isDirty && <Badge variant="active">Changed</Badge>}
+                                                {!policy.meta.editable && <Badge variant="warning">{t('policies.fields.readOnly')}</Badge>}
+                                                {policy.meta.sensitive && <Badge variant="warning">{t('policies.fields.sensitive')}</Badge>}
+                                                {policy.meta.redacted && <Badge variant="warning">{t('policies.fields.redacted')}</Badge>}
+                                                {isDirty && <Badge variant="active">{t('policies.fields.changed')}</Badge>}
                                             </div>
 
                                             <p className="mt-3 text-sm leading-6 text-[#7A8394]">
-                                                {policy.meta.description || 'No description available.'}
+                                                {policy.meta.description || t('policies.fields.noDescription')}
                                             </p>
 
                                             <div className="mt-3 grid gap-2 text-xs text-[#7A8394] md:grid-cols-2">
-                                                <p><span className="text-[#F0EDE6]">Group:</span> {formatGroupLabel(policy.meta.group)}</p>
-                                                <p><span className="text-[#F0EDE6]">Rules:</span> {formatRules(policy.meta.rules)}</p>
-                                                <p><span className="text-[#F0EDE6]">Editable:</span> {policy.meta.editable ? 'Yes' : 'No'}</p>
-                                                <p><span className="text-[#F0EDE6]">Set:</span> {policy.meta.is_set ? 'Yes' : 'No'}</p>
+                                                <p><span className="text-[#F0EDE6]">{t('policies.fields.group')}:</span> {formatGroupLabel(policy.meta.group)}</p>
+                                                <p><span className="text-[#F0EDE6]">{t('policies.fields.rules')}:</span> {formatRules(policy.meta.rules)}</p>
+                                                <p><span className="text-[#F0EDE6]">{t('policies.fields.editable')}:</span> {policy.meta.editable ? t('common.yes') : t('common.no')}</p>
+                                                <p><span className="text-[#F0EDE6]">{t('policies.fields.isSet')}:</span> {policy.meta.is_set ? t('common.yes') : t('common.no')}</p>
                                             </div>
 
                                             <div className="mt-5">
                                                 <label className="mb-2 block text-sm font-medium text-[#F0EDE6]">
-                                                    {canEditThisPolicy ? 'Value' : 'Current Value'}
+                                                    {canEditThisPolicy ? t('policies.fields.value') : t('policies.fields.currentValue')}
                                                 </label>
                                                 {canEditThisPolicy ? (
                                                     renderEditableField(policy)
@@ -444,7 +446,7 @@ const PoliciesPage: React.FC = () => {
                     <div className="flex items-start gap-3">
                         <AlertTriangle className="mt-0.5 text-amber-400" size={18} />
                         <p className="text-sm leading-6 text-[#7A8394]">
-                            Missing policy version token from backend response. Safe updates are disabled until refresh succeeds.
+                            {t('policies.alerts.missingEtagMessage')}
                         </p>
                     </div>
                 </div>

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import i18n from '@/lib/i18n';
 
 interface ModuleErrorBoundaryProps {
     children: React.ReactNode;
@@ -70,7 +71,7 @@ class ModuleErrorBoundary extends React.Component<
 
         const message =
             this.props.fallbackMessage ??
-            'Este módulo encontró un error inesperado. Puedes intentar de nuevo o navegar a otra sección.';
+            i18n.t('errorBoundary.message');
 
         return (
             <div className="flex min-h-[400px] items-center justify-center p-6">
@@ -80,7 +81,7 @@ class ModuleErrorBoundary extends React.Component<
                     </div>
 
                     <h2 className="text-lg font-semibold text-[#F0EDE6]">
-                        Error en el módulo
+                        {i18n.t('errorBoundary.title')}
                     </h2>
 
                     <p className="mt-2 text-sm leading-relaxed text-[#7A8394]">
@@ -99,7 +100,7 @@ class ModuleErrorBoundary extends React.Component<
                         className="btn-outline-gold mt-6 gap-2 text-sm"
                     >
                         <RefreshCw size={16} />
-                        Reintentar
+                        {i18n.t('errorBoundary.retry')}
                     </button>
                 </div>
             </div>

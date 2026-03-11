@@ -1,0 +1,466 @@
+{
+  "shell": {
+    "appName": "Kaan Core",
+    "nav": {
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "roles": "Roles",
+      "auditLogs": "Audit Logs",
+      "security": "Security",
+      "policies": "Policies",
+      "profile": "Profile"
+    },
+    "actions": {
+      "logout": "Log out",
+      "expandSidebar": "Expand menu",
+      "collapseSidebar": "Collapse menu"
+    }
+  },
+  "topbar": {
+    "profile": "Profile",
+    "logout": "Logout"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Operational view of your Kaan Core instance and current access context.",
+    "currentSession": "Current session",
+    "status": {
+      "loading": "Loading",
+      "unknown": "Unknown",
+      "healthy": "Healthy",
+      "degraded": "Degraded",
+      "attention": "Needs attention"
+    },
+    "alerts": {
+      "capabilitiesRefreshFailedTitle": "Unable to refresh capabilities",
+      "capabilitiesRefreshFailedMessage": "Kernel indicators are shown as Unknown until a valid /health payload is obtained.",
+      "policyDegradedTitle": "Policy Center is degraded",
+      "policyDegradedMessage": "The backend reported fallback/default behavior for the policy engine."
+    },
+    "metrics": {
+      "sessions": "Sessions",
+      "sessionsSubtitle": "Visible count from /auth/sessions",
+      "totalUsers": "Total Users",
+      "totalUsersSubtitle": "Count from /admin/users",
+      "configuredRoles": "Configured Roles",
+      "configuredRolesSubtitle": "Count from /admin/roles",
+      "auditEntries": "Audit Log Entries",
+      "auditEntriesSubtitle": "Count from /admin/audit-logs",
+      "loginAttempts": "Login Attempts",
+      "loginAttemptsSubtitle": "Count from /admin/security/login-attempts",
+      "database": "Database",
+      "policyCenter": "Policy Center",
+      "backendVersion": "Backend Version",
+      "unknown": "UNKNOWN",
+      "up": "UP",
+      "unavailable": "UNAVAILABLE",
+      "enabled": "ENABLED",
+      "disabled": "DISABLED",
+      "runtimeHealth": "Runtime health from backend",
+      "capabilityReported": "Capability reported by backend",
+      "degradedMode": "Backend reported degraded mode",
+      "noHealthPayload": "No valid health payload available",
+      "capabilityUnavailable": "Capability status unavailable",
+      "healthNoData": "Health endpoint did not provide data"
+    },
+    "kernel": {
+      "title": "Kernel Health",
+      "loadingHealth": "Loading health status...",
+      "healthUnknownTitle": "Health data unknown",
+      "healthUnknownMessage": "The frontend could not obtain a valid /health payload, so kernel health is currently Unknown.",
+      "database": "Database",
+      "connected": "Connected",
+      "unavailable": "Unavailable",
+      "backendVersion": "Backend Version",
+      "backendApp": "Backend App",
+      "reportedTime": "Reported Time"
+    },
+    "policyEngine": {
+      "title": "Policy Engine Status",
+      "loadingPolicy": "Loading policy engine status...",
+      "policyUnknownTitle": "Policy engine status unknown",
+      "policyUnknownMessage": "The frontend could not obtain a valid /health payload, so Policy Center capability and runtime mode are currently Unknown.",
+      "capability": "Capability",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "runtimeMode": "Runtime Mode",
+      "degraded": "Degraded",
+      "healthy": "Healthy",
+      "operationalNote": "Operational Note",
+      "noteEnabledHealthy": "Policy Center is available and backend reported normal runtime operation.",
+      "noteEnabledDegraded": "Policy Center is available, but backend reported fallback/default behavior.",
+      "noteDisabled": "Policy Center is disabled for this backend instance."
+    },
+    "info": {
+      "permissionScopedTitle": "Permission-scoped dashboard",
+      "permissionScopedMessage": "Administrative entity counters are shown only when your session includes the corresponding permissions. Kernel health and session indicators remain visible.",
+      "dbIssueTitle": "Database connectivity issue detected",
+      "dbIssueMessage": "The backend reported database health as unavailable. Administrative actions may fail until connectivity is restored.",
+      "kernelStableTitle": "Kernel health looks stable",
+      "kernelStableMessage": "The backend reported healthy database connectivity and no degraded policy-engine state.",
+      "policyDisabledTitle": "Policy Center is disabled for this instance",
+      "policyDisabledMessage": "This frontend will automatically hide policy-management routes and navigation until the backend enables the capability."
+    }
+  },
+  "users": {
+    "title": "Users Management",
+    "subtitle": "Manage platform users, access status, and assigned roles.",
+    "actions": {
+      "createUser": "Create User",
+      "updateUser": "Update User",
+      "deleteUser": "Delete User",
+      "save": "Save",
+      "cancel": "Cancel",
+      "refresh": "Refresh"
+    },
+    "search": {
+      "placeholder": "Search by name, email, or username..."
+    },
+    "filters": {
+      "status": "Status",
+      "allStatus": "All Status"
+    },
+    "status": {
+      "active": "Active",
+      "pending": "Pending",
+      "suspended": "Suspended"
+    },
+    "table": {
+      "user": "User",
+      "username": "Username",
+      "roles": "Roles",
+      "status": "Status",
+      "emailVerification": "Email Verification",
+      "actions": "Actions",
+      "verified": "Verified",
+      "unverified": "Pending",
+      "noData": "—"
+    },
+    "pagination": {
+      "page": "Page {{current}} of {{total}} — {{count}} total users",
+      "noResults": "No results",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "confirm": {
+      "deleteMessage": "This will permanently delete the user. Continue?"
+    },
+    "toast": {
+      "createSuccess": "User created successfully.",
+      "updateSuccess": "User updated successfully.",
+      "deleteSuccess": "User deleted successfully.",
+      "loadError": "Unable to load users.",
+      "rolesLoadError": "Unable to load roles.",
+      "createError": "Unable to create user.",
+      "updateError": "Unable to update user.",
+      "deleteError": "Unable to delete user.",
+      "validationError": "Please check the form for errors."
+    },
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "username": "Username",
+      "role": "Role",
+      "status": "Status",
+      "password": "Password",
+      "passwordConfirmation": "Confirm Password",
+      "newPassword": "New Password (optional)",
+      "confirmNewPassword": "Confirm New Password",
+      "editTitle": "Edit User",
+      "createTitle": "Create User",
+      "saving": "Saving...",
+      "creating": "Creating..."
+    }
+  },
+  "roles": {
+    "title": "Roles Management",
+    "subtitle": "Manage <1>RBAC</1> roles and synchronize effective permissions.",
+    "rbacTooltip": "Computer security methodology that restricts access to networks,\nsystems, or data based on predefined roles within an organization,\ninstead of assigning individual permissions to each user.",
+    "actions": {
+      "createRole": "Create Role",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "creating": "Creating..."
+    },
+    "search": {
+      "placeholder": "Search roles by name..."
+    },
+    "table": {
+      "role": "Role",
+      "permissions": "Permissions",
+      "preview": "Preview",
+      "actions": "Actions",
+      "assigned": "{{count}} assigned",
+      "zeroAssigned": "0 assigned",
+      "more": "+{{count}} more",
+      "noData": "—",
+      "loading": "Loading roles...",
+      "noResults": "No roles found."
+    },
+    "pagination": {
+      "page": "Page {{current}} of {{total}} — {{count}} total roles",
+      "noResults": "No results",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "confirm": {
+      "deleteMessage": "This will permanently delete the role \"{{name}}\". Continue?"
+    },
+    "toast": {
+      "loadError": "Unable to load roles.",
+      "createSuccess": "Role created successfully.",
+      "createError": "Unable to create role.",
+      "updateSuccess": "Role updated successfully.",
+      "updateError": "Unable to update role.",
+      "deleteSuccess": "Role deleted successfully.",
+      "deleteError": "Unable to delete role.",
+      "permissionsSyncSuccess": "Permissions synchronized successfully.",
+      "permissionsSyncError": "Unable to sync permissions.",
+      "permissionsCatalogUnavailable": "Permissions catalog is unavailable for this session."
+    },
+    "form": {
+      "roleName": "Role Name",
+      "editTitle": "Edit Role",
+      "createTitle": "Create Role",
+      "updateRole": "Update Role"
+    },
+    "permissions": {
+      "title": "Manage Permissions",
+      "titleWithRole": "Manage Permissions — {{name}}",
+      "catalogUnavailableTitle": "Permissions catalog unavailable",
+      "catalogUnavailableMessage": "CRUD for roles remains available, but permission synchronization is disabled for this session.",
+      "filterPlaceholder": "Filter permissions...",
+      "selectedCount": "Selected permissions: {{count}}",
+      "loading": "Loading permissions...",
+      "noResults": "No permissions found.",
+      "syncPermissions": "Sync Permissions"
+    },
+    "tooltips": {
+      "editRole": "Edit role",
+      "managePermissions": "Manage permissions",
+      "permissionsUnavailable": "Permissions catalog unavailable",
+      "deleteRole": "Delete role"
+    }
+  },
+  "auditLogs": {
+    "title": "Audit Logs",
+    "subtitle": "Trace administrative and system actions across the platform.",
+    "search": {
+      "placeholder": "Search by action, user name, or email..."
+    },
+    "filters": {
+      "exactAction": "Exact action (case-sensitive)"
+    },
+    "table": {
+      "action": "Action",
+      "user": "User",
+      "model": "Model",
+      "ip": "IP",
+      "details": "Details",
+      "date": "Date",
+      "actions": "Actions",
+      "system": "System",
+      "loading": "Loading audit logs...",
+      "noResults": "No audit logs found."
+    },
+    "pagination": {
+      "page": "Page {{current}} of {{total}} — {{count}} total logs",
+      "noResults": "No results",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "toast": {
+      "loadError": "Unable to load audit logs."
+    },
+    "modal": {
+      "title": "Audit Log #{{id}}",
+      "titleFallback": "Audit Log Detail",
+      "action": "Action",
+      "date": "Date",
+      "user": "User",
+      "model": "Model",
+      "ipAddress": "IP Address",
+      "userAgent": "User Agent",
+      "details": "Details"
+    },
+    "tooltips": {
+      "viewDetails": "View details"
+    }
+  },
+  "security": {
+    "title": "Security Center",
+    "subtitle": "Review login attempts, blocked activity, and authentication telemetry.",
+    "search": {
+      "placeholder": "Search by login identifier..."
+    },
+    "filters": {
+      "filterByIp": "Filter by IP",
+      "allStatus": "All Status",
+      "success": "Success",
+      "failed": "Failed",
+      "blocked": "Blocked"
+    },
+    "table": {
+      "login": "Login",
+      "status": "Status",
+      "ipAddress": "IP Address",
+      "userAgent": "User Agent",
+      "blockedUntil": "Blocked Until",
+      "date": "Date",
+      "actions": "Actions",
+      "loading": "Loading login attempts...",
+      "noResults": "No login attempts found."
+    },
+    "pagination": {
+      "page": "Page {{current}} of {{total}} — {{count}} total attempts",
+      "noResults": "No results",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "toast": {
+      "loadError": "Unable to load login attempts."
+    },
+    "modal": {
+      "title": "Login Attempt #{{id}}",
+      "titleFallback": "Login Attempt Detail",
+      "login": "Login",
+      "status": "Status",
+      "ipAddress": "IP Address",
+      "createdAt": "Created At",
+      "userAgent": "User Agent",
+      "blockedUntil": "Blocked Until"
+    },
+    "tooltips": {
+      "viewDetails": "View details"
+    }
+  },
+  "policies": {
+    "title": "Policy Center",
+    "subtitle": "Runtime configuration exposed by the Kaan Core policy engine.",
+    "actions": {
+      "refresh": "Refresh",
+      "saveChanges": "Save Changes",
+      "saving": "Saving..."
+    },
+    "alerts": {
+      "readOnlyTitle": "Read-only access",
+      "readOnlyMessage": "Your session has view permission, but not manage permission. Policy editing is disabled.",
+      "degradedTitle": "Policy Center is degraded",
+      "degradedMessage": "Backend reported degraded/fallback mode. Validate critical policy behavior carefully.",
+      "conflictTitle": "Concurrent update conflict",
+      "conflictSuffix": "Reload latest policies to reconcile your edits.",
+      "noPoliciesTitle": "No policies available",
+      "noPoliciesMessage": "The backend returned no policy groups for this environment.",
+      "missingEtagMessage": "Missing policy version token from backend response. Safe updates are disabled until refresh succeeds.",
+      "missingEtagSave": "Unable to save safely: missing policy version token. Refresh and try again."
+    },
+    "info": {
+      "policyVersion": "Policy version",
+      "pendingChanges": "Pending changes",
+      "loading": "Loading policies...",
+      "policiesInGroup": "{{count}} polic(ies) in this group"
+    },
+    "fields": {
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "value": "Value",
+      "currentValue": "Current Value",
+      "hiddenByBackend": "Hidden by backend",
+      "currentValueHidden": "Current value hidden",
+      "oneItemPerLine": "One item per line",
+      "currentValueHiddenArray": "Current value hidden. Enter one item per line.",
+      "noDescription": "No description available.",
+      "group": "Group",
+      "rules": "Rules",
+      "editable": "Editable",
+      "isSet": "Set",
+      "readOnly": "Read Only",
+      "sensitive": "Sensitive",
+      "redacted": "Redacted",
+      "changed": "Changed"
+    },
+    "toast": {
+      "loadError": "Unable to load policies.",
+      "updateSuccess": "Policies updated successfully.",
+      "updateError": "Unable to update policies.",
+      "conflictError": "Update conflict detected. Reload latest policies before saving again."
+    }
+  },
+  "auth": {
+    "welcomeBack": "Welcome Back",
+    "signInSubtitle": "Sign in to your account",
+    "emailOrUsername": "Email or Username",
+    "password": "Password",
+    "signIn": "Sign In",
+    "signingIn": "Signing in...",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign Up",
+    "loginSuccess": "Login successful. Welcome back.",
+    "errors": {
+      "invalidCredentials": "Invalid credentials. Please try again.",
+      "accountInactive": "Your account is inactive. Please contact support.",
+      "emailNotVerified": "Your email is not verified yet. Please check your inbox before signing in.",
+      "tooManyAttempts": "Too many login attempts. Please wait {{seconds}}s.",
+      "accountLocked": "Your account is temporarily locked due to failed attempts. Please try again later.",
+      "unexpected": "An unexpected error occurred."
+    },
+    "cooldown": "Too many attempts. Please wait {{seconds}}s."
+  },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Identity overview and security controls for your current account.",
+    "readOnlyNote": "This profile is currently read-only. Self-service profile editing is intentionally disabled until the backend exposes a dedicated update endpoint.",
+    "effectivePermissions": "Effective Permissions",
+    "noPermissions": "No permissions assigned.",
+    "noRoles": "No roles"
+  },
+  "sessions": {
+    "title": "Active Sessions",
+    "subtitle": "Review where your account is currently signed in and revoke access when necessary.",
+    "actions": {
+      "refresh": "Refresh",
+      "revokeOthers": "Revoke Others",
+      "revokeAll": "Revoke All",
+      "revoke": "Revoke"
+    },
+    "noSessions": "No active sessions found.",
+    "current": "Current",
+    "revoked": "Revoked",
+    "ip": "IP",
+    "lastSeen": "Last seen",
+    "created": "Created",
+    "expires": "Expires",
+    "toast": {
+      "loadError": "Unable to load active sessions.",
+      "revokeError": "Unable to revoke the session.",
+      "revokeSuccess": "Session revoked successfully.",
+      "alreadyRevoked": "The session was already revoked.",
+      "revokeOthersError": "Unable to revoke other sessions.",
+      "revokeOthersSuccess": "Revoked {{count}} session(s).",
+      "revokeAllError": "Unable to revoke all sessions."
+    },
+    "confirm": {
+      "revokeAllMessage": "This will revoke every active session, including your current one. You will be signed out immediately. Continue?"
+    }
+  },
+  "errorBoundary": {
+    "title": "Module Error",
+    "message": "This module encountered an unexpected error. You can try again or navigate to another section.",
+    "retry": "Retry"
+  },
+  "common": {
+    "loading": "Loading...",
+    "loadingModule": "Loading module...",
+    "retry": "Retry",
+    "yes": "Yes",
+    "no": "No",
+    "notAvailable": "Not available",
+    "saveChanges": "Save changes",
+    "refresh": "Refresh",
+    "noResults": "No results",
+    "cancel": "Cancel",
+    "save": "Save",
+    "noData": "—"
+  }
+}

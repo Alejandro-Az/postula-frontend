@@ -1,8 +1,20 @@
-# Historial de Cambios (Changelog)
+## v0.1.0-alpha.1 - 2026-03-10
 
-## v0-alpha-core-stable - 2026-03-10
+### Añadido (PR11 - i18n Foundation)
 
-### Añadido
+- Implementación completa de `i18next` y `react-i18next`.
+- Cobertura de 12 dominios en español e inglés (~360 claves con paridad total).
+- Ayuda contextual (Tooltips) para términos técnicos (RBAC) integrada en el sistema i18n.
+- Guía de internacionalización para desarrollos futuros (`docs/i18n-guidelines.md`).
+
+### Añadido (PR10 - Premium Shell & UX)
+
+- Sistema de variables CSS para branding dinámico y consistente.
+- Estados de carga avanzados (Skeletons) en tablas administrativas para evitar Layout Shift.
+- Gestión de errores robusta con `ModuleErrorBoundary` y lógica de reseteo por ruta.
+- Mejoras de accesibilidad (ARIA) en componentes core.
+
+### Añadido (Módulos Base)
 
 - Módulo MVP del Centro de Políticas integrado con contratos del backend.
 - Manejo de conflictos en la actualización de políticas con UX compatible con `If-Match`/ETag.

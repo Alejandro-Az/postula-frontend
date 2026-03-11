@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
     ChevronLeft,
     ChevronRight,
@@ -23,23 +24,25 @@ import useUiStore from '@/lib/store/uiStore';
 
 interface NavItem {
     icon: React.ElementType;
-    label: string;
+    /** Clave de traducción dentro de shell.nav.* */
+    labelKey: string;
     path: string;
     permission?: string;
     requiresCapability?: 'policyCenterEnabled';
 }
 
 const NAV_ITEMS: NavItem[] = [
-    { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
-    { icon: Users, label: 'Users', path: '/dashboard/users', permission: 'admin.users.manage' },
-    { icon: Shield, label: 'Roles', path: '/dashboard/roles', permission: 'admin.roles.manage' },
-    { icon: FileText, label: 'Audit Logs', path: '/dashboard/audit-logs', permission: 'admin.audit.view' },
-    { icon: ShieldAlert, label: 'Security', path: '/dashboard/security', permission: 'admin.security.view' },
-    { icon: Settings2, label: 'Policies', path: '/dashboard/policies', permission: 'admin.policies.view', requiresCapability: 'policyCenterEnabled' },
-    { icon: User, label: 'Profile', path: '/dashboard/profile' },
+    { icon: LayoutDashboard, labelKey: 'shell.nav.dashboard', path: '/dashboard' },
+    { icon: Users, labelKey: 'shell.nav.users', path: '/dashboard/users', permission: 'admin.users.manage' },
+    { icon: Shield, labelKey: 'shell.nav.roles', path: '/dashboard/roles', permission: 'admin.roles.manage' },
+    { icon: FileText, labelKey: 'shell.nav.auditLogs', path: '/dashboard/audit-logs', permission: 'admin.audit.view' },
+    { icon: ShieldAlert, labelKey: 'shell.nav.security', path: '/dashboard/security', permission: 'admin.security.view' },
+    { icon: Settings2, labelKey: 'shell.nav.policies', path: '/dashboard/policies', permission: 'admin.policies.view', requiresCapability: 'policyCenterEnabled' },
+    { icon: User, labelKey: 'shell.nav.profile', path: '/dashboard/profile' },
 ];
 
 const Sidebar: React.FC = () => {
+    const { t } = useTranslation();
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -79,7 +82,7 @@ const Sidebar: React.FC = () => {
                 <div className="flex h-20 items-center justify-center border-b border-[#C9A84C]/20 px-4">
                     <img
                         src="https://horizons-cdn.hostinger.com/ab521de9-4c5a-4367-8094-4acc715d780c/af930679df27304eddeb07c98e4793a1.png"
-                        alt="Kaan Forge"
+                        alt={t('shell.appName')}
                         className="h-12 w-12"
                         style={{ filter: 'drop-shadow(0 0 10px rgba(201, 168, 76, 0.6))' }}
                     />
@@ -88,6 +91,7 @@ const Sidebar: React.FC = () => {
                 <nav className="flex-1 space-y-1 p-4">
                     {visibleItems.map((item) => {
                         const Icon = item.icon;
+                        const label = t(item.labelKey);
                         const isActive =
                             location.pathname === item.path ||
                             (item.path !== '/dashboard' &&
@@ -98,10 +102,10 @@ const Sidebar: React.FC = () => {
                                 key={item.path}
                                 to={item.path}
                                 className={isActive ? 'sidebar-item-active' : 'sidebar-item'}
-                                title={isSidebarCollapsed ? item.label : undefined}
+                                title={isSidebarCollapsed ? label : undefined}
                             >
                                 <Icon size={20} />
-                                {!isSidebarCollapsed && <span>{item.label}</span>}
+                                {!isSidebarCollapsed && <span>{label}</span>}
                             </Link>
                         );
                     })}
@@ -112,10 +116,10 @@ const Sidebar: React.FC = () => {
                         onClick={handleLogout}
                         className="sidebar-item w-full cursor-pointer"
                         type="button"
-                        title={isSidebarCollapsed ? 'Logout' : undefined}
+                        title={isSidebarCollapsed ? t('shell.actions.logout') : undefined}
                     >
                         <LogOut size={20} />
-                        {!isSidebarCollapsed && <span>Logout</span>}
+                        {!isSidebarCollapsed && <span>{t('shell.actions.logout')}</span>}
                     </button>
                 </nav>
 
@@ -123,7 +127,7 @@ const Sidebar: React.FC = () => {
                     onClick={toggleSidebar}
                     className="flex h-16 w-full cursor-pointer items-center justify-center border-t border-[#C9A84C]/20 text-[#7A8394] transition-colors hover:text-[#C9A84C]"
                     type="button"
-                    aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                    aria-label={isSidebarCollapsed ? t('shell.actions.expandSidebar') : t('shell.actions.collapseSidebar')}
                 >
                     {isSidebarCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
                 </button>

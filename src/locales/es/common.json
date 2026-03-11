@@ -1,0 +1,466 @@
+{
+  "shell": {
+    "appName": "Kaan Core",
+    "nav": {
+      "dashboard": "Dashboard",
+      "users": "Usuarios",
+      "roles": "Roles",
+      "auditLogs": "Auditoría",
+      "security": "Seguridad",
+      "policies": "Políticas",
+      "profile": "Perfil"
+    },
+    "actions": {
+      "logout": "Cerrar sesión",
+      "expandSidebar": "Expandir menú",
+      "collapseSidebar": "Colapsar menú"
+    }
+  },
+  "topbar": {
+    "profile": "Perfil",
+    "logout": "Cerrar sesión"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Vista operativa de tu instancia de Kaan Core y del contexto actual de acceso.",
+    "currentSession": "Sesión actual",
+    "status": {
+      "loading": "Cargando",
+      "unknown": "Desconocido",
+      "healthy": "Saludable",
+      "degraded": "Degradado",
+      "attention": "Requiere atención"
+    },
+    "alerts": {
+      "capabilitiesRefreshFailedTitle": "No se pudieron refrescar capacidades",
+      "capabilitiesRefreshFailedMessage": "Los indicadores del kernel se muestran como Desconocido hasta obtener un payload válido de /health.",
+      "policyDegradedTitle": "Policy Center está degradado",
+      "policyDegradedMessage": "El backend reportó comportamiento de fallback/default para el motor de políticas."
+    },
+    "metrics": {
+      "sessions": "Sesiones",
+      "sessionsSubtitle": "Conteo visible de /auth/sessions",
+      "totalUsers": "Usuarios totales",
+      "totalUsersSubtitle": "Conteo de /admin/users",
+      "configuredRoles": "Roles configurados",
+      "configuredRolesSubtitle": "Conteo de /admin/roles",
+      "auditEntries": "Entradas de auditoría",
+      "auditEntriesSubtitle": "Conteo de /admin/audit-logs",
+      "loginAttempts": "Intentos de login",
+      "loginAttemptsSubtitle": "Conteo de /admin/security/login-attempts",
+      "database": "Base de datos",
+      "policyCenter": "Policy Center",
+      "backendVersion": "Versión backend",
+      "unknown": "DESCONOCIDO",
+      "up": "ACTIVA",
+      "unavailable": "NO DISPONIBLE",
+      "enabled": "HABILITADO",
+      "disabled": "DESHABILITADO",
+      "runtimeHealth": "Salud runtime del backend",
+      "capabilityReported": "Capacidad reportada por el backend",
+      "degradedMode": "Backend reportó modo degradado",
+      "noHealthPayload": "No hay payload de salud disponible",
+      "capabilityUnavailable": "Estado de capacidad no disponible",
+      "healthNoData": "El endpoint de salud no proporcionó datos"
+    },
+    "kernel": {
+      "title": "Salud del Kernel",
+      "loadingHealth": "Cargando estado de salud...",
+      "healthUnknownTitle": "Datos de salud desconocidos",
+      "healthUnknownMessage": "El frontend no pudo obtener un payload válido de /health, por lo que la salud del kernel es actualmente Desconocida.",
+      "database": "Base de datos",
+      "connected": "Conectada",
+      "unavailable": "No disponible",
+      "backendVersion": "Versión backend",
+      "backendApp": "App backend",
+      "reportedTime": "Hora reportada"
+    },
+    "policyEngine": {
+      "title": "Estado del Motor de Políticas",
+      "loadingPolicy": "Cargando estado del motor de políticas...",
+      "policyUnknownTitle": "Estado del motor de políticas desconocido",
+      "policyUnknownMessage": "El frontend no pudo obtener un payload válido de /health, por lo que la capacidad del Policy Center y el modo de ejecución son actualmente Desconocidos.",
+      "capability": "Capacidad",
+      "enabled": "Habilitado",
+      "disabled": "Deshabilitado",
+      "runtimeMode": "Modo de ejecución",
+      "degraded": "Degradado",
+      "healthy": "Saludable",
+      "operationalNote": "Nota operativa",
+      "noteEnabledHealthy": "Policy Center está disponible y el backend reportó operación normal.",
+      "noteEnabledDegraded": "Policy Center está disponible, pero el backend reportó comportamiento de fallback/default.",
+      "noteDisabled": "Policy Center está deshabilitado para esta instancia del backend."
+    },
+    "info": {
+      "permissionScopedTitle": "Dashboard limitado por permisos",
+      "permissionScopedMessage": "Los contadores de entidades administrativas solo se muestran cuando tu sesión incluye los permisos correspondientes. Los indicadores de salud del kernel y sesión permanecen visibles.",
+      "dbIssueTitle": "Problema de conectividad de base de datos detectado",
+      "dbIssueMessage": "El backend reportó la salud de la base de datos como no disponible. Las acciones administrativas pueden fallar hasta que se restablezca la conectividad.",
+      "kernelStableTitle": "La salud del kernel se ve estable",
+      "kernelStableMessage": "El backend reportó conectividad de base de datos saludable y sin estado degradado del motor de políticas.",
+      "policyDisabledTitle": "Policy Center está deshabilitado para esta instancia",
+      "policyDisabledMessage": "Este frontend ocultará automáticamente las rutas y navegación de gestión de políticas hasta que el backend habilite la capacidad."
+    }
+  },
+  "users": {
+    "title": "Gestión de Usuarios",
+    "subtitle": "Administra usuarios de la plataforma, estado de acceso y roles asignados.",
+    "actions": {
+      "createUser": "Crear usuario",
+      "updateUser": "Actualizar usuario",
+      "deleteUser": "Eliminar usuario",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "refresh": "Refrescar"
+    },
+    "search": {
+      "placeholder": "Buscar por nombre, email o username..."
+    },
+    "filters": {
+      "status": "Estado",
+      "allStatus": "Todos"
+    },
+    "status": {
+      "active": "Activo",
+      "pending": "Pendiente",
+      "suspended": "Suspendido"
+    },
+    "table": {
+      "user": "Usuario",
+      "username": "Username",
+      "roles": "Roles",
+      "status": "Estado",
+      "emailVerification": "Verificación de email",
+      "actions": "Acciones",
+      "verified": "Verificado",
+      "unverified": "Pendiente",
+      "noData": "—"
+    },
+    "pagination": {
+      "page": "Página {{current}} de {{total}} — {{count}} usuarios en total",
+      "noResults": "Sin resultados",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "confirm": {
+      "deleteMessage": "Esto eliminará permanentemente al usuario. ¿Continuar?"
+    },
+    "toast": {
+      "createSuccess": "Usuario creado exitosamente.",
+      "updateSuccess": "Usuario actualizado exitosamente.",
+      "deleteSuccess": "Usuario eliminado exitosamente.",
+      "loadError": "No se pudieron cargar los usuarios.",
+      "rolesLoadError": "No se pudieron cargar los roles.",
+      "createError": "No se pudo crear el usuario.",
+      "updateError": "No se pudo actualizar el usuario.",
+      "deleteError": "No se pudo eliminar el usuario.",
+      "validationError": "Revisa el formulario para corregir los errores."
+    },
+    "form": {
+      "name": "Nombre",
+      "email": "Email",
+      "username": "Username",
+      "role": "Rol",
+      "status": "Estado",
+      "password": "Contraseña",
+      "passwordConfirmation": "Confirmar contraseña",
+      "newPassword": "Nueva contraseña (opcional)",
+      "confirmNewPassword": "Confirmar nueva contraseña",
+      "editTitle": "Editar usuario",
+      "createTitle": "Crear usuario",
+      "saving": "Guardando...",
+      "creating": "Creando..."
+    }
+  },
+  "roles": {
+    "title": "Gestión de Roles",
+    "subtitle": "Administra roles <1>RBAC</1> y sincroniza permisos efectivos.",
+    "rbacTooltip": "Metodología de seguridad informática que restringe el acceso\na redes, sistemas o datos según los roles predefinidos dentro\nde una organización, en lugar de asignar permisos individuales\na cada usuario.",
+    "actions": {
+      "createRole": "Crear rol",
+      "cancel": "Cancelar",
+      "saving": "Guardando...",
+      "creating": "Creando..."
+    },
+    "search": {
+      "placeholder": "Buscar roles por nombre..."
+    },
+    "table": {
+      "role": "Rol",
+      "permissions": "Permisos",
+      "preview": "Vista previa",
+      "actions": "Acciones",
+      "assigned": "{{count}} asignados",
+      "zeroAssigned": "0 asignados",
+      "more": "+{{count}} más",
+      "noData": "—",
+      "loading": "Cargando roles...",
+      "noResults": "No se encontraron roles."
+    },
+    "pagination": {
+      "page": "Página {{current}} de {{total}} — {{count}} roles en total",
+      "noResults": "Sin resultados",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "confirm": {
+      "deleteMessage": "Esto eliminará permanentemente el rol \"{{name}}\". ¿Continuar?"
+    },
+    "toast": {
+      "loadError": "No se pudieron cargar los roles.",
+      "createSuccess": "Rol creado exitosamente.",
+      "createError": "No se pudo crear el rol.",
+      "updateSuccess": "Rol actualizado exitosamente.",
+      "updateError": "No se pudo actualizar el rol.",
+      "deleteSuccess": "Rol eliminado exitosamente.",
+      "deleteError": "No se pudo eliminar el rol.",
+      "permissionsSyncSuccess": "Permisos sincronizados exitosamente.",
+      "permissionsSyncError": "No se pudieron sincronizar los permisos.",
+      "permissionsCatalogUnavailable": "El catálogo de permisos no está disponible para esta sesión."
+    },
+    "form": {
+      "roleName": "Nombre del rol",
+      "editTitle": "Editar rol",
+      "createTitle": "Crear rol",
+      "updateRole": "Actualizar rol"
+    },
+    "permissions": {
+      "title": "Administrar permisos",
+      "titleWithRole": "Administrar permisos — {{name}}",
+      "catalogUnavailableTitle": "Catálogo de permisos no disponible",
+      "catalogUnavailableMessage": "El CRUD de roles sigue disponible, pero la sincronización de permisos está deshabilitada para esta sesión.",
+      "filterPlaceholder": "Filtrar permisos...",
+      "selectedCount": "Permisos seleccionados: {{count}}",
+      "loading": "Cargando permisos...",
+      "noResults": "No se encontraron permisos.",
+      "syncPermissions": "Sincronizar permisos"
+    },
+    "tooltips": {
+      "editRole": "Editar rol",
+      "managePermissions": "Administrar permisos",
+      "permissionsUnavailable": "Catálogo de permisos no disponible",
+      "deleteRole": "Eliminar rol"
+    }
+  },
+  "auditLogs": {
+    "title": "Registros de Auditoría",
+    "subtitle": "Rastrea acciones administrativas y del sistema en la plataforma.",
+    "search": {
+      "placeholder": "Buscar por acción, nombre de usuario o email..."
+    },
+    "filters": {
+      "exactAction": "Acción exacta (sensible a mayúsculas)"
+    },
+    "table": {
+      "action": "Acción",
+      "user": "Usuario",
+      "model": "Modelo",
+      "ip": "IP",
+      "details": "Detalles",
+      "date": "Fecha",
+      "actions": "Acciones",
+      "system": "Sistema",
+      "loading": "Cargando registros de auditoría...",
+      "noResults": "No se encontraron registros de auditoría."
+    },
+    "pagination": {
+      "page": "Página {{current}} de {{total}} — {{count}} registros en total",
+      "noResults": "Sin resultados",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "toast": {
+      "loadError": "No se pudieron cargar los registros de auditoría."
+    },
+    "modal": {
+      "title": "Registro de auditoría #{{id}}",
+      "titleFallback": "Detalle de registro de auditoría",
+      "action": "Acción",
+      "date": "Fecha",
+      "user": "Usuario",
+      "model": "Modelo",
+      "ipAddress": "Dirección IP",
+      "userAgent": "User Agent",
+      "details": "Detalles"
+    },
+    "tooltips": {
+      "viewDetails": "Ver detalles"
+    }
+  },
+  "security": {
+    "title": "Centro de Seguridad",
+    "subtitle": "Revisa intentos de login, actividad bloqueada y telemetría de autenticación.",
+    "search": {
+      "placeholder": "Buscar por identificador de login..."
+    },
+    "filters": {
+      "filterByIp": "Filtrar por IP",
+      "allStatus": "Todos los estados",
+      "success": "Exitoso",
+      "failed": "Fallido",
+      "blocked": "Bloqueado"
+    },
+    "table": {
+      "login": "Login",
+      "status": "Estado",
+      "ipAddress": "Dirección IP",
+      "userAgent": "User Agent",
+      "blockedUntil": "Bloqueado hasta",
+      "date": "Fecha",
+      "actions": "Acciones",
+      "loading": "Cargando intentos de login...",
+      "noResults": "No se encontraron intentos de login."
+    },
+    "pagination": {
+      "page": "Página {{current}} de {{total}} — {{count}} intentos en total",
+      "noResults": "Sin resultados",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "toast": {
+      "loadError": "No se pudieron cargar los intentos de login."
+    },
+    "modal": {
+      "title": "Intento de login #{{id}}",
+      "titleFallback": "Detalle de intento de login",
+      "login": "Login",
+      "status": "Estado",
+      "ipAddress": "Dirección IP",
+      "createdAt": "Creado el",
+      "userAgent": "User Agent",
+      "blockedUntil": "Bloqueado hasta"
+    },
+    "tooltips": {
+      "viewDetails": "Ver detalles"
+    }
+  },
+  "policies": {
+    "title": "Centro de Políticas",
+    "subtitle": "Configuración en tiempo de ejecución expuesta por el motor de políticas de Kaan Core.",
+    "actions": {
+      "refresh": "Refrescar",
+      "saveChanges": "Guardar cambios",
+      "saving": "Guardando..."
+    },
+    "alerts": {
+      "readOnlyTitle": "Acceso de solo lectura",
+      "readOnlyMessage": "Tu sesión tiene permiso de visualización, pero no de administración. La edición de políticas está deshabilitada.",
+      "degradedTitle": "Policy Center está degradado",
+      "degradedMessage": "El backend reportó modo degradado/fallback. Valida con cuidado el comportamiento de las políticas críticas.",
+      "conflictTitle": "Conflicto de actualización concurrente",
+      "conflictSuffix": "Recarga las políticas más recientes para reconciliar tus ediciones.",
+      "noPoliciesTitle": "No hay políticas disponibles",
+      "noPoliciesMessage": "El backend no retornó grupos de políticas para este entorno.",
+      "missingEtagMessage": "Falta el token de versión de políticas del backend. Las actualizaciones seguras están deshabilitadas hasta que se refresque exitosamente.",
+      "missingEtagSave": "No se puede guardar de forma segura: falta el token de versión. Refresca e intenta de nuevo."
+    },
+    "info": {
+      "policyVersion": "Versión de políticas",
+      "pendingChanges": "Cambios pendientes",
+      "loading": "Cargando políticas...",
+      "policiesInGroup": "{{count}} política(s) en este grupo"
+    },
+    "fields": {
+      "enabled": "Habilitado",
+      "disabled": "Deshabilitado",
+      "value": "Valor",
+      "currentValue": "Valor actual",
+      "hiddenByBackend": "Oculto por el backend",
+      "currentValueHidden": "Valor actual oculto",
+      "oneItemPerLine": "Un elemento por línea",
+      "currentValueHiddenArray": "Valor actual oculto. Ingresa un elemento por línea.",
+      "noDescription": "Sin descripción disponible.",
+      "group": "Grupo",
+      "rules": "Reglas",
+      "editable": "Editable",
+      "isSet": "Configurado",
+      "readOnly": "Solo lectura",
+      "sensitive": "Sensible",
+      "redacted": "Redactado",
+      "changed": "Modificado"
+    },
+    "toast": {
+      "loadError": "No se pudieron cargar las políticas.",
+      "updateSuccess": "Políticas actualizadas exitosamente.",
+      "updateError": "No se pudieron actualizar las políticas.",
+      "conflictError": "Conflicto de actualización detectado. Recarga las políticas más recientes antes de guardar."
+    }
+  },
+  "auth": {
+    "welcomeBack": "Bienvenido de nuevo",
+    "signInSubtitle": "Inicia sesión en tu cuenta",
+    "emailOrUsername": "Email o Username",
+    "password": "Contraseña",
+    "signIn": "Iniciar sesión",
+    "signingIn": "Iniciando sesión...",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "noAccount": "¿No tienes cuenta?",
+    "signUp": "Regístrate",
+    "loginSuccess": "Inicio de sesión exitoso. Bienvenido de nuevo.",
+    "errors": {
+      "invalidCredentials": "Credenciales inválidas. Intenta de nuevo.",
+      "accountInactive": "Tu cuenta está inactiva. Contacta al soporte.",
+      "emailNotVerified": "Tu email no está verificado aún. Revisa tu bandeja de entrada antes de iniciar sesión.",
+      "tooManyAttempts": "Demasiados intentos de login. Espera {{seconds}}s.",
+      "accountLocked": "Tu cuenta está temporalmente bloqueada por intentos fallidos. Intenta más tarde.",
+      "unexpected": "Ocurrió un error inesperado."
+    },
+    "cooldown": "Demasiados intentos. Espera {{seconds}}s."
+  },
+  "profile": {
+    "title": "Perfil",
+    "subtitle": "Resumen de identidad y controles de seguridad para tu cuenta actual.",
+    "readOnlyNote": "Este perfil es actualmente de solo lectura. La edición de perfil de autoservicio está intencionalmente deshabilitada hasta que el backend exponga un endpoint de actualización dedicado.",
+    "effectivePermissions": "Permisos efectivos",
+    "noPermissions": "No hay permisos asignados.",
+    "noRoles": "Sin roles"
+  },
+  "sessions": {
+    "title": "Sesiones activas",
+    "subtitle": "Revisa dónde tu cuenta tiene sesión iniciada y revoca acceso cuando sea necesario.",
+    "actions": {
+      "refresh": "Refrescar",
+      "revokeOthers": "Revocar otras",
+      "revokeAll": "Revocar todas",
+      "revoke": "Revocar"
+    },
+    "noSessions": "No se encontraron sesiones activas.",
+    "current": "Actual",
+    "revoked": "Revocada",
+    "ip": "IP",
+    "lastSeen": "Última actividad",
+    "created": "Creada",
+    "expires": "Expira",
+    "toast": {
+      "loadError": "No se pudieron cargar las sesiones activas.",
+      "revokeError": "No se pudo revocar la sesión.",
+      "revokeSuccess": "Sesión revocada exitosamente.",
+      "alreadyRevoked": "La sesión ya estaba revocada.",
+      "revokeOthersError": "No se pudieron revocar las otras sesiones.",
+      "revokeOthersSuccess": "Se revocaron {{count}} sesión(es).",
+      "revokeAllError": "No se pudieron revocar todas las sesiones."
+    },
+    "confirm": {
+      "revokeAllMessage": "Esto revocará todas las sesiones activas, incluyendo la actual. Serás cerrado de sesión inmediatamente. ¿Continuar?"
+    }
+  },
+  "errorBoundary": {
+    "title": "Error en el módulo",
+    "message": "Este módulo encontró un error inesperado. Puedes intentar de nuevo o navegar a otra sección.",
+    "retry": "Reintentar"
+  },
+  "common": {
+    "loading": "Cargando...",
+    "loadingModule": "Cargando módulo...",
+    "retry": "Reintentar",
+    "yes": "Sí",
+    "no": "No",
+    "notAvailable": "No disponible",
+    "saveChanges": "Guardar cambios",
+    "refresh": "Refrescar",
+    "noResults": "Sin resultados",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "noData": "—"
+  }
+}

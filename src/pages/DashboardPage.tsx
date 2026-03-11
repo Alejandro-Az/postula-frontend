@@ -1,6 +1,7 @@
 // src/pages/DashboardPage.tsx
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Database,
     FileCode2,
@@ -71,6 +72,8 @@ const MetricCard: React.FC<MetricCardProps> = ({
 };
 
 const DashboardPage: React.FC = () => {
+    const { t } = useTranslation();
+
     const user = useAuthStore((state) => state.user);
     const permissions = useAuthStore((state) => state.permissions);
 
@@ -144,50 +147,50 @@ const DashboardPage: React.FC = () => {
         const cards: MetricCardProps[] = [
             {
                 icon: UserCircle2,
-                label: 'Sessions',
+                label: t('dashboard.metrics.sessions'),
                 value: totalSessions,
                 accentClassName: 'bg-blue-500/15 text-blue-400',
-                subtitle: 'Visible count from /auth/sessions',
+                subtitle: t('dashboard.metrics.sessionsSubtitle'),
             },
         ];
 
         if (canViewUsers) {
             cards.push({
                 icon: Users,
-                label: 'Total Users',
+                label: t('dashboard.metrics.totalUsers'),
                 value: totalUsers,
                 accentClassName: 'bg-[#1AAE7A]/15 text-[#1AAE7A]',
-                subtitle: 'Count from /admin/users',
+                subtitle: t('dashboard.metrics.totalUsersSubtitle'),
             });
         }
 
         if (canViewRoles) {
             cards.push({
                 icon: Shield,
-                label: 'Configured Roles',
+                label: t('dashboard.metrics.configuredRoles'),
                 value: totalRoles,
                 accentClassName: 'bg-[#C9A84C]/15 text-[#C9A84C]',
-                subtitle: 'Count from /admin/roles',
+                subtitle: t('dashboard.metrics.configuredRolesSubtitle'),
             });
         }
 
         if (canViewAudit) {
             cards.push({
                 icon: FileText,
-                label: 'Audit Log Entries',
+                label: t('dashboard.metrics.auditEntries'),
                 value: totalAuditLogs,
                 accentClassName: 'bg-purple-500/15 text-purple-400',
-                subtitle: 'Count from /admin/audit-logs',
+                subtitle: t('dashboard.metrics.auditEntriesSubtitle'),
             });
         }
 
         if (canViewSecurity) {
             cards.push({
                 icon: ShieldAlert,
-                label: 'Login Attempts',
+                label: t('dashboard.metrics.loginAttempts'),
                 value: totalLoginAttempts,
                 accentClassName: 'bg-amber-500/15 text-amber-400',
-                subtitle: 'Count from /admin/security/login-attempts',
+                subtitle: t('dashboard.metrics.loginAttemptsSubtitle'),
             });
         }
 
@@ -195,60 +198,61 @@ const DashboardPage: React.FC = () => {
             cards.push(
                 {
                     icon: Database,
-                    label: 'Database',
-                    value: health.db ? 'UP' : 'UNAVAILABLE',
+                    label: t('dashboard.metrics.database'),
+                    value: health.db ? t('dashboard.metrics.up') : t('dashboard.metrics.unavailable'),
                     accentClassName: health.db
                         ? 'bg-[#1AAE7A]/15 text-[#1AAE7A]'
                         : 'bg-red-500/15 text-red-400',
-                    subtitle: 'Runtime health from backend',
+                    subtitle: t('dashboard.metrics.runtimeHealth'),
                 },
                 {
                     icon: Settings2,
-                    label: 'Policy Center',
-                    value: policyCenterEnabled ? 'ENABLED' : 'DISABLED',
+                    label: t('dashboard.metrics.policyCenter'),
+                    value: policyCenterEnabled ? t('dashboard.metrics.enabled') : t('dashboard.metrics.disabled'),
                     accentClassName: policyCenterEnabled
                         ? 'bg-[#C9A84C]/15 text-[#C9A84C]'
                         : 'bg-[#7A8394]/15 text-[#7A8394]',
                     subtitle: policyCenterDegraded
-                        ? 'Backend reported degraded mode'
-                        : 'Capability reported by backend',
+                        ? t('dashboard.metrics.degradedMode')
+                        : t('dashboard.metrics.capabilityReported'),
                 },
                 {
                     icon: FileCode2,
-                    label: 'Backend Version',
+                    label: t('dashboard.metrics.backendVersion'),
                     value: health.version || '—',
                     accentClassName: 'bg-indigo-500/15 text-indigo-400',
-                    subtitle: health.app || 'Kernel version reported by backend',
+                    subtitle: health.app || t('dashboard.metrics.backendVersion'),
                 },
             );
         } else {
             cards.push(
                 {
                     icon: Database,
-                    label: 'Database',
-                    value: hasCapabilitiesAttempted ? 'UNKNOWN' : null,
+                    label: t('dashboard.metrics.database'),
+                    value: hasCapabilitiesAttempted ? t('dashboard.metrics.unknown') : null,
                     accentClassName: 'bg-[#7A8394]/15 text-[#7A8394]',
-                    subtitle: 'No valid health payload available',
+                    subtitle: t('dashboard.metrics.noHealthPayload'),
                 },
                 {
                     icon: Settings2,
-                    label: 'Policy Center',
-                    value: hasCapabilitiesAttempted ? 'UNKNOWN' : null,
+                    label: t('dashboard.metrics.policyCenter'),
+                    value: hasCapabilitiesAttempted ? t('dashboard.metrics.unknown') : null,
                     accentClassName: 'bg-[#7A8394]/15 text-[#7A8394]',
-                    subtitle: 'Capability status unavailable',
+                    subtitle: t('dashboard.metrics.capabilityUnavailable'),
                 },
                 {
                     icon: FileCode2,
-                    label: 'Backend Version',
-                    value: hasCapabilitiesAttempted ? 'UNKNOWN' : null,
+                    label: t('dashboard.metrics.backendVersion'),
+                    value: hasCapabilitiesAttempted ? t('dashboard.metrics.unknown') : null,
                     accentClassName: 'bg-[#7A8394]/15 text-[#7A8394]',
-                    subtitle: 'Health endpoint did not provide data',
+                    subtitle: t('dashboard.metrics.healthNoData'),
                 },
             );
         }
 
         return cards;
     }, [
+        t,
         totalSessions,
         canViewUsers,
         totalUsers,
@@ -267,37 +271,37 @@ const DashboardPage: React.FC = () => {
 
     const systemStatusBadge = useMemo(() => {
         if (!hasCapabilitiesAttempted) {
-            return <Badge variant="warning">Loading</Badge>;
+            return <Badge variant="warning">{t('dashboard.status.loading')}</Badge>;
         }
 
         if (!hasHealthData) {
-            return <Badge variant="warning">Unknown</Badge>;
+            return <Badge variant="warning">{t('dashboard.status.unknown')}</Badge>;
         }
 
         if (health.db && !policyCenterDegraded) {
-            return <Badge variant="active">Healthy</Badge>;
+            return <Badge variant="active">{t('dashboard.status.healthy')}</Badge>;
         }
 
         if (health.db && policyCenterDegraded) {
-            return <Badge variant="warning">Degraded</Badge>;
+            return <Badge variant="warning">{t('dashboard.status.degraded')}</Badge>;
         }
 
-        return <Badge variant="suspended">Attention Needed</Badge>;
-    }, [hasCapabilitiesAttempted, hasHealthData, health, policyCenterDegraded]);
+        return <Badge variant="suspended">{t('dashboard.status.attention')}</Badge>;
+    }, [t, hasCapabilitiesAttempted, hasHealthData, health, policyCenterDegraded]);
 
     return (
         <div className="space-y-8">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-[#F0EDE6]">Dashboard</h1>
+                    <h1 className="text-3xl font-bold text-[#F0EDE6]">{t('dashboard.title')}</h1>
                     <p className="mt-2 text-sm text-[#7A8394]">
-                        Operational overview of your Kaan Core instance and current access context.
+                        {t('dashboard.subtitle')}
                     </p>
                 </div>
 
                 <div className="glass-card border-[#C9A84C]/20 px-5 py-4">
                     <p className="text-xs uppercase tracking-[0.18em] text-[#7A8394]">
-                        Current Session
+                        {t('dashboard.currentSession')}
                     </p>
                     <div className="mt-2 flex items-center gap-3">
                         <div>
@@ -314,16 +318,16 @@ const DashboardPage: React.FC = () => {
             {capabilitiesError && (
                 <InlineAlert
                     variant="warning"
-                    title="Capabilities could not be refreshed"
-                    message={`${capabilitiesError} Kernel capability indicators are currently shown as Unknown until a valid /health payload is available.`}
+                    title={t('dashboard.alerts.capabilitiesRefreshFailedTitle')}
+                    message={`${capabilitiesError} ${t('dashboard.alerts.capabilitiesRefreshFailedMessage')}`}
                 />
             )}
 
             {hasHealthData && policyCenterEnabled && policyCenterDegraded && (
                 <InlineAlert
                     variant="warning"
-                    title="Policy Center is degraded"
-                    message="The backend reported fallback/default behavior for the policy engine. Review runtime configuration carefully before relying on recent policy changes."
+                    title={t('dashboard.alerts.policyDegradedTitle')}
+                    message={t('dashboard.alerts.policyDegradedMessage')}
                 />
             )}
 
@@ -338,39 +342,39 @@ const DashboardPage: React.FC = () => {
                     <div className="mb-5 flex items-center gap-3">
                         <Database className="text-[#C9A84C]" size={22} />
                         <h2 className="text-xl font-semibold text-[#F0EDE6]">
-                            Kernel Health
+                            {t('dashboard.kernel.title')}
                         </h2>
                     </div>
 
                     {!hasCapabilitiesAttempted && capabilitiesLoading ? (
                         <PageSectionLoader
-                            message="Loading health status..."
+                            message={t('dashboard.kernel.loadingHealth')}
                             minHeightClassName="min-h-[160px]"
                         />
                     ) : !hasHealthData ? (
                         <InlineAlert
                             variant="warning"
-                            title="Health data unknown"
-                            message="The frontend could not obtain a valid /health payload, so kernel health is currently Unknown."
+                            title={t('dashboard.kernel.healthUnknownTitle')}
+                            message={t('dashboard.kernel.healthUnknownMessage')}
                         />
                     ) : (
                         <div className="space-y-4">
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
                                 <p className="text-xs uppercase tracking-wide text-[#7A8394]">
-                                    Database
+                                    {t('dashboard.kernel.database')}
                                 </p>
                                 <div className="mt-2">
                                     {health.db ? (
-                                        <Badge variant="active">Connected</Badge>
+                                        <Badge variant="active">{t('dashboard.kernel.connected')}</Badge>
                                     ) : (
-                                        <Badge variant="suspended">Unavailable</Badge>
+                                        <Badge variant="suspended">{t('dashboard.kernel.unavailable')}</Badge>
                                     )}
                                 </div>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
                                 <p className="text-xs uppercase tracking-wide text-[#7A8394]">
-                                    Backend Version
+                                    {t('dashboard.kernel.backendVersion')}
                                 </p>
                                 <p className="mt-2 text-sm text-[#F0EDE6]">
                                     {health.version || '—'}
@@ -379,7 +383,7 @@ const DashboardPage: React.FC = () => {
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
                                 <p className="text-xs uppercase tracking-wide text-[#7A8394]">
-                                    Backend App
+                                    {t('dashboard.kernel.backendApp')}
                                 </p>
                                 <p className="mt-2 text-sm text-[#F0EDE6]">
                                     {health.app || '—'}
@@ -388,7 +392,7 @@ const DashboardPage: React.FC = () => {
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
                                 <p className="text-xs uppercase tracking-wide text-[#7A8394]">
-                                    Reported Time
+                                    {t('dashboard.kernel.reportedTime')}
                                 </p>
                                 <p className="mt-2 text-sm text-[#F0EDE6]">
                                     {health.time || '—'}
@@ -402,59 +406,59 @@ const DashboardPage: React.FC = () => {
                     <div className="mb-5 flex items-center gap-3">
                         <Settings2 className="text-[#C9A84C]" size={22} />
                         <h2 className="text-xl font-semibold text-[#F0EDE6]">
-                            Policy Engine Status
+                            {t('dashboard.policyEngine.title')}
                         </h2>
                     </div>
 
                     {!hasCapabilitiesAttempted && capabilitiesLoading ? (
                         <PageSectionLoader
-                            message="Loading policy engine status..."
+                            message={t('dashboard.policyEngine.loadingPolicy')}
                             minHeightClassName="min-h-[160px]"
                         />
                     ) : !hasHealthData ? (
                         <InlineAlert
                             variant="warning"
-                            title="Policy engine status unknown"
-                            message="The frontend could not obtain a valid /health payload, so Policy Center capability and runtime mode are currently Unknown."
+                            title={t('dashboard.policyEngine.policyUnknownTitle')}
+                            message={t('dashboard.policyEngine.policyUnknownMessage')}
                         />
                     ) : (
                         <div className="space-y-4">
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
                                 <p className="text-xs uppercase tracking-wide text-[#7A8394]">
-                                    Capability
+                                    {t('dashboard.policyEngine.capability')}
                                 </p>
                                 <div className="mt-2">
                                     {policyCenterEnabled ? (
-                                        <Badge variant="active">Enabled</Badge>
+                                        <Badge variant="active">{t('dashboard.policyEngine.enabled')}</Badge>
                                     ) : (
-                                        <Badge variant="warning">Disabled</Badge>
+                                        <Badge variant="warning">{t('dashboard.policyEngine.disabled')}</Badge>
                                     )}
                                 </div>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
                                 <p className="text-xs uppercase tracking-wide text-[#7A8394]">
-                                    Runtime Mode
+                                    {t('dashboard.policyEngine.runtimeMode')}
                                 </p>
                                 <div className="mt-2">
                                     {policyCenterDegraded ? (
-                                        <Badge variant="warning">Degraded</Badge>
+                                        <Badge variant="warning">{t('dashboard.policyEngine.degraded')}</Badge>
                                     ) : (
-                                        <Badge variant="active">Healthy</Badge>
+                                        <Badge variant="active">{t('dashboard.policyEngine.healthy')}</Badge>
                                     )}
                                 </div>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
                                 <p className="text-xs uppercase tracking-wide text-[#7A8394]">
-                                    Operational Note
+                                    {t('dashboard.policyEngine.operationalNote')}
                                 </p>
                                 <p className="mt-2 text-sm leading-6 text-[#7A8394]">
                                     {policyCenterEnabled
                                         ? policyCenterDegraded
-                                            ? 'Policy Center is available, but backend reported fallback/default behavior.'
-                                            : 'Policy Center is available and backend reported normal runtime operation.'
-                                        : 'Policy Center is disabled for this backend instance.'}
+                                            ? t('dashboard.policyEngine.noteEnabledDegraded')
+                                            : t('dashboard.policyEngine.noteEnabledHealthy')
+                                        : t('dashboard.policyEngine.noteDisabled')}
                                 </p>
                             </div>
                         </div>
@@ -465,32 +469,32 @@ const DashboardPage: React.FC = () => {
             {!canViewUsers && !canViewRoles && !canViewAudit && !canViewSecurity && (
                 <InlineAlert
                     variant="info"
-                    title="Permission-scoped dashboard"
-                    message="Administrative entity counters are shown only when your session includes the corresponding permissions. Kernel health and session indicators remain visible."
+                    title={t('dashboard.info.permissionScopedTitle')}
+                    message={t('dashboard.info.permissionScopedMessage')}
                 />
             )}
 
             {hasHealthData && !health.db && (
                 <InlineAlert
                     variant="error"
-                    title="Database connectivity issue detected"
-                    message="The backend reported database health as unavailable. Administrative actions may fail until connectivity is restored."
+                    title={t('dashboard.info.dbIssueTitle')}
+                    message={t('dashboard.info.dbIssueMessage')}
                 />
             )}
 
             {hasHealthData && health.db && !policyCenterDegraded && (
                 <InlineAlert
                     variant="success"
-                    title="Kernel health looks stable"
-                    message="The backend reported healthy database connectivity and no degraded policy-engine state."
+                    title={t('dashboard.info.kernelStableTitle')}
+                    message={t('dashboard.info.kernelStableMessage')}
                 />
             )}
 
             {hasHealthData && !policyCenterEnabled && (
                 <InlineAlert
                     variant="info"
-                    title="Policy Center is disabled for this instance"
-                    message="This frontend will automatically hide policy-management routes and navigation until the backend enables the capability."
+                    title={t('dashboard.info.policyDisabledTitle')}
+                    message={t('dashboard.info.policyDisabledMessage')}
                 />
             )}
         </div>

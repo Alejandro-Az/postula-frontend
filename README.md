@@ -28,6 +28,18 @@ Base de frontend administrativa reutilizable para el backend de Kaan Core.
 - [Aprobación Alpha (Sign-off)](docs/alpha-signoff.md)
 - [Guía de Adaptación del Core](docs/core-adaptation-guide.md)
 - [Lanzamiento del Baseline del Core](docs/core-baseline-release.md)
+- [Guía de Internacionalización (i18n)](docs/i18n-guidelines.md)
+
+## Internacionalización (i18n)
+
+El core incluye soporte de internacionalización con `i18next` + `react-i18next`.
+
+- **Idiomas soportados:** Español (`es`), Inglés (`en`)
+- **Idioma por defecto:** Se detecta automáticamente del navegador. Fallback: `en`.
+- **Archivos de traducción:** `src/locales/{idioma}/common.json`
+- **Componentes migrados:** Sidebar, Dashboard, Usuarios, Error Boundary
+
+Para agregar traducciones o nuevos idiomas, consulta la [Guía de i18n](docs/i18n-guidelines.md).
 
 ## Nota sobre el Entorno Conocida
 

@@ -1,6 +1,6 @@
-# Lanzamiento del Baseline del Core
+# Lanzamiento del Baseline del Core (v0.1.0-alpha.1)
 
-Nombre del lanzamiento: `v0-alpha-core-stable`  
+Versión: `v0.1.0-alpha.1`  
 Fecha: 2026-03-10
 
 ## Alcance Incluido

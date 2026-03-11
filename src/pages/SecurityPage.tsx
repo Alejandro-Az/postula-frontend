@@ -15,6 +15,7 @@ import {
     Search,
     ShieldAlert,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import Badge from '@/components/ui/Badge';
@@ -50,6 +51,7 @@ function getUserAgentPreview(value: string | null): string {
 }
 
 const SecurityPage: React.FC = () => {
+    const { t } = useTranslation();
     const [attempts, setAttempts] = useState<LoginAttempt[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -91,7 +93,7 @@ const SecurityPage: React.FC = () => {
                 });
 
                 if (!result.ok) {
-                    toast.error(result.error.message || 'Unable to load login attempts.');
+                    toast.error(result.error.message || t('security.toast.loadError'));
                     return;
                 }
 
@@ -103,7 +105,7 @@ const SecurityPage: React.FC = () => {
                 setIsLoading(false);
             }
         },
-        [currentPage, searchQuery, ipFilter, statusFilter, fromDate, toDate],
+        [currentPage, searchQuery, ipFilter, statusFilter, fromDate, toDate, t],
     );
 
     useEffect(() => {
@@ -134,7 +136,7 @@ const SecurityPage: React.FC = () => {
         () => [
             {
                 id: 'login',
-                header: 'Login',
+                header: t('security.table.login'),
                 cell: ({ row }) => (
                     <div>
                         <p className="font-mono text-sm font-medium text-[#F0EDE6]">
@@ -145,7 +147,7 @@ const SecurityPage: React.FC = () => {
             },
             {
                 accessorKey: 'status',
-                header: 'Status',
+                header: t('security.table.status'),
                 cell: ({ row }) => (
                     <Badge variant={getStatusVariant(row.original.status)}>
                         {row.original.status}
@@ -154,7 +156,7 @@ const SecurityPage: React.FC = () => {
             },
             {
                 accessorKey: 'ip_address',
-                header: 'IP Address',
+                header: t('security.table.ipAddress'),
                 cell: ({ getValue }) => (
                     <span className="font-mono text-xs text-[#7A8394]">
                         {getValue() as string}
@@ -163,7 +165,7 @@ const SecurityPage: React.FC = () => {
             },
             {
                 accessorKey: 'user_agent',
-                header: 'User Agent',
+                header: t('security.table.userAgent'),
                 cell: ({ getValue }) => (
                     <span
                         className="block max-w-[240px] truncate text-xs text-[#7A8394]"
@@ -175,7 +177,7 @@ const SecurityPage: React.FC = () => {
             },
             {
                 accessorKey: 'blocked_until',
-                header: 'Blocked Until',
+                header: t('security.table.blockedUntil'),
                 cell: ({ row }) =>
                     row.original.blocked_until ? (
                         <span className="text-xs text-amber-300">
@@ -187,7 +189,7 @@ const SecurityPage: React.FC = () => {
             },
             {
                 accessorKey: 'created_at',
-                header: 'Date',
+                header: t('security.table.date'),
                 cell: ({ getValue }) => (
                     <span className="text-xs text-[#7A8394]">
                         {formatDate(getValue() as string)}
@@ -196,9 +198,9 @@ const SecurityPage: React.FC = () => {
             },
             {
                 id: 'actions',
-                header: 'Actions',
+                header: t('security.table.actions'),
                 cell: ({ row }) => (
-                    <Tooltip content="View details">
+                    <Tooltip content={t('security.tooltips.viewDetails')}>
                         <button
                             type="button"
                             onClick={() => {
@@ -213,7 +215,7 @@ const SecurityPage: React.FC = () => {
                 ),
             },
         ],
-        [],
+        [t],
     );
 
     const table = useReactTable({
@@ -229,9 +231,9 @@ const SecurityPage: React.FC = () => {
             <div className="flex items-center gap-3">
                 <ShieldAlert size={28} className="text-[#C9A84C]" />
                 <div>
-                    <h1 className="text-3xl font-bold text-[#F0EDE6]">Security Center</h1>
+                    <h1 className="text-3xl font-bold text-[#F0EDE6]">{t('security.title')}</h1>
                     <p className="mt-2 text-sm text-[#7A8394]">
-                        Review login attempts, blocked activity, and authentication telemetry.
+                        {t('security.subtitle')}
                     </p>
                 </div>
             </div>
@@ -247,7 +249,7 @@ const SecurityPage: React.FC = () => {
                             type="text"
                             defaultValue={searchQuery}
                             onChange={(event) => handleSearchChange(event.target.value)}
-                            placeholder="Search by login identifier..."
+                            placeholder={t('security.search.placeholder')}
                             className="kf-input !pl-10"
                         />
                     </div>
@@ -256,7 +258,7 @@ const SecurityPage: React.FC = () => {
                         type="text"
                         defaultValue={ipFilter}
                         onChange={(event) => handleIpChange(event.target.value)}
-                        placeholder="Filter by IP"
+                        placeholder={t('security.filters.filterByIp')}
                         className="kf-input"
                     />
 
@@ -268,10 +270,10 @@ const SecurityPage: React.FC = () => {
                         }}
                         className="kf-input cursor-pointer appearance-none"
                     >
-                        <option value="">All Status</option>
-                        <option value="success">Success</option>
-                        <option value="failed">Failed</option>
-                        <option value="blocked">Blocked</option>
+                        <option value="">{t('security.filters.allStatus')}</option>
+                        <option value="success">{t('security.filters.success')}</option>
+                        <option value="failed">{t('security.filters.failed')}</option>
+                        <option value="blocked">{t('security.filters.blocked')}</option>
                     </select>
 
                     <input
@@ -328,7 +330,7 @@ const SecurityPage: React.FC = () => {
                                     >
                                         <div className="flex items-center justify-center gap-3">
                                             <Loader2 size={18} className="animate-spin text-[#C9A84C]" />
-                                            Loading login attempts...
+                                            {t('security.table.loading')}
                                         </div>
                                     </td>
                                 </tr>
@@ -338,7 +340,7 @@ const SecurityPage: React.FC = () => {
                                         colSpan={columns.length}
                                         className="px-6 py-12 text-center text-[#7A8394]"
                                     >
-                                        No login attempts found.
+                                        {t('security.table.noResults')}
                                     </td>
                                 </tr>
                             ) : (
@@ -371,8 +373,8 @@ const SecurityPage: React.FC = () => {
                 <div className="flex flex-col gap-4 border-t border-[#C9A84C]/20 p-4 md:flex-row md:items-center md:justify-between">
                     <p className="text-sm text-[#7A8394]">
                         {totalItems > 0
-                            ? `Page ${currentPage} of ${totalPages} — ${totalItems} total attempts`
-                            : 'No results'}
+                            ? t('security.pagination.page', { current: currentPage, total: totalPages, count: totalItems })
+                            : t('security.pagination.noResults')}
                     </p>
 
                     <div className="flex gap-2">
@@ -382,7 +384,7 @@ const SecurityPage: React.FC = () => {
                             disabled={currentPage <= 1 || isLoading}
                         >
                             <ChevronLeft size={16} className="mr-1" />
-                            Previous
+                            {t('security.pagination.previous')}
                         </Button>
 
                         <Button
@@ -392,7 +394,7 @@ const SecurityPage: React.FC = () => {
                             }
                             disabled={currentPage >= totalPages || isLoading}
                         >
-                            Next
+                            {t('security.pagination.next')}
                             <ChevronRight size={16} className="ml-1" />
                         </Button>
                     </div>
@@ -407,8 +409,8 @@ const SecurityPage: React.FC = () => {
                 }}
                 title={
                     selectedAttempt
-                        ? `Login Attempt #${selectedAttempt.id}`
-                        : 'Login Attempt Detail'
+                        ? t('security.modal.title', { id: selectedAttempt.id })
+                        : t('security.modal.titleFallback')
                 }
                 size="lg"
             >
@@ -416,14 +418,14 @@ const SecurityPage: React.FC = () => {
                     <div className="space-y-5">
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">Login</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('security.modal.login')}</p>
                                 <p className="mt-2 font-mono text-sm text-[#F0EDE6]">
                                     {selectedAttempt.login_masked}
                                 </p>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">Status</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('security.modal.status')}</p>
                                 <div className="mt-2">
                                     <Badge variant={getStatusVariant(selectedAttempt.status)}>
                                         {selectedAttempt.status}
@@ -432,28 +434,28 @@ const SecurityPage: React.FC = () => {
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">IP Address</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('security.modal.ipAddress')}</p>
                                 <p className="mt-2 font-mono text-sm text-[#F0EDE6]">
                                     {selectedAttempt.ip_address}
                                 </p>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">Created At</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('security.modal.createdAt')}</p>
                                 <p className="mt-2 text-sm text-[#F0EDE6]">
                                     {formatDate(selectedAttempt.created_at)}
                                 </p>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4 md:col-span-2">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">User Agent</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('security.modal.userAgent')}</p>
                                 <p className="mt-2 break-words text-sm text-[#F0EDE6]">
                                     {selectedAttempt.user_agent || '—'}
                                 </p>
                             </div>
 
                             <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4 md:col-span-2">
-                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">Blocked Until</p>
+                                <p className="text-xs uppercase tracking-wide text-[#7A8394]">{t('security.modal.blockedUntil')}</p>
                                 <p className="mt-2 text-sm text-[#F0EDE6]">
                                     {selectedAttempt.blocked_until
                                         ? formatDate(selectedAttempt.blocked_until)

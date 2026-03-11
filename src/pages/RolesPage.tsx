@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation, Trans } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -66,6 +67,7 @@ function mapValidationErrorsToRoleForm(
 }
 
 const RolesPage: React.FC = () => {
+    const { t } = useTranslation();
     const [roles, setRoles] = useState<Role[]>([]);
     const [permissionsCatalog, setPermissionsCatalog] = useState<Permission[]>([]);
 
@@ -134,7 +136,7 @@ const RolesPage: React.FC = () => {
                 });
 
                 if (!result.ok) {
-                    toast.error(result.error.message || 'Unable to load roles.');
+                    toast.error(result.error.message || t('roles.toast.loadError'));
                     return;
                 }
 
@@ -151,7 +153,7 @@ const RolesPage: React.FC = () => {
                 setIsLoadingRoles(false);
             }
         },
-        [currentPage, searchQuery],
+        [currentPage, searchQuery, t],
     );
 
     const loadPermissionsCatalog = useCallback(async () => {
@@ -173,7 +175,7 @@ const RolesPage: React.FC = () => {
                     setPermissionsCatalogAvailable(false);
                     setPermissionsCatalogMessage(
                         result.error.message ||
-                            'Permissions catalog is unavailable for this session.',
+                            t('roles.toast.permissionsCatalogUnavailable'),
                     );
                     return;
                 }
@@ -189,7 +191,7 @@ const RolesPage: React.FC = () => {
         } finally {
             setIsLoadingPermissionsCatalog(false);
         }
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         void loadRoles();
@@ -241,7 +243,7 @@ const RolesPage: React.FC = () => {
         if (!permissionsCatalogAvailable) {
             toast.error(
                 permissionsCatalogMessage ||
-                'Permissions catalog is unavailable for this session.',
+                t('roles.toast.permissionsCatalogUnavailable'),
             );
             return;
         }
@@ -250,11 +252,11 @@ const RolesPage: React.FC = () => {
         setSelectedPermissionNames(getRolePermissionNames(role));
         setPermissionSearchQuery('');
         setIsPermissionsModalOpen(true);
-    }, [permissionsCatalogAvailable, permissionsCatalogMessage]);
+    }, [permissionsCatalogAvailable, permissionsCatalogMessage, t]);
 
     const handleDeleteRole = useCallback(async (role: Role) => {
         const confirmed = window.confirm(
-            `This will permanently delete the role "${role.name}". Continue?`,
+            t('roles.confirm.deleteMessage', { name: role.name }),
         );
 
         if (!confirmed) {
@@ -267,11 +269,11 @@ const RolesPage: React.FC = () => {
             const result = await deleteRole(role.id);
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to delete role.');
+                toast.error(result.error.message || t('roles.toast.deleteError'));
                 return;
             }
 
-            toast.success('Role deleted successfully.');
+            toast.success(t('roles.toast.deleteSuccess'));
 
             if (roles.length === 1 && currentPage > 1) {
                 setCurrentPage((prev) => prev - 1);
@@ -282,7 +284,7 @@ const RolesPage: React.FC = () => {
         } finally {
             setDeletingRoleId(null);
         }
-    }, [roles.length, currentPage, loadRoles]);
+    }, [roles.length, currentPage, loadRoles, t]);
 
     const onCreateSubmit = async (data: RoleFormValues) => {
         setIsSubmittingRole(true);
@@ -303,11 +305,11 @@ const RolesPage: React.FC = () => {
                     return;
                 }
 
-                toast.error(result.error.message || 'Unable to create role.');
+                toast.error(result.error.message || t('roles.toast.createError'));
                 return;
             }
 
-            toast.success('Role created successfully.');
+            toast.success(t('roles.toast.createSuccess'));
             closeRoleModal();
 
             setSearchQuery('');
@@ -338,11 +340,11 @@ const RolesPage: React.FC = () => {
                     return;
                 }
 
-                toast.error(result.error.message || 'Unable to update role.');
+                toast.error(result.error.message || t('roles.toast.updateError'));
                 return;
             }
 
-            toast.success('Role updated successfully.');
+            toast.success(t('roles.toast.updateSuccess'));
             closeRoleModal();
             await loadRoles();
         } finally {
@@ -372,11 +374,11 @@ const RolesPage: React.FC = () => {
             );
 
             if (!result.ok) {
-                toast.error(result.error.message || 'Unable to sync permissions.');
+                toast.error(result.error.message || t('roles.toast.permissionsSyncError'));
                 return;
             }
 
-            toast.success('Permissions synchronized successfully.');
+            toast.success(t('roles.toast.permissionsSyncSuccess'));
 
             closePermissionsModal();
             await loadRoles();
@@ -403,7 +405,7 @@ const RolesPage: React.FC = () => {
         () => [
             {
                 accessorKey: 'name',
-                header: 'Role',
+                header: t('roles.table.role'),
                 cell: ({ row }) => (
                     <div>
                         <p className="font-medium text-[#F0EDE6]">{row.original.name}</p>
@@ -415,21 +417,21 @@ const RolesPage: React.FC = () => {
             },
             {
                 id: 'permissions_count',
-                header: 'Permissions',
+                header: t('roles.table.permissions'),
                 cell: ({ row }) => {
                     const permissions = getRolePermissionNames(row.original);
                     const count = permissions.length;
 
                     return count > 0 ? (
-                        <Badge variant="info">{count} assigned</Badge>
+                        <Badge variant="info">{t('roles.table.assigned', { count })}</Badge>
                     ) : (
-                        <Badge variant="inactive">0 assigned</Badge>
+                        <Badge variant="inactive">{t('roles.table.zeroAssigned')}</Badge>
                     );
                 },
             },
             {
                 id: 'permissions_preview',
-                header: 'Preview',
+                header: t('roles.table.preview'),
                 cell: ({ row }) => {
                     const permissions = getRolePermissionNames(row.original);
                     const preview = permissions.slice(0, 3);
@@ -459,13 +461,13 @@ const RolesPage: React.FC = () => {
             },
             {
                 id: 'actions',
-                header: 'Actions',
+                header: t('roles.table.actions'),
                 cell: ({ row }) => {
                     const isDeleting = deletingRoleId === row.original.id;
 
                     return (
                         <div className="flex items-center gap-3">
-                            <Tooltip content="Edit role">
+                            <Tooltip content={t('roles.tooltips.editRole')}>
                                 <button
                                     type="button"
                                     onClick={() => handleEditRole(row.original)}
@@ -478,8 +480,8 @@ const RolesPage: React.FC = () => {
                             <Tooltip
                                 content={
                                     permissionsCatalogAvailable
-                                        ? 'Manage permissions'
-                                        : 'Permissions catalog unavailable'
+                                        ? t('roles.tooltips.managePermissions')
+                                        : t('roles.tooltips.permissionsUnavailable')
                                 }
                             >
                                 <button
@@ -492,7 +494,7 @@ const RolesPage: React.FC = () => {
                                 </button>
                             </Tooltip>
 
-                            <Tooltip content="Delete role">
+                            <Tooltip content={t('roles.tooltips.deleteRole')}>
                                 <button
                                     type="button"
                                     onClick={() => void handleDeleteRole(row.original)}
@@ -517,6 +519,7 @@ const RolesPage: React.FC = () => {
             handleEditRole,
             handleOpenPermissionsModal,
             handleDeleteRole,
+            t,
         ],
     );
 
@@ -528,21 +531,31 @@ const RolesPage: React.FC = () => {
         pageCount: totalPages,
     });
 
-    const modalTitle = editingRole ? 'Edit Role' : 'Create Role';
+    const modalTitle = editingRole ? t('roles.form.editTitle') : t('roles.form.createTitle');
 
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-[#F0EDE6]">Roles Management</h1>
+                    <h1 className="text-3xl font-bold text-[#F0EDE6]">{t('roles.title')}</h1>
                     <p className="mt-2 text-sm text-[#7A8394]">
-                        Manage RBAC roles and synchronize effective permissions.
+                        <Trans
+                            i18nKey="roles.subtitle"
+                            components={[
+                                <span key="0" />,
+                                <Tooltip key="1" content={t('roles.rbacTooltip')} position="bottom">
+                                    <span className="cursor-help font-semibold text-[#F0EDE6] underline decoration-[#C9A84C]/40 decoration-dotted underline-offset-4 transition-colors hover:decoration-[#C9A84C]">
+                                        RBAC
+                                    </span>
+                                </Tooltip>
+                            ]}
+                        />
                     </p>
                 </div>
 
                 <Button variant="gold" onClick={handleCreateRole}>
                     <Plus size={20} className="mr-2" />
-                    Create Role
+                    {t('roles.actions.createRole')}
                 </Button>
             </div>
 
@@ -552,11 +565,10 @@ const RolesPage: React.FC = () => {
                         <ShieldAlert className="mt-0.5 text-amber-400" size={20} />
                         <div>
                             <p className="font-medium text-[#F0EDE6]">
-                                Permissions catalog unavailable
+                                {t('roles.permissions.catalogUnavailableTitle')}
                             </p>
                             <p className="mt-1 text-sm text-[#7A8394]">
-                                CRUD for roles remains available, but permission synchronization
-                                is disabled for this session.
+                                {t('roles.permissions.catalogUnavailableMessage')}
                             </p>
                             {permissionsCatalogMessage && (
                                 <p className="mt-2 text-sm text-amber-300">
@@ -579,7 +591,7 @@ const RolesPage: React.FC = () => {
                         ref={searchInputRef}
                         defaultValue={searchQuery}
                         onChange={(event) => handleSearchChange(event.target.value)}
-                        placeholder="Search roles by name..."
+                        placeholder={t('roles.search.placeholder')}
                         className="kf-input !pl-10"
                     />
                 </div>
@@ -660,8 +672,8 @@ const RolesPage: React.FC = () => {
                 <div className="flex flex-col gap-4 border-t border-[#C9A84C]/20 p-4 md:flex-row md:items-center md:justify-between">
                     <p className="text-sm text-[#7A8394]">
                         {totalRoles > 0
-                            ? `Page ${currentPage} of ${totalPages} — ${totalRoles} total roles`
-                            : 'No results'}
+                            ? t('roles.pagination.page', { current: currentPage, total: totalPages, count: totalRoles })
+                            : t('roles.pagination.noResults')}
                     </p>
 
                     <div className="flex gap-2">
@@ -671,7 +683,7 @@ const RolesPage: React.FC = () => {
                             disabled={currentPage <= 1 || isLoadingRoles}
                         >
                             <ChevronLeft size={16} className="mr-1" />
-                            Previous
+                            {t('roles.pagination.previous')}
                         </Button>
 
                         <Button
@@ -681,7 +693,7 @@ const RolesPage: React.FC = () => {
                             }
                             disabled={currentPage >= totalPages || isLoadingRoles}
                         >
-                            Next
+                            {t('roles.pagination.next')}
                             <ChevronRight size={16} className="ml-1" />
                         </Button>
                     </div>
@@ -700,7 +712,7 @@ const RolesPage: React.FC = () => {
                         className="space-y-4"
                     >
                         <Input
-                            label="Role Name"
+                            label={t('roles.form.roleName')}
                             error={updateForm.formState.errors.name?.message}
                             {...updateForm.register('name')}
                         />
@@ -712,7 +724,7 @@ const RolesPage: React.FC = () => {
                                 onClick={closeRoleModal}
                                 disabled={isSubmittingRole}
                             >
-                                Cancel
+                                {t('roles.actions.cancel')}
                             </Button>
 
                             <Button
@@ -720,7 +732,7 @@ const RolesPage: React.FC = () => {
                                 variant="gold"
                                 disabled={isSubmittingRole}
                             >
-                                {isSubmittingRole ? 'Saving...' : 'Update Role'}
+                                {isSubmittingRole ? t('roles.actions.saving') : t('roles.form.updateRole')}
                             </Button>
                         </div>
                     </form>
@@ -742,7 +754,7 @@ const RolesPage: React.FC = () => {
                                 onClick={closeRoleModal}
                                 disabled={isSubmittingRole}
                             >
-                                Cancel
+                                {t('roles.actions.cancel')}
                             </Button>
 
                             <Button
@@ -750,7 +762,7 @@ const RolesPage: React.FC = () => {
                                 variant="gold"
                                 disabled={isSubmittingRole}
                             >
-                                {isSubmittingRole ? 'Creating...' : 'Create Role'}
+                                {isSubmittingRole ? t('roles.actions.creating') : t('roles.actions.createRole')}
                             </Button>
                         </div>
                     </form>
@@ -762,8 +774,8 @@ const RolesPage: React.FC = () => {
                 onClose={closePermissionsModal}
                 title={
                     permissionsRole
-                        ? `Manage Permissions — ${permissionsRole.name}`
-                        : 'Manage Permissions'
+                        ? t('roles.permissions.titleWithRole', { name: permissionsRole.name })
+                        : t('roles.permissions.title')
                 }
                 size="lg"
             >
@@ -777,24 +789,24 @@ const RolesPage: React.FC = () => {
                             type="text"
                             value={permissionSearchQuery}
                             onChange={(event) => setPermissionSearchQuery(event.target.value)}
-                            placeholder="Filter permissions..."
+                            placeholder={t('roles.permissions.filterPlaceholder')}
                             className="kf-input !pl-10"
                         />
                     </div>
 
                     <div className="rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-4 text-sm text-[#7A8394]">
-                        Selected permissions: {selectedPermissionNames.length}
+                        {t('roles.permissions.selectedCount', { count: selectedPermissionNames.length })}
                     </div>
 
                     <div className="max-h-[420px] overflow-y-auto rounded-xl border border-[#C9A84C]/15 bg-[#0B1015] p-3">
                         {isLoadingPermissionsCatalog ? (
                             <div className="flex items-center justify-center py-10 text-[#7A8394]">
                                 <Loader2 size={18} className="mr-3 animate-spin text-[#C9A84C]" />
-                                Loading permissions...
+                                {t('roles.permissions.loading')}
                             </div>
                         ) : filteredPermissions.length === 0 ? (
                             <div className="py-10 text-center text-sm text-[#7A8394]">
-                                No permissions found.
+                                {t('roles.permissions.noResults')}
                             </div>
                         ) : (
                             <div className="space-y-2">
@@ -829,7 +841,7 @@ const RolesPage: React.FC = () => {
                             onClick={closePermissionsModal}
                             disabled={isSubmittingPermissions}
                         >
-                            Cancel
+                            {t('roles.actions.cancel')}
                         </Button>
 
                         <Button
@@ -838,7 +850,7 @@ const RolesPage: React.FC = () => {
                             onClick={handleSubmitPermissions}
                             disabled={isSubmittingPermissions || isLoadingPermissionsCatalog}
                         >
-                            {isSubmittingPermissions ? 'Saving...' : 'Sync Permissions'}
+                            {isSubmittingPermissions ? t('roles.actions.saving') : t('roles.permissions.syncPermissions')}
                         </Button>
                     </div>
                 </div>

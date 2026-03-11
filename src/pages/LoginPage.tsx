@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -21,6 +22,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 const LoginPage: React.FC = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -59,26 +61,26 @@ const LoginPage: React.FC = () => {
             if (!result.ok) {
                 switch (result.error.code) {
                     case 'AUTH_INVALID':
-                        setErrorMessage('Invalid credentials. Please try again.');
+                        setErrorMessage(t('auth.errors.invalidCredentials'));
                         break;
 
                     case 'AUTH_USER_INACTIVE':
-                        setErrorMessage('Your account is inactive. Please contact support.');
+                        setErrorMessage(t('auth.errors.accountInactive'));
                         break;
 
                     case 'AUTH_EMAIL_NOT_VERIFIED':
-                        setErrorMessage('Your email is not verified yet. Please check your inbox before signing in.');
+                        setErrorMessage(t('auth.errors.emailNotVerified'));
                         break;
 
                     case 'AUTH_TOO_MANY_ATTEMPTS': {
                         const seconds = result.retryAfter ?? 60;
                         startCooldown(seconds);
-                        setErrorMessage(`Too many login attempts. Please wait ${seconds}s.`);
+                        setErrorMessage(t('auth.errors.tooManyAttempts', { seconds }));
                         break;
                     }
 
                     case 'AUTH_ACCOUNT_LOCKED':
-                        setErrorMessage('Your account is temporarily locked due to failed attempts. Please try again later.');
+                        setErrorMessage(t('auth.errors.accountLocked'));
                         break;
 
                     case 'VALIDATION_ERROR':
@@ -86,7 +88,7 @@ const LoginPage: React.FC = () => {
                         break;
 
                     default:
-                        setErrorMessage(result.error.message || 'An unexpected error occurred.');
+                        setErrorMessage(result.error.message || t('auth.errors.unexpected'));
                         break;
                 }
 
@@ -121,7 +123,7 @@ const LoginPage: React.FC = () => {
                 );
             }
 
-            toast.success('Login successful. Welcome back.');
+            toast.success(t('auth.loginSuccess'));
             navigate(redirectTo, { replace: true });
         } finally {
             setIsLoading(false);
@@ -138,13 +140,13 @@ const LoginPage: React.FC = () => {
                         className="mx-auto mb-6 h-20 w-20"
                         style={{ filter: 'drop-shadow(0 0 16px rgba(201, 168, 76, 0.7))' }}
                     />
-                    <h1 className="text-3xl font-bold text-[#F0EDE6]">Welcome Back</h1>
-                    <p className="mt-2 text-[#7A8394]">Sign in to your account</p>
+                    <h1 className="text-3xl font-bold text-[#F0EDE6]">{t('auth.welcomeBack')}</h1>
+                    <p className="mt-2 text-[#7A8394]">{t('auth.signInSubtitle')}</p>
                 </div>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                     <Input
-                        label="Email or Username"
+                        label={t('auth.emailOrUsername')}
                         type="text"
                         placeholder="you@example.com"
                         error={errors.login?.message}
@@ -152,7 +154,7 @@ const LoginPage: React.FC = () => {
                     />
 
                     <Input
-                        label="Password"
+                        label={t('auth.password')}
                         type="password"
                         placeholder="••••••••"
                         error={errors.password?.message}
@@ -167,7 +169,7 @@ const LoginPage: React.FC = () => {
 
                     {isCoolingDown && (
                         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-center text-sm text-amber-300">
-                            Too many attempts. Please wait {cooldown}s.
+                            {t('auth.cooldown', { seconds: cooldown })}
                         </div>
                     )}
 
@@ -177,17 +179,17 @@ const LoginPage: React.FC = () => {
                         className="w-full"
                         disabled={isLoading || isCoolingDown}
                     >
-                        {isLoading ? 'Signing in...' : 'Sign In'}
+                        {isLoading ? t('auth.signingIn') : t('auth.signIn')}
                     </Button>
                 </form>
 
                 <div className="mt-6 flex flex-col items-center gap-2 text-sm text-[#7A8394]">
                     <Link to="/forgot-password" className="transition-colors hover:text-[#C9A84C]">
-                        Forgot your password?
+                        {t('auth.forgotPassword')}
                     </Link>
 
                     <Link to="/register" className="transition-colors hover:text-[#C9A84C]">
-                        Don&apos;t have an account? <span className="text-[#C9A84C]">Sign Up</span>
+                        {t('auth.noAccount')} <span className="text-[#C9A84C]">{t('auth.signUp')}</span>
                     </Link>
                 </div>
             </div>
