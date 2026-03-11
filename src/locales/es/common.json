@@ -405,6 +405,10 @@
       "accountLocked": "Tu cuenta está temporalmente bloqueada por intentos fallidos. Intenta más tarde.",
       "unexpected": "Ocurrió un error inesperado."
     },
+    "placeholders": {
+      "email": "tucorreo@ejemplo.com",
+      "password": "••••••••"
+    },
     "cooldown": "Demasiados intentos. Espera {{seconds}}s."
   },
   "profile": {
@@ -438,7 +442,8 @@
       "alreadyRevoked": "La sesión ya estaba revocada.",
       "revokeOthersError": "No se pudieron revocar las otras sesiones.",
       "revokeOthersSuccess": "Se revocaron {{count}} sesión(es).",
-      "revokeAllError": "No se pudieron revocar todas las sesiones."
+      "revokeAllError": "No se pudieron revocar todas las sesiones.",
+      "revokeAllSuccess": "Se revocaron todas las {{count}} sesión(es)."
     },
     "confirm": {
       "revokeAllMessage": "Esto revocará todas las sesiones activas, incluyendo la actual. Serás cerrado de sesión inmediatamente. ¿Continuar?"

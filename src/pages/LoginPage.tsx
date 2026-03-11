@@ -148,7 +148,7 @@ const LoginPage: React.FC = () => {
                     <Input
                         label={t('auth.emailOrUsername')}
                         type="text"
-                        placeholder="you@example.com"
+                        placeholder={t('auth.placeholders.email')}
                         error={errors.login?.message}
                         {...register('login')}
                     />
@@ -156,7 +156,7 @@ const LoginPage: React.FC = () => {
                     <Input
                         label={t('auth.password')}
                         type="password"
-                        placeholder="••••••••"
+                        placeholder={t('auth.placeholders.password')}
                         error={errors.password?.message}
                         {...register('password')}
                     />
