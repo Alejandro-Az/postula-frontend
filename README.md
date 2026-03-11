@@ -37,7 +37,7 @@ El core incluye soporte de internacionalización con `i18next` + `react-i18next`
 - **Idiomas soportados:** Español (`es`), Inglés (`en`)
 - **Idioma por defecto:** Se detecta automáticamente del navegador. Fallback: `en`.
 - **Archivos de traducción:** `src/locales/{idioma}/common.json`
-- **Componentes migrados:** Sidebar, Dashboard, Usuarios, Error Boundary
+- **Componentes migrados:** Login, Interfaz Principal (Sidebar, Topbar), Dashboard, Usuarios, Roles, Centro de Seguridad, Auditoría, Centro de Políticas, Perfil, Error Boundary
 
 Para agregar traducciones o nuevos idiomas, consulta la [Guía de i18n](docs/i18n-guidelines.md).
 

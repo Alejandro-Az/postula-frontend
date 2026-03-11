@@ -93,7 +93,7 @@ function getDefaultError(body: unknown): ApiError {
 
     return {
         code: 'SERVER_ERROR',
-        message: 'Error inesperado.',
+        message: 'Unexpected server error.',
         details: null,
     };
 }
@@ -176,7 +176,7 @@ export async function apiRequest<T>(
                 data: null,
                 error: {
                     code: 'NETWORK_ERROR',
-                    message: 'No se pudo conectar con el servidor.',
+                    message: 'Could not connect to the server.',
                     details: null,
                 },
                 retryAfter: null,
@@ -191,7 +191,7 @@ export async function apiRequest<T>(
                     ? parsedBody.error
                     : {
                         code: 'AUTH_UNAUTHENTICATED',
-                        message: 'No autenticado.',
+                        message: 'Unauthenticated.',
                         details: null,
                     };
 
