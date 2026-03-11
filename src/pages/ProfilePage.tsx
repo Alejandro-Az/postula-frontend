@@ -134,7 +134,7 @@ const ProfilePage: React.FC = () => {
             }
 
             clearAuth();
-            toast.success(t('sessions.toast.revokeOthersSuccess', { count: result.data.revoked_count }));
+            toast.success(t('sessions.toast.revokeAllSuccess', { count: result.data.revoked_count }));
             navigate('/login', { replace: true });
         } finally {
             setIsRevokingAll(false);

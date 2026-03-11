@@ -405,6 +405,10 @@
       "accountLocked": "Your account is temporarily locked due to failed attempts. Please try again later.",
       "unexpected": "An unexpected error occurred."
     },
+    "placeholders": {
+      "email": "you@example.com",
+      "password": "••••••••"
+    },
     "cooldown": "Too many attempts. Please wait {{seconds}}s."
   },
   "profile": {
@@ -438,7 +442,8 @@
       "alreadyRevoked": "The session was already revoked.",
       "revokeOthersError": "Unable to revoke other sessions.",
       "revokeOthersSuccess": "Revoked {{count}} session(s).",
-      "revokeAllError": "Unable to revoke all sessions."
+      "revokeAllError": "Unable to revoke all sessions.",
+      "revokeAllSuccess": "Revoked all {{count}} session(s)."
     },
     "confirm": {
       "revokeAllMessage": "This will revoke every active session, including your current one. You will be signed out immediately. Continue?"
