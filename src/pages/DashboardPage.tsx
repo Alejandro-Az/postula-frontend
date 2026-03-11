@@ -109,10 +109,10 @@ const DashboardPage: React.FC = () => {
         if (metrics?.active_sessions !== undefined) {
             cards.push({
                 icon: UserCircle2,
-                label: t('dashboard.metrics.activeSessions') || 'Active Sessions',
+                label: t('dashboard.metrics.activeSessions'),
                 value: metrics.active_sessions,
                 accentClassName: 'bg-blue-500/15 text-blue-400',
-                subtitle: t('dashboard.metrics.activeSessionsSubtitle') || 'Currently active in the system',
+                subtitle: t('dashboard.metrics.activeSessionsSubtitle'),
             });
         }
 
@@ -143,10 +143,10 @@ const DashboardPage: React.FC = () => {
         if (canViewSecurity && metrics?.failed_logins_24h !== undefined) {
             cards.push({
                 icon: ShieldAlert,
-                label: t('dashboard.metrics.failedLogins24h') || 'Failed Logins (24h)',
+                label: t('dashboard.metrics.failedLogins24h'),
                 value: metrics.failed_logins_24h,
                 accentClassName: 'bg-amber-500/15 text-amber-400',
-                subtitle: t('dashboard.metrics.failedLoginsSubtitle') || 'In the last 24 hours',
+                subtitle: t('dashboard.metrics.failedLoginsSubtitle'),
             });
         }
 

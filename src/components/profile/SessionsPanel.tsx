@@ -21,8 +21,8 @@ interface SessionsPanelProps {
     onRevokeAll: () => void | Promise<void>;
 }
 
-function parseUserAgent(userAgent: string): string {
-    if (!userAgent) return 'Unknown device';
+function parseUserAgent(userAgent: string, t: any): string {
+    if (!userAgent) return t('common.unknownDevice') || 'Unknown device';
     if (userAgent.includes('Edg')) return 'Microsoft Edge';
     if (userAgent.includes('Chrome')) return 'Google Chrome';
     if (userAgent.includes('Firefox')) return 'Mozilla Firefox';
@@ -30,8 +30,8 @@ function parseUserAgent(userAgent: string): string {
     return userAgent.length > 80 ? `${userAgent.slice(0, 80)}…` : userAgent;
 }
 
-function formatDate(value: string | null): string {
-    if (!value) return 'N/A';
+function formatDate(value: string | null, t: any): string {
+    if (!value) return t('common.noData');
 
     const parsed = new Date(value);
     if (Number.isNaN(parsed.getTime())) {
@@ -134,7 +134,7 @@ const SessionsPanel: React.FC<SessionsPanelProps> = ({
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <p className="text-sm font-medium text-[#F0EDE6]">
-                                                {parseUserAgent(session.user_agent)}
+                                                {parseUserAgent(session.user_agent, t)}
                                             </p>
 
                                             {session.is_current && (
@@ -147,10 +147,10 @@ const SessionsPanel: React.FC<SessionsPanelProps> = ({
                                         </div>
 
                                         <div className="mt-3 grid gap-2 text-xs text-[#7A8394] md:grid-cols-2">
-                                            <p>{t('sessions.ip')}: {session.ip_address || 'N/A'}</p>
-                                            <p>{t('sessions.lastSeen')}: {formatDate(session.last_seen_at)}</p>
-                                            <p>{t('sessions.created')}: {formatDate(session.created_at)}</p>
-                                            <p>{t('sessions.expires')}: {formatDate(session.expires_at)}</p>
+                                            <p>{t('sessions.ip')}: {session.ip_address || t('common.notAvailable')}</p>
+                                            <p>{t('sessions.lastSeen')}: {formatDate(session.last_seen_at, t)}</p>
+                                            <p>{t('sessions.created')}: {formatDate(session.created_at, t)}</p>
+                                            <p>{t('sessions.expires')}: {formatDate(session.expires_at, t)}</p>
                                         </div>
                                     </div>
 
