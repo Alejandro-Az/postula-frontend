@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import {
     Database,
     FileCode2,
-    FileText,
     Loader2,
     Settings2,
     Shield,
@@ -18,11 +17,7 @@ import Badge from '@/components/ui/Badge';
 import InlineAlert from '@/components/feedback/InlineAlert';
 import PageSectionLoader from '@/components/feedback/PageSectionLoader';
 
-import { getUsers } from '@/lib/api/usersApi';
-import { getRoles } from '@/lib/api/rolesApi';
-import { getSessions } from '@/lib/api/sessionsApi';
-import { getAuditLogs } from '@/lib/api/auditLogsApi';
-import { getLoginAttempts } from '@/lib/api/securityApi';
+import { getDashboardSummary, type DashboardSummaryResponse } from '@/lib/api/dashboardApi';
 import { hasPermission } from '@/lib/permissions';
 import useAuthStore from '@/lib/store/authStore';
 import useCapabilitiesStore from '@/lib/store/capabilitiesStore';
@@ -84,11 +79,7 @@ const DashboardPage: React.FC = () => {
     const policyCenterEnabled = useCapabilitiesStore((state) => state.policyCenterEnabled);
     const policyCenterDegraded = useCapabilitiesStore((state) => state.policyCenterDegraded);
 
-    const [totalUsers, setTotalUsers] = useState<number | null>(null);
-    const [totalRoles, setTotalRoles] = useState<number | null>(null);
-    const [totalSessions, setTotalSessions] = useState<number | null>(null);
-    const [totalAuditLogs, setTotalAuditLogs] = useState<number | null>(null);
-    const [totalLoginAttempts, setTotalLoginAttempts] = useState<number | null>(null);
+    const [metrics, setMetrics] = useState<DashboardSummaryResponse['metrics'] | null>(null);
 
     const canViewUsers = hasPermission(permissions, 'admin.users.manage');
     const canViewRoles = hasPermission(permissions, 'admin.roles.manage');
@@ -101,96 +92,61 @@ const DashboardPage: React.FC = () => {
     useEffect(() => {
         let cancelled = false;
 
-        const assignIfActive = <T,>(
-            setter: React.Dispatch<React.SetStateAction<T | null>>,
-            value: T,
-        ) => {
-            if (!cancelled) {
-                setter(value);
+        getDashboardSummary().then((res) => {
+            if (!cancelled && res.ok) {
+                setMetrics(res.data.metrics);
             }
-        };
-
-        getSessions({ per_page: 1 }).then((result) => {
-            assignIfActive(setTotalSessions, result.ok ? result.data.meta.total : 0);
         });
-
-        if (canViewUsers) {
-            getUsers({ per_page: 1 }).then((result) => {
-                assignIfActive(setTotalUsers, result.ok ? result.data.meta.total : 0);
-            });
-        }
-
-        if (canViewRoles) {
-            getRoles({ per_page: 1 }).then((result) => {
-                assignIfActive(setTotalRoles, result.ok ? result.data.meta.total : 0);
-            });
-        }
-
-        if (canViewAudit) {
-            getAuditLogs({ per_page: 1 }).then((result) => {
-                assignIfActive(setTotalAuditLogs, result.ok ? result.data.meta.total : 0);
-            });
-        }
-
-        if (canViewSecurity) {
-            getLoginAttempts({ per_page: 1 }).then((result) => {
-                assignIfActive(setTotalLoginAttempts, result.ok ? result.data.meta.total : 0);
-            });
-        }
 
         return () => {
             cancelled = true;
         };
-    }, [canViewUsers, canViewRoles, canViewAudit, canViewSecurity]);
+    }, []);
 
     const metricCards = useMemo(() => {
-        const cards: MetricCardProps[] = [
-            {
-                icon: UserCircle2,
-                label: t('dashboard.metrics.sessions'),
-                value: totalSessions,
-                accentClassName: 'bg-blue-500/15 text-blue-400',
-                subtitle: t('dashboard.metrics.sessionsSubtitle'),
-            },
-        ];
+        const cards: MetricCardProps[] = [];
 
-        if (canViewUsers) {
+        if (metrics?.active_sessions !== undefined) {
+            cards.push({
+                icon: UserCircle2,
+                label: t('dashboard.metrics.activeSessions'),
+                value: metrics.active_sessions,
+                accentClassName: 'bg-blue-500/15 text-blue-400',
+                subtitle: t('dashboard.metrics.activeSessionsSubtitle'),
+            });
+        }
+
+        if (canViewUsers && metrics?.users !== undefined) {
             cards.push({
                 icon: Users,
                 label: t('dashboard.metrics.totalUsers'),
-                value: totalUsers,
+                value: metrics.users.total,
                 accentClassName: 'bg-[#1AAE7A]/15 text-[#1AAE7A]',
                 subtitle: t('dashboard.metrics.totalUsersSubtitle'),
             });
         }
 
-        if (canViewRoles) {
+        if (canViewRoles && metrics?.roles !== undefined) {
             cards.push({
                 icon: Shield,
                 label: t('dashboard.metrics.configuredRoles'),
-                value: totalRoles,
+                value: metrics.roles,
                 accentClassName: 'bg-[#C9A84C]/15 text-[#C9A84C]',
                 subtitle: t('dashboard.metrics.configuredRolesSubtitle'),
             });
         }
 
-        if (canViewAudit) {
-            cards.push({
-                icon: FileText,
-                label: t('dashboard.metrics.auditEntries'),
-                value: totalAuditLogs,
-                accentClassName: 'bg-purple-500/15 text-purple-400',
-                subtitle: t('dashboard.metrics.auditEntriesSubtitle'),
-            });
-        }
-
-        if (canViewSecurity) {
+        // We don't have a total audit logs metric anymore, but we have recent_activity.
+        // We'll omit the global "Total Audit Entries" card entirely if not provided in metrics,
+        // which the new backend payload omits by default on the metrics object.
+        
+        if (canViewSecurity && metrics?.failed_logins_24h !== undefined) {
             cards.push({
                 icon: ShieldAlert,
-                label: t('dashboard.metrics.loginAttempts'),
-                value: totalLoginAttempts,
+                label: t('dashboard.metrics.failedLogins24h'),
+                value: metrics.failed_logins_24h,
                 accentClassName: 'bg-amber-500/15 text-amber-400',
-                subtitle: t('dashboard.metrics.loginAttemptsSubtitle'),
+                subtitle: t('dashboard.metrics.failedLoginsSubtitle'),
             });
         }
 
@@ -253,15 +209,11 @@ const DashboardPage: React.FC = () => {
         return cards;
     }, [
         t,
-        totalSessions,
+        metrics,
         canViewUsers,
-        totalUsers,
         canViewRoles,
-        totalRoles,
         canViewAudit,
-        totalAuditLogs,
         canViewSecurity,
-        totalLoginAttempts,
         hasHealthData,
         hasCapabilitiesAttempted,
         health,
