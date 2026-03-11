@@ -135,7 +135,7 @@ const LoginPage: React.FC = () => {
             <div className="glass-card w-full max-w-md border-[#C9A84C]/30 p-8">
                 <div className="mb-8 text-center">
                     <img
-                        src="https://horizons-cdn.hostinger.com/ab521de9-4c5a-4367-8094-4acc715d780c/af930679df27304eddeb07c98e4793a1.png"
+                        src="/logo.png"
                         alt="Kaan Forge"
                         className="mx-auto mb-6 h-20 w-20"
                         style={{ filter: 'drop-shadow(0 0 16px rgba(201, 168, 76, 0.7))' }}
@@ -198,3 +198,4 @@ const LoginPage: React.FC = () => {
 };
 
 export default LoginPage;
+

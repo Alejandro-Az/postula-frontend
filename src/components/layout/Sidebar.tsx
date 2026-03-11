@@ -81,7 +81,7 @@ const Sidebar: React.FC = () => {
             <div className="flex h-full flex-col">
                 <div className="flex h-20 items-center justify-center border-b border-[#C9A84C]/20 px-4">
                     <img
-                        src="https://horizons-cdn.hostinger.com/ab521de9-4c5a-4367-8094-4acc715d780c/af930679df27304eddeb07c98e4793a1.png"
+                        src="/logo.png"
                         alt={t('shell.appName')}
                         className="h-12 w-12"
                         style={{ filter: 'drop-shadow(0 0 10px rgba(201, 168, 76, 0.6))' }}
@@ -137,3 +137,4 @@ const Sidebar: React.FC = () => {
 };
 
 export default Sidebar;
+
