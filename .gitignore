@@ -12,6 +12,18 @@ dist
 dist-ssr
 *.local
 
+# Environment
+.env
+.env.*
+!.env.example
+
+# Diagnostic artifacts
+*_errors.txt
+*_output.txt
+*_summary.json
+*_output.json
+errors.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

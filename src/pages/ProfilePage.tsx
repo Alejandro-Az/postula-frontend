@@ -1,6 +1,6 @@
 // src/pages/ProfilePage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { KeyRound, Mail, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -32,13 +32,6 @@ const ProfilePage: React.FC = () => {
     const [revokingSessionId, setRevokingSessionId] = useState<number | null>(null);
     const [isRevokingOthers, setIsRevokingOthers] = useState(false);
     const [isRevokingAll, setIsRevokingAll] = useState(false);
-
-    const avatarUrl = useMemo(() => {
-        return (
-            user?.avatar ||
-            `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'U')}&background=C9A84C&color=080C10`
-        );
-    }, [user?.avatar, user?.name]);
 
     const loadSessions = useCallback(async (mode: 'initial' | 'refresh' = 'initial') => {
         if (mode === 'initial') {
@@ -154,11 +147,17 @@ const ProfilePage: React.FC = () => {
                 <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
                     <div className="flex items-start gap-6">
                         <div className="relative shrink-0">
-                            <img
-                                src={avatarUrl}
-                                alt={user?.name || 'User'}
-                                className="h-24 w-24 rounded-full border-4 border-[#C9A84C] object-cover"
-                            />
+                            {user?.avatar ? (
+                                <img
+                                    src={user.avatar}
+                                    alt={user?.name || 'User'}
+                                    className="h-24 w-24 rounded-full border-4 border-[#C9A84C] object-cover"
+                                />
+                            ) : (
+                                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#C9A84C] bg-[#C9A84C]/10 text-4xl font-bold text-[#C9A84C]">
+                                    {(user?.name || 'U').charAt(0).toUpperCase()}
+                                </div>
+                            )}
                             <div className="absolute inset-0 rounded-full shadow-[0_0_24px_rgba(201,168,76,0.6)]" />
                         </div>
 

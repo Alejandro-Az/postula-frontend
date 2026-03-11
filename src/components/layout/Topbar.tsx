@@ -32,10 +32,6 @@ const Topbar: React.FC = () => {
 
     const primaryRoleLabel = roles[0] || user?.role || 'User';
 
-    const avatarUrl =
-        user?.avatar ||
-        `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'U')}&background=C9A84C&color=080C10`;
-
     const handleLogout = async () => {
         try {
             await logout();
@@ -89,11 +85,17 @@ const Topbar: React.FC = () => {
                         type="button"
                     >
                         <div className="relative">
-                            <img
-                                src={avatarUrl}
-                                alt={user?.name || 'User'}
-                                className="h-10 w-10 rounded-full border-2 border-[#C9A84C] object-cover"
-                            />
+                            {user?.avatar ? (
+                                <img
+                                    src={user.avatar}
+                                    alt={user?.name || 'User'}
+                                    className="h-10 w-10 rounded-full border-2 border-[#C9A84C] object-cover"
+                                />
+                            ) : (
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#C9A84C] bg-[#C9A84C]/10 text-lg font-bold text-[#C9A84C]">
+                                    {(user?.name || 'U').charAt(0).toUpperCase()}
+                                </div>
+                            )}
                             <div className="absolute inset-0 rounded-full shadow-[0_0_16px_rgba(201,168,76,0.5)]" />
                         </div>
 

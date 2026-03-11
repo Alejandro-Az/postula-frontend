@@ -29,7 +29,7 @@ const DashboardLayout: React.FC = () => {
             <Sidebar />
 
             <div
-                className={`transition-[margin] duration-300 ease-in-out ${isSidebarCollapsed ? 'ml-20' : 'ml-[280px]'
+                className={`transition-[padding] duration-300 ease-in-out ${isSidebarCollapsed ? 'pl-20' : 'pl-[280px]'
                     }`}
             >
                 <Topbar />
