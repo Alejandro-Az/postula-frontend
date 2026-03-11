@@ -23,8 +23,16 @@ Las claves se organizan por **dominio funcional**, usando dot notation:
 | Dominio | Uso |
 |---|---|
 | `shell.*` | Sidebar, Topbar, navegación, logout |
+| `topbar.*` | Elementos específicos del Topbar (ej. Profile, Logout) |
 | `dashboard.*` | Métricas, alertas, kernel health, policy engine |
 | `users.*` | CRUD de usuarios, tabla, filtros, paginación, formularios |
+| `roles.*` | Gestión de roles y permisos RBAC |
+| `auditLogs.*` | Registros de auditoría del sistema |
+| `security.*` | Intentos de login y telemetría de seguridad |
+| `policies.*` | Centro de políticas y configuración en runtime |
+| `auth.*` | Autenticación, registro y recuperación de contraseña |
+| `profile.*` | Perfil de usuario y revisión de permisos |
+| `sessions.*` | Visualización y revocación de sesiones activas |
 | `errorBoundary.*` | Error boundary de módulo |
 | `common.*` | Textos genéricos reutilizables (loading, retry, etc.) |
 
