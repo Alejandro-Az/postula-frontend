@@ -177,7 +177,7 @@ const DashboardPage: React.FC = () => {
                     label: t('dashboard.metrics.backendVersion'),
                     value: health.version || '—',
                     accentClassName: 'bg-indigo-500/15 text-indigo-400',
-                    subtitle: health.app || t('dashboard.metrics.backendVersion'),
+                    subtitle: health.app || t('dashboard.metrics.backendVersionSubtitle'),
                 },
             );
         } else {
