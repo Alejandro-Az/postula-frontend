@@ -134,117 +134,142 @@ export function buildQueryString(
     return query ? `?${query}` : '';
 }
 
+const pendingRequests = new Map<string, Promise<any>>();
+
 export async function apiRequest<T>(
     endpoint: string,
     options: RequestInit = {},
 ): Promise<ApiResult<T>> {
-    const token = useAuthStore.getState().token;
-    const body = options.body;
+    const method = options.method?.toUpperCase() || 'GET';
+    const isGet = method === 'GET';
+    const cacheKey = isGet ? buildUrl(endpoint) : null;
 
-    const headers = new Headers(options.headers ?? {});
-    headers.set('Accept', 'application/json');
-
-    if (!isFormDataBody(body) && !headers.has('Content-Type')) {
-        headers.set('Content-Type', 'application/json');
+    if (cacheKey && pendingRequests.has(cacheKey)) {
+        return pendingRequests.get(cacheKey)!;
     }
 
-    if (token && !headers.has('Authorization')) {
-        headers.set('Authorization', `Bearer ${token}`);
-    }
+    const executeRequest = async (): Promise<ApiResult<T>> => {
+        const token = useAuthStore.getState().token;
+        const body = options.body;
 
-    let response: Response;
+        const headers = new Headers(options.headers ?? {});
+        headers.set('Accept', 'application/json');
 
-    try {
-        response = await fetch(buildUrl(endpoint), {
-            ...options,
-            headers,
-        });
-    } catch {
-        return {
-            ok: false,
-            data: null,
-            error: {
-                code: 'NETWORK_ERROR',
-                message: 'No se pudo conectar con el servidor.',
-                details: null,
-            },
-            retryAfter: null,
-        };
-    }
+        if (!isFormDataBody(body) && !headers.has('Content-Type')) {
+            headers.set('Content-Type', 'application/json');
+        }
 
-    const parsedBody = await parseResponseBody(response);
+        if (token && !headers.has('Authorization')) {
+            headers.set('Authorization', `Bearer ${token}`);
+        }
 
-    if (response.status === 401) {
-        const apiError: ApiError =
-            isEnvelope(parsedBody) && parsedBody.ok === false
-                ? parsedBody.error
-                : {
-                    code: 'AUTH_UNAUTHENTICATED',
-                    message: 'No autenticado.',
+        let response: Response;
+
+        try {
+            response = await fetch(buildUrl(endpoint), {
+                ...options,
+                headers,
+            });
+        } catch {
+            return {
+                ok: false,
+                data: null,
+                error: {
+                    code: 'NETWORK_ERROR',
+                    message: 'No se pudo conectar con el servidor.',
                     details: null,
-                };
+                },
+                retryAfter: null,
+            };
+        }
 
-        useAuthStore.getState().clearAuth();
+        const parsedBody = await parseResponseBody(response);
 
-        if (shouldRedirectToLogin()) {
-            window.location.href = '/login';
+        if (response.status === 401) {
+            const apiError: ApiError =
+                isEnvelope(parsedBody) && parsedBody.ok === false
+                    ? parsedBody.error
+                    : {
+                        code: 'AUTH_UNAUTHENTICATED',
+                        message: 'No autenticado.',
+                        details: null,
+                    };
+
+            useAuthStore.getState().clearAuth();
+
+            if (shouldRedirectToLogin()) {
+                window.location.href = '/login';
+            }
+
+            return {
+                ok: false,
+                data: null,
+                error: apiError,
+                retryAfter: null,
+                etag: response.headers.get('ETag'),
+            };
+        }
+
+        if (!response.ok || (isEnvelope(parsedBody) && parsedBody.ok === false)) {
+            const retryAfter = response.status === 429 ? readRetryAfter(response) : null;
+
+            const apiError: ApiError =
+                isEnvelope(parsedBody) && parsedBody.ok === false
+                    ? parsedBody.error
+                    : getDefaultError(parsedBody);
+
+            return {
+                ok: false,
+                data: null,
+                error: apiError,
+                retryAfter,
+                etag: response.headers.get('ETag'),
+            };
+        }
+
+        if (response.status === 204) {
+            return {
+                ok: true,
+                data: null as unknown as T,
+                error: null,
+                retryAfter: null,
+                etag: response.headers.get('ETag'),
+            };
+        }
+
+        let data: T;
+
+        if (isEnvelope(parsedBody)) {
+            if (parsedBody.ok) {
+                data = parsedBody.data as T;
+            } else {
+                // This should ideally be caught by the earlier !response.ok check,
+                // but for type safety if we get here:
+                data = null as unknown as T;
+            }
+        } else {
+            data = parsedBody as T;
         }
 
         return {
-            ok: false,
-            data: null,
-            error: apiError,
-            retryAfter: null,
-            etag: response.headers.get('ETag'),
-        };
-    }
-
-    if (!response.ok || (isEnvelope(parsedBody) && parsedBody.ok === false)) {
-        const retryAfter = response.status === 429 ? readRetryAfter(response) : null;
-
-        const apiError: ApiError =
-            isEnvelope(parsedBody) && parsedBody.ok === false
-                ? parsedBody.error
-                : getDefaultError(parsedBody);
-
-        return {
-            ok: false,
-            data: null,
-            error: apiError,
-            retryAfter,
-            etag: response.headers.get('ETag'),
-        };
-    }
-
-    if (response.status === 204) {
-        return {
             ok: true,
-            data: null as unknown as T,
+            data,
             error: null,
             retryAfter: null,
             etag: response.headers.get('ETag'),
         };
-    }
-
-    let data: T;
-
-    if (isEnvelope(parsedBody)) {
-        if (parsedBody.ok) {
-            data = parsedBody.data as T;
-        } else {
-            // This should ideally be caught by the earlier !response.ok check,
-            // but for type safety if we get here:
-            data = null as unknown as T;
-        }
-    } else {
-        data = parsedBody as T;
-    }
-
-    return {
-        ok: true,
-        data,
-        error: null,
-        retryAfter: null,
-        etag: response.headers.get('ETag'),
     };
+
+    const promise = executeRequest();
+
+    if (cacheKey) {
+        pendingRequests.set(cacheKey, promise);
+        promise.finally(() => {
+            if (pendingRequests.get(cacheKey) === promise) {
+                pendingRequests.delete(cacheKey);
+            }
+        });
+    }
+
+    return promise;
 }

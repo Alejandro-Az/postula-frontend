@@ -130,12 +130,3 @@ export const resendVerification = (): Promise<ApiResult<MessageResponse>> =>
         method: 'POST',
     });
 
-export const updateProfile = (data: {
-    name?: string;
-    email?: string;
-}): Promise<ApiResult<MeResponse>> =>
-    apiRequest<MeResponse>('/auth/me', {
-        method: 'PATCH',
-        body: JSON.stringify(data),
-    });
-
