@@ -51,6 +51,7 @@
       "database": "Base de datos",
       "policyCenter": "Policy Center",
       "backendVersion": "Versión backend",
+      "backendVersionSubtitle": "Entorno o framework de ejecución",
       "unknown": "DESCONOCIDO",
       "up": "ACTIVA",
       "unavailable": "NO DISPONIBLE",
@@ -461,6 +462,7 @@
     "noResults": "Sin resultados",
     "cancel": "Cancelar",
     "save": "Guardar",
-    "noData": "—"
+    "noData": "—",
+    "unknownDevice": "Dispositivo desconocido"
   }
 }

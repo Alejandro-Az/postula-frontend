@@ -51,6 +51,7 @@
       "database": "Database",
       "policyCenter": "Policy Center",
       "backendVersion": "Backend Version",
+      "backendVersionSubtitle": "Runtime framework/environment",
       "unknown": "UNKNOWN",
       "up": "UP",
       "unavailable": "UNAVAILABLE",
@@ -358,7 +359,7 @@
       "policyVersion": "Policy version",
       "pendingChanges": "Pending changes",
       "loading": "Loading policies...",
-      "policiesInGroup": "{{count}} polic(ies) in this group"
+      "policiesInGroup": "{{count}} policy/policies in this group"
     },
     "fields": {
       "enabled": "Enabled",
@@ -461,6 +462,7 @@
     "noResults": "No results",
     "cancel": "Cancel",
     "save": "Save",
-    "noData": "—"
+    "noData": "—",
+    "unknownDevice": "Unknown device"
   }
 }
