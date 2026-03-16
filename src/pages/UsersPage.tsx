@@ -54,7 +54,7 @@ const createUserSchema = z
         status: z.enum(['active', 'pending', 'suspended']),
         password: z.string().min(8, 'Password must be at least 8 characters'),
         password_confirmation: z.string().min(8, 'Please confirm the password'),
-        role_name: z.string().optional().or(z.literal('')),
+        role_id: z.string().optional().or(z.literal('')),
     })
     .refine((data) => data.password === data.password_confirmation, {
         message: 'Passwords do not match',
@@ -79,7 +79,7 @@ const updateUserSchema = z
             .string()
             .optional()
             .or(z.literal('')),
-        role_name: z.string().optional().or(z.literal('')),
+        role_id: z.string().optional().or(z.literal('')),
     })
     .refine(
         (data) => {
@@ -145,9 +145,12 @@ function mapValidationErrorsToCreateForm(
         });
     }
 
-    const roleError = details.roles?.[0] ?? details['roles.0']?.[0];
+    const roleError =
+        details.role_id?.[0] ??
+        details.roles?.[0] ??
+        details['roles.0']?.[0];
     if (roleError) {
-        setError('role_name', { message: roleError });
+        setError('role_id', { message: roleError });
     }
 }
 
@@ -183,9 +186,12 @@ function mapValidationErrorsToUpdateForm(
         });
     }
 
-    const roleError = details.roles?.[0] ?? details['roles.0']?.[0];
+    const roleError =
+        details.role_id?.[0] ??
+        details.roles?.[0] ??
+        details['roles.0']?.[0];
     if (roleError) {
-        setError('role_name', { message: roleError });
+        setError('role_id', { message: roleError });
     }
 }
 
@@ -206,11 +212,14 @@ const UsersPage: React.FC = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState<UserStatus | ''>('');
     const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const highlightTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [isDeletingUserId, setIsDeletingUserId] = useState<string | null>(null);
+    const [highlightedUserId, setHighlightedUserId] = useState<string | null>(null);
+
 
     const createForm = useForm<CreateFormValues>({
         resolver: zodResolver(createUserSchema),
@@ -221,7 +230,7 @@ const UsersPage: React.FC = () => {
             status: 'active',
             password: '',
             password_confirmation: '',
-            role_name: '',
+            role_id: '',
         },
     });
 
@@ -234,7 +243,7 @@ const UsersPage: React.FC = () => {
             status: 'active',
             password: '',
             password_confirmation: '',
-            role_name: '',
+            role_id: '',
         },
     });
 
@@ -243,19 +252,30 @@ const UsersPage: React.FC = () => {
             if (searchTimeoutRef.current) {
                 clearTimeout(searchTimeoutRef.current);
             }
+            if (highlightTimeoutRef.current) {
+                clearTimeout(highlightTimeoutRef.current);
+            }
         };
     }, []);
 
     const fetchUsers = useCallback(
-        async () => {
+        async (
+            pageOverride?: number,
+            qOverride?: string,
+            statusOverride?: UserStatus | '',
+        ) => {
+            const targetPage = pageOverride ?? currentPage;
+            const targetQuery = qOverride !== undefined ? qOverride : searchQuery;
+            const targetStatus = statusOverride !== undefined ? statusOverride : statusFilter;
+
             setIsLoadingUsers(true);
 
             try {
                 const result = await getUsers({
-                    page: currentPage,
+                    page: targetPage,
                     per_page: perPage,
-                    q: searchQuery || undefined,
-                    status: statusFilter || undefined,
+                    q: targetQuery || undefined,
+                    status: targetStatus || undefined,
                 });
 
             if (!result.ok) {
@@ -312,7 +332,7 @@ const UsersPage: React.FC = () => {
     };
 
     const roleOptions = useMemo(
-        () => roles.map((role) => ({ label: role.name, value: role.name })),
+        () => roles.map((role) => ({ label: role.name, value: role.id })),
         [roles],
     );
 
@@ -333,13 +353,15 @@ const UsersPage: React.FC = () => {
             status: 'active',
             password: '',
             password_confirmation: '',
-            role_name: '',
+            role_id: '',
         });
         setIsModalOpen(true);
     };
 
     const handleEdit = useCallback((user: User) => {
         setEditingUser(user);
+        const currentRoleId =
+            roles.find((role) => role.name === (user.roles?.[0] ?? ''))?.id ?? '';
 
         updateForm.reset({
             name: user.name,
@@ -348,11 +370,11 @@ const UsersPage: React.FC = () => {
             status: (user.status as UserStatus) || 'active',
             password: '',
             password_confirmation: '',
-            role_name: user.roles?.[0] ?? '',
+            role_id: currentRoleId,
         });
 
         setIsModalOpen(true);
-    }, [updateForm]);
+    }, [roles, updateForm]);
 
     const handleDelete = useCallback(async (id: string) => {
         const confirmed = window.confirm(
@@ -397,7 +419,7 @@ const UsersPage: React.FC = () => {
                 status: data.status,
                 password: data.password,
                 password_confirmation: data.password_confirmation,
-                roles: data.role_name ? [data.role_name] : [],
+                role_id: data.role_id?.trim() || undefined,
             };
 
             const result = await createUser(payload);
@@ -422,10 +444,23 @@ const UsersPage: React.FC = () => {
             setCurrentPage(1);
             setSearchQuery('');
             setStatusFilter('');
-            
+
             if (searchInputRef.current) {
                 searchInputRef.current.value = '';
             }
+
+            if (result.data?.id) {
+                setHighlightedUserId(result.data.id);
+                if (highlightTimeoutRef.current) {
+                    clearTimeout(highlightTimeoutRef.current);
+                }
+                highlightTimeoutRef.current = setTimeout(() => {
+                    setHighlightedUserId(null);
+                    highlightTimeoutRef.current = null;
+                }, 3500);
+            }
+
+            await fetchUsers(1, '', '');
         } finally {
             setIsSubmitting(false);
         }
@@ -442,7 +477,7 @@ const UsersPage: React.FC = () => {
                 email: data.email.trim(),
                 username: data.username?.trim() ? data.username.trim() : undefined,
                 status: data.status,
-                roles: data.role_name ? [data.role_name] : [],
+                role_id: data.role_id?.trim() || undefined,
             };
 
             if (data.password?.trim()) {
@@ -677,7 +712,7 @@ const UsersPage: React.FC = () => {
                                 table.getRowModel().rows.map((row, index) => (
                                     <tr
                                         key={row.id}
-                                        className={`transition-colors hover:bg-[#C9A84C]/5 ${index % 2 === 0
+                                        className={`transition-colors hover:bg-[#C9A84C]/5 ${row.original.id === highlightedUserId ? 'animate-highlight-new' : index % 2 === 0
                                             ? 'bg-transparent'
                                             : 'bg-[#080C10]/25'
                                             }`}
@@ -765,8 +800,8 @@ const UsersPage: React.FC = () => {
                             label="Role"
                             isLoading={isLoadingRoles}
                             options={roleOptions}
-                            error={updateForm.formState.errors.role_name?.message}
-                            {...updateForm.register('role_name')}
+                            error={updateForm.formState.errors.role_id?.message}
+                            {...updateForm.register('role_id')}
                         />
 
                         <div className="w-full">
@@ -851,8 +886,8 @@ const UsersPage: React.FC = () => {
                             label="Role"
                             isLoading={isLoadingRoles}
                             options={roleOptions}
-                            error={createForm.formState.errors.role_name?.message}
-                            {...createForm.register('role_name')}
+                            error={createForm.formState.errors.role_id?.message}
+                            {...createForm.register('role_id')}
                         />
 
                         <div className="w-full">

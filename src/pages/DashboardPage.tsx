@@ -212,7 +212,6 @@ const DashboardPage: React.FC = () => {
         metrics,
         canViewUsers,
         canViewRoles,
-        canViewAudit,
         canViewSecurity,
         hasHealthData,
         hasCapabilitiesAttempted,

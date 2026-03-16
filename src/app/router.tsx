@@ -6,6 +6,8 @@ import {
   Routes,
 } from 'react-router-dom';
 
+import { useTranslation } from 'react-i18next';
+
 import AppBootScreen from '@/components/feedback/AppBootScreen';
 import GuestRoute from '@/app/routes/GuestRoute';
 import PermissionRoute from '@/app/routes/PermissionRoute';
@@ -29,9 +31,11 @@ const AuditLogsPage = lazy(() => import('@/pages/AuditLogsPage'));
 const PoliciesPage = lazy(() => import('@/pages/PoliciesPage'));
 
 const AppRouter: React.FC = () => {
+  const { t } = useTranslation('common');
+
   return (
     <BrowserRouter>
-      <Suspense fallback={<AppBootScreen message="Loading module..." />}>
+      <Suspense fallback={<AppBootScreen message={t('common.loadingModule')} />}>
         <Routes>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
 

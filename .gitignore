@@ -23,6 +23,7 @@ dist-ssr
 *_summary.json
 *_output.json
 errors.json
+test_results.json
 
 # Editor directories and files
 .vscode/*
@@ -34,3 +35,5 @@ errors.json
 *.njsproj
 *.sln
 *.sw?
+
+AGENTS.md

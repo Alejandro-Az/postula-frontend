@@ -4,7 +4,7 @@ import { apiRequest, buildQueryString } from '@/lib/apiClient';
 import type { ApiResult, PaginatedData } from '@/lib/types/api';
 
 export interface Role {
-    id: number;
+    id: string;
     name: string;
     guard_name?: string | null;
     created_at?: string | null;
@@ -47,7 +47,7 @@ export const getRoles = (
         })}`,
     );
 
-export const getRole = (id: number): Promise<ApiResult<Role>> =>
+export const getRole = (id: string): Promise<ApiResult<Role>> =>
     apiRequest<Role>(`/admin/roles/${id}`);
 
 export const createRole = (
@@ -59,7 +59,7 @@ export const createRole = (
     });
 
 export const updateRole = (
-    id: number,
+    id: string,
     payload: UpdateRolePayload,
 ): Promise<ApiResult<Role>> =>
     apiRequest<Role>(`/admin/roles/${id}`, {
@@ -68,14 +68,14 @@ export const updateRole = (
     });
 
 export const deleteRole = (
-    id: number,
+    id: string,
 ): Promise<ApiResult<DeleteRoleResponse>> =>
     apiRequest<DeleteRoleResponse>(`/admin/roles/${id}`, {
         method: 'DELETE',
     });
 
 export const syncPermissions = (
-    roleId: number,
+    roleId: string,
     permissionNames: string[],
 ): Promise<ApiResult<Role>> =>
     apiRequest<Role>(`/admin/roles/${roleId}/permissions`, {

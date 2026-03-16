@@ -7,13 +7,14 @@
  *   { ok: true, data: ... }
  *
  * Error envelope:
- *   { ok: false, error: { code, message, details? } }
+ *   { ok: false, error: { code, message, details } }
  *
  * Security policy:
- *   any 401 => clearAuth() + redirect to /login
+ *   any 401 => clearAllAuthState() (auth + capabilities) + redirect to /login
  */
 
 import useAuthStore from '@/lib/store/authStore';
+import { clearAllAuthState } from '@/lib/auth/clearAllAuthState';
 import type {
     ApiError,
     ApiErrorEnvelope,
@@ -98,6 +99,34 @@ function getDefaultError(body: unknown): ApiError {
     };
 }
 
+function normalizeApiError(value: unknown): ApiError {
+    if (typeof value !== 'object' || value === null) {
+        return getDefaultError(null);
+    }
+
+    const maybeCode = 'code' in value ? value.code : null;
+    const maybeMessage = 'message' in value ? value.message : null;
+    const maybeDetails = 'details' in value ? value.details : null;
+
+    const details =
+        maybeDetails === null ||
+        (typeof maybeDetails === 'object' && !Array.isArray(maybeDetails))
+            ? (maybeDetails as ApiError['details'])
+            : null;
+
+    return {
+        code:
+            typeof maybeCode === 'string' && maybeCode.trim().length > 0
+                ? maybeCode
+                : 'SERVER_ERROR',
+        message:
+            typeof maybeMessage === 'string' && maybeMessage.trim().length > 0
+                ? maybeMessage
+                : 'Unexpected server error.',
+        details,
+    };
+}
+
 function shouldRedirectToLogin(): boolean {
     if (!isBrowser()) return false;
 
@@ -134,7 +163,7 @@ export function buildQueryString(
     return query ? `?${query}` : '';
 }
 
-const pendingRequests = new Map<string, Promise<any>>();
+const pendingRequests = new Map<string, Promise<ApiResult<unknown>>>();
 
 export async function apiRequest<T>(
     endpoint: string,
@@ -145,7 +174,7 @@ export async function apiRequest<T>(
     const cacheKey = isGet ? buildUrl(endpoint) : null;
 
     if (cacheKey && pendingRequests.has(cacheKey)) {
-        return pendingRequests.get(cacheKey)!;
+        return pendingRequests.get(cacheKey)! as Promise<ApiResult<T>>;
     }
 
     const executeRequest = async (): Promise<ApiResult<T>> => {
@@ -188,14 +217,14 @@ export async function apiRequest<T>(
         if (response.status === 401) {
             const apiError: ApiError =
                 isEnvelope(parsedBody) && parsedBody.ok === false
-                    ? parsedBody.error
+                    ? normalizeApiError(parsedBody.error)
                     : {
                         code: 'AUTH_UNAUTHENTICATED',
                         message: 'Unauthenticated.',
                         details: null,
                     };
 
-            useAuthStore.getState().clearAuth();
+            clearAllAuthState();
 
             if (shouldRedirectToLogin()) {
                 window.location.href = '/login';
@@ -215,7 +244,7 @@ export async function apiRequest<T>(
 
             const apiError: ApiError =
                 isEnvelope(parsedBody) && parsedBody.ok === false
-                    ? parsedBody.error
+                    ? normalizeApiError(parsedBody.error)
                     : getDefaultError(parsedBody);
 
             return {

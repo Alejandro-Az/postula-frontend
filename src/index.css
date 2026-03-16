@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 
 @theme {
@@ -204,4 +203,22 @@ body::before {
 
 .shadow-\[0_0_16px_rgba\(201\,168\,76\,0\.3\)\] {
   box-shadow: 0 0 16px rgba(201, 168, 76, 0.3);
+}
+
+/* ── Animaciones de resaltado premium (F1.3) ── */
+@keyframes highlight-new-pulse {
+  0% {
+    background-color: transparent;
+  }
+  15% {
+    background-color: color-mix(in srgb, var(--color-kf-gold) 25%, transparent);
+    box-shadow: inset 0 0 20px color-mix(in srgb, var(--color-kf-gold) 15%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.animate-highlight-new {
+  animation: highlight-new-pulse 3.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }

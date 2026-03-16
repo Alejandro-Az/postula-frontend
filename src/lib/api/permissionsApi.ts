@@ -4,7 +4,7 @@ import { apiRequest, buildQueryString } from '@/lib/apiClient';
 import type { ApiResult, PaginatedData } from '@/lib/types/api';
 
 export interface Permission {
-    id: number;
+    id?: string;
     name: string;
     guard_name?: string | null;
     created_at?: string | null;

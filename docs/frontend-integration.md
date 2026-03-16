@@ -1,4 +1,4 @@
-# Guía de Integración Frontend — Kaan Core (v0.1.0-alpha)
+# Guía de Integración Frontend — Kaan Core (v0.2.0-alpha)
 
 > Este documento resume los endpoints y contratos del **Identity Kernel** para consumo desde cualquier frontend (React, Vue, Mobile, etc.).
 > Para el catálogo completo de contratos, ver [`CONTRACTS.md`](CONTRACTS.md).
@@ -46,6 +46,7 @@
 ### Registro Público
 `POST /auth/register` (requiere `KAAN_AUTH_ALLOW_PUBLIC_REGISTRATION=true`)
 - **Body:** `name`, `email`, `password`, `password_confirmation`, `profile` (opcional: `{ "phone": "...", "company": "..." }`)
+- **Política de contraseña:** mínimo 12 caracteres, al menos una mayúscula, una minúscula y un número.
 - **Response (201):** `data.user` + `data.access_token` (si status=active y flag issue_token=true)
 - **Errores posibles:** `REGISTRATION_DISABLED` (403), `VALIDATION_ERROR` (422), `AUTH_TOO_MANY_REQUESTS` (429)
 
@@ -60,8 +61,9 @@
 - **Forgot:** `POST /auth/forgot-password` (Body: `{ "email": "..." }`). Siempre devuelve 200 (no revela si existe).
   - **Errores posibles:** `VALIDATION_ERROR` (422), `AUTH_TOO_MANY_ATTEMPTS` (429 + Retry-After)
 - **Reset:** `POST /auth/reset-password` (Body: `email`, `token`, `password`, `password_confirmation`).
+  - **Política de contraseña:** mínimo 12 caracteres, al menos una mayúscula, una minúscula y un número.
   - Revoca TODAS las sesiones activas del usuario automáticamente.
-  - **Errores posibles:** `VALIDATION_ERROR` (422), `AUTH_PASSWORD_RESET_INVALID` (422)
+  - **Errores posibles:** `VALIDATION_ERROR` (422), `AUTH_PASSWORD_RESET_INVALID` (422), `AUTH_TOO_MANY_ATTEMPTS` (429 + Retry-After)
 
 ---
 
@@ -75,7 +77,7 @@
 ### Gestión de Sesiones (Security Hub)
 Base: `/auth/sessions`
 - `GET /` — Lista dispositivos activos (IP, User Agent, Last Seen).
-- `DELETE /{id}` — Revoca una sesión (idempotente; devuelve `was_already_revoked`).
+- `DELETE /{id}` — Revoca una sesión (idempotente; devuelve `was_already_revoked`). **Nota:** `id` expuesto por este endpoint es un ULID string (identificador público), no el PK numérico interno; el endpoint acepta únicamente ese ID público.
 - `POST /revoke-others` — Cierra todas excepto la actual.
 - `POST /revoke-all` — Cierra absolutamente todo (incluye la actual).
 
@@ -86,7 +88,9 @@ Base: `/auth/sessions`
 > **Regla de Oro:** basa tu UI en los permisos del usuario (`admin.users.manage`, `admin.audit.view`, etc.) y no en el nombre del rol.
 
 - **Usuarios:** `GET/POST /admin/users`, `GET/PATCH/DELETE /admin/users/{ulid}`. Soporta `?q=`, `?status=`, paginación.
-- **Roles:** `GET/POST /admin/roles`, `GET/PATCH/DELETE /admin/roles/{id}`.
+  - Para asignar rol en creación (`POST /admin/users`), enviar `role` (name) o `role_id` (public_id ULID del rol).
+  - Para cambio de rol en `PUT/PATCH /admin/users/{ulid}`, enviar `role` (name) o `role_id` (public_id ULID del rol).
+- **Roles:** `GET/POST /admin/roles`, `GET/PATCH/DELETE /admin/roles/{id}` donde `id` es ULID público del rol.
 - **Permisos:** `GET /admin/permissions`.
 - **Auditoría:** `GET /admin/audit-logs` (permiso `admin.audit.view`). Soporta `?user_id=`, `?action=`, `?from=`, `?to=`.
 - **Seguridad:** `GET /admin/security/login-attempts` (permiso `admin.security.view`). Soporta `?q=`, `?ip=`, `?status=`, `?from=`, `?to=`.
@@ -144,7 +148,7 @@ Regla de límites:
 | `POLICY_NOT_FOUND` | 404 | Invalidar cache local de catálogo y refrescar listado |
 | `AUTH_TOO_MANY_ATTEMPTS` | 429 | Leer header `Retry-After`, mostrar countdown |
 | `AUTH_TOO_MANY_REQUESTS` | 429 | Leer header `Retry-After`, mostrar countdown |
-| `AUTH_ACCOUNT_LOCKED` | 429 | Bloqueo persistente → mostrar "Cuenta bloqueada" |
+| `AUTH_ACCOUNT_LOCKED` | 429 | Bloqueo persistente DB → mostrar "Cuenta bloqueada", leer `Retry-After` |
 | `NOT_FOUND` | 404 | Recurso no existe → mostrar "No encontrado" / navegar atrás |
 | `RESOURCE_NOT_FOUND` | 404 | Ruta no existe → tratar como "módulo no disponible / feature OFF" |
 

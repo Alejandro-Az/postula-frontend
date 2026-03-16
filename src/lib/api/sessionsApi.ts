@@ -4,7 +4,7 @@ import { apiRequest, buildQueryString } from '@/lib/apiClient';
 import type { ApiResult, PaginatedData } from '@/lib/types/api';
 
 export interface Session {
-    id: number;
+    id: string;
     ip_address: string;
     user_agent: string;
     last_seen_at: string | null;
@@ -41,7 +41,7 @@ export const getSessions = (
     );
 
 export const revokeSession = (
-    id: number,
+    id: string,
 ): Promise<ApiResult<RevokeSessionResponse>> =>
     apiRequest<RevokeSessionResponse>(`/auth/sessions/${id}`, {
         method: 'DELETE',

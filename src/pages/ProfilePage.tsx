@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import Badge from '@/components/ui/Badge';
 import SessionsPanel from '@/components/profile/SessionsPanel';
+import { clearAllAuthState } from '@/lib/auth/clearAllAuthState';
 import {
     getSessions,
     revokeAllSessions,
@@ -24,12 +25,11 @@ const ProfilePage: React.FC = () => {
     const user = useAuthStore((state) => state.user);
     const roles = useAuthStore((state) => state.roles);
     const permissions = useAuthStore((state) => state.permissions);
-    const clearAuth = useAuthStore((state) => state.clearAuth);
 
     const [sessions, setSessions] = useState<Session[]>([]);
     const [isLoadingSessions, setIsLoadingSessions] = useState(true);
     const [isRefreshingSessions, setIsRefreshingSessions] = useState(false);
-    const [revokingSessionId, setRevokingSessionId] = useState<number | null>(null);
+    const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
     const [isRevokingOthers, setIsRevokingOthers] = useState(false);
     const [isRevokingAll, setIsRevokingAll] = useState(false);
 
@@ -66,7 +66,7 @@ const ProfilePage: React.FC = () => {
         await loadSessions('refresh');
     };
 
-    const handleRevokeSession = async (id: number) => {
+    const handleRevokeSession = async (id: string) => {
         setRevokingSessionId(id);
 
         try {
@@ -126,7 +126,7 @@ const ProfilePage: React.FC = () => {
                 return;
             }
 
-            clearAuth();
+            clearAllAuthState();
             toast.success(t('sessions.toast.revokeAllSuccess', { count: result.data.revoked_count }));
             navigate('/login', { replace: true });
         } finally {
