@@ -31,7 +31,7 @@ export interface CreateUserPayload {
     status?: UserStatus;
     password: string;
     password_confirmation: string;
-    roles?: string[];
+    role_id?: string;
 }
 
 export interface UpdateUserPayload {
@@ -41,7 +41,7 @@ export interface UpdateUserPayload {
     status?: UserStatus;
     password?: string;
     password_confirmation?: string;
-    roles?: string[];
+    role_id?: string;
 }
 
 export interface DeleteUserResponse {

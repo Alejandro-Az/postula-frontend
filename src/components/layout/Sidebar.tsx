@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 
 import { logout } from '@/lib/api/authApi';
+import { clearAllAuthState } from '@/lib/auth/clearAllAuthState';
 import { hasPermission } from '@/lib/permissions';
 import useAuthStore from '@/lib/store/authStore';
 import useCapabilitiesStore from '@/lib/store/capabilitiesStore';
@@ -47,7 +48,6 @@ const Sidebar: React.FC = () => {
     const navigate = useNavigate();
 
     const permissions = useAuthStore((state) => state.permissions);
-    const clearAuth = useAuthStore((state) => state.clearAuth);
 
     const isSidebarCollapsed = useUiStore((state) => state.isSidebarCollapsed);
     const toggleSidebar = useUiStore((state) => state.toggleSidebar);
@@ -67,8 +67,7 @@ const Sidebar: React.FC = () => {
         try {
             await logout();
         } finally {
-            clearAuth();
-            useCapabilitiesStore.getState().resetCapabilities();
+            clearAllAuthState();
             navigate('/login', { replace: true });
         }
     };

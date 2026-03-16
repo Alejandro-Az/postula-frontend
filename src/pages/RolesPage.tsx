@@ -101,7 +101,7 @@ const RolesPage: React.FC = () => {
     const [selectedPermissionNames, setSelectedPermissionNames] = useState<string[]>([]);
     const [permissionSearchQuery, setPermissionSearchQuery] = useState('');
 
-    const [deletingRoleId, setDeletingRoleId] = useState<number | null>(null);
+    const [deletingRoleId, setDeletingRoleId] = useState<string | null>(null);
 
     const [permissionsCatalogAvailable, setPermissionsCatalogAvailable] = useState(true);
     const [permissionsCatalogMessage, setPermissionsCatalogMessage] = useState('');
@@ -437,7 +437,7 @@ const RolesPage: React.FC = () => {
                     const preview = permissions.slice(0, 3);
 
                     if (preview.length === 0) {
-                        return <span className="text-[#7A8394]">—</span>;
+                        return <span className="text-[#7A8394]">{t('roles.table.noData')}</span>;
                     }
 
                     return (
@@ -452,7 +452,7 @@ const RolesPage: React.FC = () => {
                             ))}
                             {permissions.length > preview.length && (
                                 <span className="text-xs text-[#7A8394]">
-                                    +{permissions.length - preview.length} more
+                                    {t('roles.table.more', { count: permissions.length - preview.length })}
                                 </span>
                             )}
                         </div>
@@ -471,6 +471,7 @@ const RolesPage: React.FC = () => {
                                 <button
                                     type="button"
                                     onClick={() => handleEditRole(row.original)}
+                                    aria-label={t('roles.tooltips.editRole')}
                                     className="cursor-pointer text-[#C9A84C] transition-colors hover:text-[#E5C56B]"
                                 >
                                     <Edit size={18} />
@@ -488,6 +489,7 @@ const RolesPage: React.FC = () => {
                                     type="button"
                                     onClick={() => handleOpenPermissionsModal(row.original)}
                                     disabled={!permissionsCatalogAvailable}
+                                    aria-label={t('roles.tooltips.managePermissions')}
                                     className="cursor-pointer text-[#1AAE7A] transition-colors hover:text-[#3fd6a4] disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     <KeyRound size={18} />
@@ -499,6 +501,7 @@ const RolesPage: React.FC = () => {
                                     type="button"
                                     onClick={() => void handleDeleteRole(row.original)}
                                     disabled={isDeleting}
+                                    aria-label={t('roles.tooltips.deleteRole')}
                                     className="cursor-pointer text-red-400 transition-colors hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {isDeleting ? (
@@ -629,7 +632,7 @@ const RolesPage: React.FC = () => {
                                     >
                                         <div className="flex items-center justify-center gap-3">
                                             <Loader2 size={18} className="animate-spin text-[#C9A84C]" />
-                                            Loading roles...
+                                            {t('roles.table.loading')}
                                         </div>
                                     </td>
                                 </tr>
@@ -639,7 +642,7 @@ const RolesPage: React.FC = () => {
                                         colSpan={columns.length}
                                         className="px-6 py-12 text-center text-[#7A8394]"
                                     >
-                                        No roles found.
+                                        {t('roles.table.noResults')}
                                     </td>
                                 </tr>
                             ) : (
@@ -742,7 +745,7 @@ const RolesPage: React.FC = () => {
                         className="space-y-4"
                     >
                         <Input
-                            label="Role Name"
+                            label={t('roles.form.roleName')}
                             error={createForm.formState.errors.name?.message}
                             {...createForm.register('name')}
                         />
@@ -815,7 +818,7 @@ const RolesPage: React.FC = () => {
 
                                     return (
                                         <label
-                                            key={permission.id}
+                                            key={permission.id ?? permission.name}
                                             className="flex cursor-pointer items-center gap-3 rounded-lg border border-transparent px-3 py-2 transition-colors hover:border-[#C9A84C]/20 hover:bg-[#C9A84C]/5"
                                         >
                                             <input
@@ -860,3 +863,4 @@ const RolesPage: React.FC = () => {
 };
 
 export default RolesPage;
+

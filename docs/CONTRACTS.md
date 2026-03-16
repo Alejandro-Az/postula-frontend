@@ -1,25 +1,25 @@
-# Contratos de API — v0.1.0-alpha
+# API Contracts — v0.2.0-alpha
 
-> **Ley del Core.** Este documento define qué está congelado, qué no, y qué constituye un cambio de ruptura (breaking change).
-> Cualquier módulo nuevo (incluido **Módulo 4: API Keys / Service Accounts**) **debe heredar estos contratos**.
+> **Ley del Core.** Este documento define qué está congelado, qué no, y qué constituye un breaking change.
+> Cualquier módulo nuevo (incluidos **Módulo 4: API Keys / Service Accounts** y **Módulo 5: Policy Center**) **debe heredar estos contratos**.
 
 ---
 
-## 1) Principio Rector
+## 1) Principio rector
 
-| Nivel | Qué Aplica |
+| Nivel | Qué aplica |
 |---|---|
-| **Contrato fuerte** (No romper) | Status HTTP + `error.code` + forma mínima (shape) |
-| **Contrato débil** (Puede evolucionar) | `error.message` (copy/i18n), contenido exacto de `error.details` |
-| **No congelar** (Expansión libre) | Campos adicionales, orden de llaves JSON, textos |
+| **Contrato fuerte** (no romper) | HTTP status + `error.code` + shape mínimo |
+| **Contrato débil** (puede evolucionar) | `error.message` (copy/i18n), contenido exacto de `error.details` |
+| **No congelar** (expansión libre) | Campos adicionales, orden de llaves JSON, textos |
 
-> **Ley:** Cambiar el `error.code` o el status HTTP de un error existente es un **cambio de ruptura**, aunque el JSON "se vea igual".
+> **Ley:** cambiar `error.code` o el status HTTP de un error existente es un **breaking change**, aunque el JSON "se vea igual".
 
 ---
 
-## 2) Sobre Global (Envelope)
+## 2) Envelope global
 
-### Éxito (Success)
+### Success
 ```json
 { "ok": true, "data": { } }
 ```
@@ -36,46 +36,47 @@
 }
 ```
 
-**Invariantes Congeladas**
+**Invariantes congeladas**
 
-- `ok` siempre existe y es booleano.
-- Éxito: existe `data` y no existe `error`.
+- `ok` siempre existe y es boolean.
+- Success: existe `data` y no existe `error`.
 - Error: existe `error` y no existe `data`.
 - `error` siempre incluye `code`, `message`, `details`.
-- `details` puede ser `null` si no aplica (pero la clave siempre está presente).
+- `details` puede ser `null` si no aplica (pero la key siempre está presente).
 
 ---
 
-## 3) Semántica HTTP — Política Canónica
+## 3) Semántica HTTP — política canónica
 
-El Core evita el status `204` para no romper el sobre universal. En su lugar se usa `200` con `data`.
+El Core evita `204` para no romper el envelope universal. En su lugar se usa `200` con `data`.
 
 | Status | Semántica |
 | ------ | --------- |
 | `200`  | OK |
 | `201`  | Recurso creado |
 | `401`  | No autenticado / identidad no confiable (token/sesión/credenciales) |
-| `403`  | Autenticado pero bloqueado por regla (RBAC/estado/verificación/comportamiento de feature) |
+| `403`  | Autenticado pero bloqueado por regla (RBAC/estado/verificación/feature behavior) |
 | `404`  | Ruta o recurso no existe |
 | `422`  | Error de validación |
-| `429`  | Límite de tasa (Rate limit) / bloqueo por abuso |
+| `429`  | Rate limit / bloqueo por abuso |
 | `500`  | Error interno no controlado |
 
-> **Ley:** Cambiar 403→401 o 404→403 es un cambio de ruptura aunque el JSON sea igual.
+> **Ley:** cambiar 403→401 o 404→403 es breaking change aunque el JSON sea igual.
 
 ---
 
-## 4) Catálogo Oficial de `error.code` (v0.1.0-alpha)
+## 4) Catálogo oficial de `error.code` (v0.2.0-alpha)
 
 > Un módulo nuevo no puede inventar códigos fuera de este catálogo sin actualizar este documento + Swagger + tests.
 
 ### Validación
 
 - `VALIDATION_ERROR` (422) — `details` = mapa `{campo: [mensajes...]}`
+- `POLICY_CONFLICT` (422) — Conflicto de reglas cruzadas en policies
 
 ### Auth / JWT / Sesiones
 
-- `AUTH_UNAUTHENTICATED` (401) — falta token / guarda no autentica
+- `AUTH_UNAUTHENTICATED` (401) — falta token / guard no autentica
 - `AUTH_INVALID` (401) — credenciales incorrectas
 - `AUTH_TOKEN_EXPIRED` (401) — JWT expirado
 - `AUTH_TOKEN_INVALID` (401) — JWT inválido/malformado
@@ -84,40 +85,52 @@ El Core evita el status `204` para no romper el sobre universal. En su lugar se 
 - `AUTH_SESSION_EXPIRED` (401) — sesión DB expirada
 - `AUTH_JWT_ERROR` (401) — error JWT general (no clasificado)
 
-### Autorización y Reglas
+### API Keys
+- `AUTH_API_KEY_MISSING` (401) — falta API key en la solicitud
+- `AUTH_API_KEY_INVALID` (401) — API key desconocida/incorrecta (**por defecto** también cubre revoked/expired)
+- `AUTH_API_KEY_REVOKED` (401) — API key revocada/blacklist (**solo si** `KAAN_API_KEYS_EXCHANGE_VERBOSE_ERRORS=true`)
+- `AUTH_API_KEY_EXPIRED` (401) — API key expirada (**solo si** `KAAN_API_KEYS_EXCHANGE_VERBOSE_ERRORS=true`)
+
+> **Seguridad:** Por defecto, `revoked` y `expired` responden como `AUTH_API_KEY_INVALID` para prevenir
+> enumeración de estado. Activar `verbose_errors` solo en entornos internos de confianza.
+
+### Autorización y reglas
 
 - `AUTH_FORBIDDEN` (403)
 - `AUTH_USER_INACTIVE` (403)
 - `AUTH_EMAIL_NOT_VERIFIED` (403)
 - `AUTH_VERIFICATION_INVALID` (403)
 - `REGISTRATION_DISABLED` (403)
+- `POLICY_READ_ONLY` (403) — Policy es de solo lectura
 
-### Límite de Tasa (Rate limit) / Bloqueos
+### Rate limit / bloqueos
 
-- `AUTH_TOO_MANY_ATTEMPTS` (429) — límite de tasa login/olvido
-- `AUTH_TOO_MANY_REQUESTS` (429) — límite de tasa registro/reenvío — cabecera recomendada: `Retry-After`
+- `AUTH_TOO_MANY_ATTEMPTS` (429) — rate limit login/forgot
+- `AUTH_TOO_MANY_REQUESTS` (429) — rate limit registro/resend — header recomendado: `Retry-After`
 - `AUTH_ACCOUNT_LOCKED` (429) — bloqueo por intentos fallidos
+- `AUTH_API_KEY_TOO_MANY_ATTEMPTS` (429) — rate limit en exchange endpoint — header requerido: `Retry-After`
 
-### No Encontrado (Not Found)
+### Not Found
 
 - `NOT_FOUND` (404) — modelo/recurso no existe (Eloquent)
-- `RESOURCE_NOT_FOUND` (404) — ruta no existe (incluye característica de ruteo apagada)
+- `RESOURCE_NOT_FOUND` (404) — ruta no existe (incluye routing feature OFF)
+- `POLICY_NOT_FOUND` (404) — Policy inexistente
 
-### Errores Internos
+### Errores internos
 
 - `SERVER_ERROR` (500)
 - `CONFIG_VERIFY_EMAIL_URL_MISSING` (500)
 
-### Restablecimiento de Contraseña (Password Reset)
+### Password Reset
 
-- `AUTH_PASSWORD_RESET_INVALID` (422) — token de restablecimiento inválido o expirado
+- `AUTH_PASSWORD_RESET_INVALID` (422) — token de reset inválido o expirado
 
 ---
 
 ## 5) Política 401 vs 403
 
-- **401** = Identidad no válida/verificable (token/sesión/credenciales).
-- **403** = Identidad válida, pero una regla bloquea (RBAC/estado/verificación/comportamiento de feature).
+- **401** = identidad no válida/verificable (token/sesión/credenciales).
+- **403** = identidad válida, pero regla bloquea (RBAC/estado/verificación/feature behavior).
 
 Ejemplos congelados:
 - Token revocado / sesión inválida → 401
@@ -130,24 +143,24 @@ Ejemplos congelados:
 
 ## 6) Gating por Feature Flags
 
-### Flags de ruteo (Routing feature flags)
+### Routing feature flags
 
 Aplican a flags tipo `config('kaan.features.*')`.
 
-- **Característica APAGADA (OFF)** → la ruta no se registra → `404 RESOURCE_NOT_FOUND`
-- **Característica ENCENDIDA (ON)** → la ruta existe y responde normalmente (puede ser 401/403 según auth/RBAC)
+- **Feature OFF** → la ruta no se registra → `404 RESOURCE_NOT_FOUND`
+- **Feature ON** → la ruta existe y responde normalmente (puede ser 401/403 según auth/RBAC)
 
-**Congelado:** Característica APAGADA nunca devuelve 401/403/500. Solo `404 RESOURCE_NOT_FOUND`.
+**Congelado:** Feature OFF nunca devuelve 401/403/500. Solo `404 RESOURCE_NOT_FOUND`.
 
-**Restricción intencional:** Las flags deben ser estables al momento de `php artisan route:cache`. Los cambios requieren limpiar cachés en el despliegue (`config:clear`, `route:clear`).
+**Restricción intencional:** Flags deben ser estables al momento de `php artisan route:cache`. Cambios requieren limpiar cachés en deploy (`config:clear`, `route:clear`).
 
-### Flags de comportamiento (Behavior flags)
+### Behavior flags
 
-Ejemplo: `kaan.auth.allow_public_registration=false` → `403 REGISTRATION_DISABLED` (la ruta existe pero la acción se niega).
+Ejemplo: `kaan.auth.allow_public_registration=false` → `403 REGISTRATION_DISABLED` (ruta existe pero la acción se niega).
 
 ---
 
-## 7) Paginación Estándar
+## 7) Paginación estándar
 
 ```json
 {
@@ -157,31 +170,63 @@ Ejemplo: `kaan.auth.allow_public_registration=false` → `403 REGISTRATION_DISAB
 ```
 
 **Invariantes mínimas congeladas:**
-- `data.data` existe y es un array.
-- `data.links` existe y es un objeto.
-- `data.meta` existe y es un objeto.
+- `data.data` existe y es array.
+- `data.links` existe y es objeto.
+- `data.meta` existe y es objeto.
 - `data.meta.current_page`, `data.meta.per_page`, `data.meta.total` existen y son numéricos.
 
-**No congelar:** conjunto completo de claves en `meta`, URLs exactas en `links`.
+**No congelar:** set completo de keys en `meta`, URLs exactas en `links`.
 
 ---
 
-## 8) Identificadores Públicos
+## 8) Identificadores públicos
 
-- Todo recurso expone `id` como cadena (ULID).
-- Los endpoints `show/update/delete` usan ese `id` como clave de ruta.
-- Los IDs internos autoincrementables nunca se exponen.
+- Todo recurso expone `id` como string (ULID).
+- Endpoints `show/update/delete` usan ese `id` como route key.
+- IDs internos auto-increment nunca se exponen.
+
+> Nota: `auth_sessions` es un resource addressable y por tanto expone `id` como ULID string. Los endpoints como `DELETE /api/v1/auth/sessions/{id}` aceptan únicamente el identificador público.
+>
+> Nota: `roles` es resource addressable con `id` público (`public_id`, ULID string). Los endpoints de roles aceptan únicamente este identificador público.
 
 ---
 
-## 9) Contratos Mínimos por Endpoint (Core)
+### 8.1) Matriz Canónica de Recursos e Identificadores
 
-> "Mínimo" = campos que siempre estarán. Agregar campos no es un cambio de ruptura.
+| Resource | Addressable | ID Type | Notes |
+| --- | --- | --- | --- |
+| `users` | Sí | `public_id` (string ULID) | Route key pública |
+| `roles` | Sí | `public_id` (string ULID) | Sin fallback numérico |
+| `auth_sessions` | Sí | `public_id` (string ULID) | Sin fallback numérico |
+| `permissions` | Catálogo (No addressable) | N/A | **Congelado**: Consumo por `name` |
+| `audit_logs` | No | Informativo/interno | Read-only |
+| `login_attempts` | No | Informativo/interno | Read-only |
 
-| Endpoint | Mínimo Garantizado |
+---
+
+### 8.2) Estado Contractual de Permissions
+
+A diferencia de Usuarios o Roles, los **Permissions** no se consideran "recursos de negocio" direccionables, sino un **catálogo técnico** de capacidades del sistema.
+
+**Decisión de Diseño**:
+- **Consumo por Name**: El contrato fuerte es el `name` del permiso. El frontend y los middlewares deben depender exclusivamente de este string.
+- **Sin ID Público**: No se emitirá `public_id` ni se permitirá el acceso vía `{id}`. Convertirlos en recursos direccionables se considera sobreingeniería (anti-pattern) para el estado actual del Core.
+- **Inmutabilidad de Interfaz**: Los permisos se definen en el Core/Módulos (Developer-driven). El Admin puede asignarlos a Roles, pero no "editar" el objeto permiso habitualmente.
+
+> **Regla**: Si un permiso cambia de nombre, se considera un **breaking change** contractual, ya que rompe la lógica de autorización en el código y frontend.
+
+---
+
+## 9) Contratos mínimos por endpoint (Core)
+
+> "Mínimo" = campos que siempre estarán. Agregar campos es non-breaking.
+
+| Endpoint | Mínimo garantizado |
 | --- | --- |
 | `POST /auth/login` (200) | `data.access_token`, `data.token_type`, `data.expires_in`, `data.user` |
+| `POST /auth/api-keys/exchange` (200) | `data.access_token`, `data.token_type`, `data.expires_in`, `data.user` (Header req: `X-API-Key`) |
 | `GET /auth/me` (200) | `data.id`, `data.email` |
+| `GET /admin/dashboard/summary` (200) | `data.metrics`, `data.recent_activity` (Contenido interno variable según permisos granulares del usuario autenticado) |
 | `GET /admin/users` (200) | Paginación estándar |
 | `POST /admin/users` (201) | `data.id`, `data.name`, `data.email`, `data.status` |
 | `GET /admin/users/{id}` (200) | `data.id`, `data.name`, `data.email`, `data.status` |
@@ -192,16 +237,16 @@ Ejemplo: `kaan.auth.allow_public_registration=false` → `403 REGISTRATION_DISAB
 ## 10) RBAC (Spatie)
 
 - Sin permiso → `403` + `AUTH_FORBIDDEN` (sin excepciones).
-- Guarda RBAC = `api` (cambiarlo es un cambio de ruptura).
+- Guard RBAC = `api` (cambiarlo es breaking change).
 - Los nombres de permisos se consideran "contrato" desde que se asignan en producción.
 
 ---
 
-## 11) Reglas para Pruebas de Contrato (Contract Tests)
+## 11) Reglas para Contract Tests
 
-### A) El contrato valida la interfaz, no la lógica
-- Interfaz: rutas, forma mínima (shape), status, error.code, paginación.
-- Lógica: auditoría, revocación, limpieza (prune), etc. → van en pruebas de feature/seguridad.
+### A) Contrato valida interfaz, no lógica
+- Interfaz: rutas, shape mínimo, status, error.code, paginación.
+- Lógica: auditoría, revocación, prune, etc. → van en feature/security tests.
 
 ### B) Congelar mínimos, permitir expansión
 - ✅ `assertJsonStructure`, `assertJsonPath`
@@ -212,26 +257,59 @@ Ejemplo: `kaan.auth.allow_public_registration=false` → `403 REGISTRATION_DISAB
 - No congelar: texto
 
 ### D) Matriz de flags
-Los contratos de ruteo requieren pruebas ON/OFF para:
+Los contracts de routing requieren tests ON/OFF para:
 - `KAAN_FEATURE_ADMIN`
 - `KAAN_FEATURE_AUDIT`
-- `KAAN_FEATURE_SECURITY_CENTER`
+- `KAAN_FEATURE_ADMIN_SECURITY`
 - `KAAN_FEATURE_API_KEYS` (Módulo 4)
+- `KAAN_FEATURE_POLICY_CENTER` (Módulo 5)
+
+> **Nota:** `auth_sessions` y `rbac` son core capabilities obligatorias y no requieren tests ON/OFF.
 
 ---
 
-## 12) Política de Versionado (Breaking vs Non-breaking)
+## 12) Política de versionado (breaking vs non-breaking)
 
-### Sin ruptura (Non-breaking)
+### Non-breaking
 - Agregar campos a respuestas existentes.
 - Agregar endpoints.
-- Agregar nuevos `error.code` (sin eliminar/alterar los existentes).
+- Agregar nuevos `error.code` (sin eliminar/alterar existentes).
 - Agregar permisos nuevos.
 
-### Con ruptura (Breaking) — Requiere incremento de versión mayor / `/api/v2`
+### Breaking (requiere bump mayor / `/api/v2`)
 - Eliminar/renombrar campos o cambiar tipos.
 - Cambiar status HTTP de un error existente.
 - Cambiar/eliminar un `error.code` existente.
-- Cambiar semántica de un endpoint sin cambiar ruta/versión.
+- Cambiar semántica de endpoint sin cambiar path/version.
 - Cambiar política de presencia de `details`.
-- Cambiar guarda RBAC.
+- Cambiar guard RBAC.
+
+---
+
+## 13) Gobernanza de Cambios de Contrato (Obligatoria)
+
+Todo cambio que afecte cualquiera de estos elementos se considera cambio contractual y debe pasar esta política:
+- HTTP status
+- `error.code`
+- shape de request/response
+- tipo de dato de cualquier campo público
+- identificador público usado por rutas (`{id}`, `{role}`, etc.)
+
+> **Importante:** Cada cambio contractual debe reflejarse en los tres niveles de documentación: técnica (Level 1), integración frontend (Level 2) y producto (Level 3) si afecta el valor comercial.
+
+Checklist mínimo obligatorio por cambio:
+1. Actualizar este archivo (`docs/CONTRACTS.md`) con la nueva regla.
+2. Actualizar Swagger/OpenAPI (`app/Docs/*`) para reflejar exactamente el contrato.
+3. Actualizar/agregar tests de contrato o feature que validen el cambio.
+4. Registrar el cambio en `CHANGELOG.md` con impacto y acción requerida.
+
+Si falta cualquiera de los cuatro puntos, el cambio no se considera cerrado.
+
+### Validación mínima recomendada en PR/release
+
+```bash
+php artisan test
+php artisan l5-swagger:generate
+```
+
+Además, si hubo cambios de rutas o schemas, revisar el diff de `storage/api-docs/api-docs.json` antes de aprobar.

@@ -34,3 +34,5 @@ errors.json
 *.njsproj
 *.sln
 *.sw?
+
+AGENTS.md

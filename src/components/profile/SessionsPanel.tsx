@@ -3,6 +3,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, LogOut, RefreshCcw, ShieldAlert, Trash2 } from 'lucide-react';
+import type { TFunction } from 'i18next';
 
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
@@ -12,25 +13,27 @@ interface SessionsPanelProps {
     sessions: Session[];
     isLoading: boolean;
     isRefreshing: boolean;
-    revokingSessionId: number | null;
+    revokingSessionId: string | null;
     isRevokingOthers: boolean;
     isRevokingAll: boolean;
     onRefresh: () => void | Promise<void>;
-    onRevokeSession: (id: number) => void | Promise<void>;
+    onRevokeSession: (id: string) => void | Promise<void>;
     onRevokeOthers: () => void | Promise<void>;
     onRevokeAll: () => void | Promise<void>;
 }
 
-function parseUserAgent(userAgent: string, t: any): string {
+type Translator = TFunction<'translation', undefined>;
+
+function parseUserAgent(userAgent: string, t: Translator): string {
     if (!userAgent) return t('common.unknownDevice') || 'Unknown device';
     if (userAgent.includes('Edg')) return 'Microsoft Edge';
     if (userAgent.includes('Chrome')) return 'Google Chrome';
     if (userAgent.includes('Firefox')) return 'Mozilla Firefox';
     if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) return 'Safari';
-    return userAgent.length > 80 ? `${userAgent.slice(0, 80)}…` : userAgent;
+    return userAgent.length > 80 ? `${userAgent.slice(0, 80)}...` : userAgent;
 }
 
-function formatDate(value: string | null, t: any): string {
+function formatDate(value: string | null, t: Translator): string {
     if (!value) return t('common.noData');
 
     const parsed = new Date(value);
@@ -110,7 +113,7 @@ const SessionsPanel: React.FC<SessionsPanelProps> = ({
             </div>
 
             {isLoading ? (
-                <div className="flex justify-center py-10">
+                <div className="flex justify-center py-10" data-testid="sessions-loader">
                     <Loader2 className="h-7 w-7 animate-spin text-[#C9A84C]" />
                 </div>
             ) : sessions.length === 0 ? (

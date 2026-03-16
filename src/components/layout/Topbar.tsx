@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight, LogOut, User as UserIcon } from 'lucide-react';
 
 import { logout } from '@/lib/api/authApi';
+import { clearAllAuthState } from '@/lib/auth/clearAllAuthState';
 import useAuthStore from '@/lib/store/authStore';
 
 const Topbar: React.FC = () => {
@@ -17,7 +18,6 @@ const Topbar: React.FC = () => {
 
     const user = useAuthStore((state) => state.user);
     const roles = useAuthStore((state) => state.roles);
-    const clearAuth = useAuthStore((state) => state.clearAuth);
 
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -36,7 +36,7 @@ const Topbar: React.FC = () => {
         try {
             await logout();
         } finally {
-            clearAuth();
+            clearAllAuthState();
             navigate('/login', { replace: true });
         }
     };

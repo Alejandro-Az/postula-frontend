@@ -22,6 +22,7 @@ Base de frontend administrativa reutilizable para el backend de Kaan Core.
 
 ## Documentación Core
 
+- [Arquitectura Técnica (Nivel 1)](docs/ARQUITECTURA.md)
 - [Contratos de Integración de Frontend](docs/frontend-integration.md)
 - [Matriz de Permisos y Capacidades](docs/frontend-permission-matrix.md)
 - [Lista de Verificación de Regresión](docs/frontend-regression-checklist.md)
@@ -41,7 +42,7 @@ El core incluye soporte de internacionalización con `i18next` + `react-i18next`
 
 Para agregar traducciones o nuevos idiomas, consulta la [Guía de i18n](docs/i18n-guidelines.md).
 
-## Nota sobre el Entorno Conocida
+## Nota sobre el Entorno Conocido
 
 `npm run build` puede fallar en algunos entornos Windows con `spawn EPERM` (Vite/esbuild).
 Valide la compilación en CI o en un entorno limpio antes de etiquetar una versión.
