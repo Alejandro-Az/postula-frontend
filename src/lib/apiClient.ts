@@ -10,7 +10,7 @@
  *   { ok: false, error: { code, message, details } }
  *
  * Security policy:
- *   any 401 => clearAuth() + redirect to /login
+ *   any 401 => clearAllAuthState() (auth + capabilities) + redirect to /login
  */
 
 import useAuthStore from '@/lib/store/authStore';

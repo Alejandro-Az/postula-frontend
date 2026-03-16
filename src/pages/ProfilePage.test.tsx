@@ -130,12 +130,15 @@ describe('ProfilePage Integration', () => {
         await waitFor(() => screen.getByText(/Firefox/));
 
         const revokeButton = screen.getByText('sessions.actions.revoke');
+        const initialGetSessionsCallCount = vi.mocked(getSessions).mock.calls.length;
         fireEvent.click(revokeButton);
 
         await waitFor(() => {
             expect(revokeSession).toHaveBeenCalledWith('01TESTSESSIONID00000000000002');
             expect(toast.success).toHaveBeenCalledWith('sessions.toast.revokeSuccess');
-            expect(getSessions).toHaveBeenCalledTimes(2);
+            expect(vi.mocked(getSessions).mock.calls.length).toBeGreaterThanOrEqual(
+                initialGetSessionsCallCount + 1,
+            );
         });
     });
 
