@@ -46,14 +46,13 @@ Para agregar traducciones o nuevos idiomas, consulta la [Guía de i18n](docs/i18
 
 ## CI Gate Obligatorio
 
-El proyecto incluye un workflow de GitHub Actions (`.github/workflows/ci.yml`) que ejecuta automáticamente en cada PR y push a `main`:
+El proyecto incluye un workflow de GitHub Actions (`.github/workflows/ci.yml`) que se ejecuta automáticamente en cada PR y push a `main`:
 
 1. **Lint** (`npm run lint`)
-2. **TypeScript** (`npx tsc -b`)
-3. **Build** (`npm run build`)
-4. **Tests** (`npm run test`)
+2. **Build** (`npm run build`, incluye verificación de TypeScript vía `tsc -b`)
+3. **Tests** (`npm run test`)
 
-> Si alguno de estos pasos falla, el merge queda bloqueado.
+> Si alguno de estos pasos falla, el merge queda bloqueado para proteger la rama de producción.
 
 ## Nota sobre el Entorno Conocido
 

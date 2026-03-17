@@ -5,6 +5,7 @@ import {
     getRole,
     syncPermissions,
     updateRole,
+    updateRolePut,
 } from '@/lib/api/rolesApi';
 import { apiRequest } from '@/lib/apiClient';
 
@@ -55,6 +56,16 @@ describe('rolesApi', () => {
             body: JSON.stringify({
                 permissions: ['users.read', 'users.write'],
             }),
+        });
+    });
+
+    it('builds updateRolePut URL with a string id', async () => {
+        const payload = { name: 'Super Admin', permissions: ['*'] };
+        await updateRolePut('role_public_abc123', payload);
+
+        expect(apiRequest).toHaveBeenCalledWith('/admin/roles/role_public_abc123', {
+            method: 'PUT',
+            body: JSON.stringify(payload),
         });
     });
 });

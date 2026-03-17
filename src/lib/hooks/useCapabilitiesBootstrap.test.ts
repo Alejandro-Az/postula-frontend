@@ -52,7 +52,12 @@ describe('useCapabilitiesBootstrap', () => {
 
     it('hydrates capabilities store on successful /health response', async () => {
         const getHealth = await getMockedGetHealth();
-        getHealth.mockResolvedValue({ ok: true, data: HEALTH_OK });
+        getHealth.mockResolvedValue({
+            ok: true,
+            data: HEALTH_OK,
+            error: null,
+            retryAfter: null,
+        });
 
         const { result } = renderHook(() => useCapabilitiesBootstrap());
 
@@ -118,7 +123,12 @@ describe('useCapabilitiesBootstrap', () => {
 
     it('deduplicates concurrent bootstrap calls via bootstrapPromise', async () => {
         const getHealth = await getMockedGetHealth();
-        getHealth.mockResolvedValue({ ok: true, data: HEALTH_OK });
+        getHealth.mockResolvedValue({
+            ok: true,
+            data: HEALTH_OK,
+            error: null,
+            retryAfter: null,
+        });
         getHealth.mockClear(); // Reset call count from previous tests
 
         const { result } = renderHook(() => useCapabilitiesBootstrap());
