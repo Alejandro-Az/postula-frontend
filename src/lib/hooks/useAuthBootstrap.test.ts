@@ -2,7 +2,7 @@
 // Tests for clearAllAuthState integration in bootstrap auth flow.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 
 import { useAuthBootstrap } from '@/lib/hooks/useAuthBootstrap';
 import useAuthStore from '@/lib/store/authStore';
@@ -143,15 +143,12 @@ describe('useAuthBootstrap — clearAllAuthState integration', () => {
 
         renderHook(() => useAuthBootstrap({ auto: true }));
 
-        // Wait for potential async bootstrap
-        await act(async () => {
-            await new Promise((resolve) => setTimeout(resolve, 0));
+        await waitFor(() => {
+            expect(setProfileSpy).toHaveBeenCalledWith(
+                expect.objectContaining({ id: 'USR-RECOVERED' }),
+                ['admin'],
+                ['*'],
+            );
         });
-
-        expect(setProfileSpy).toHaveBeenCalledWith(
-            expect.objectContaining({ id: 'USR-RECOVERED' }),
-            ['admin'],
-            ['*'],
-        );
     });
 });

@@ -37,7 +37,6 @@ export function useAuthBootstrap(
     const { auto = false } = options;
 
     const token = useAuthStore((state) => state.token);
-    const user = useAuthStore((state) => state.user);
     const hasHydrated = useAuthStore((state) => state.hasHydrated);
     const isTokenExpired = useAuthStore((state) => state.isTokenExpired);
     const setProfile = useAuthStore((state) => state.setProfile);
@@ -99,7 +98,7 @@ export function useAuthBootstrap(
                 hasRunRef.current = true;
             }
         });
-    }, [auto, hasHydrated, token, user, bootstrapAuth]);
+    }, [auto, hasHydrated, token, bootstrapAuth]);
 
     return {
         isBootstrapping,
