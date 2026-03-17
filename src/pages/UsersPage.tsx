@@ -90,6 +90,24 @@ const updateUserSchema = z
             return;
         }
 
+        if (password && !confirmation) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['password_confirmation'],
+                message: 'Please confirm the password',
+            });
+            return;
+        }
+
+        if (!password && confirmation) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['password'],
+                message: 'Password is required',
+            });
+            return;
+        }
+
         if (password) {
             const result = passwordComplexitySchema.safeParse(password);
             if (!result.success) {
