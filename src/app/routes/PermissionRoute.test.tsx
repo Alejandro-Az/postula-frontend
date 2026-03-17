@@ -1,7 +1,7 @@
 // src/app/routes/PermissionRoute.test.tsx
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import PermissionRoute from '@/app/routes/PermissionRoute';
@@ -95,6 +95,7 @@ describe('PermissionRoute', () => {
     });
 
     afterEach(() => {
+        cleanup();
         useAuthStore.setState({
             hasHydrated: false,
             user: null,
@@ -105,31 +106,31 @@ describe('PermissionRoute', () => {
         });
     });
 
-    it('renders content when user has the required permission', () => {
+    it('renders content when user has the required permission', async () => {
         setAuth(['admin.users.manage']);
         renderWithPermission('admin.users.manage');
-        expect(screen.getByTestId('guarded-content')).toBeInTheDocument();
+        expect(await screen.findByTestId('guarded-content')).toBeInTheDocument();
     });
 
-    it('redirects to forbidden when user lacks the required permission', () => {
+    it('redirects to forbidden when user lacks the required permission', async () => {
         setAuth(['admin.audit.view']);
         renderWithPermission('admin.users.manage');
-        expect(screen.getByTestId('forbidden-page')).toBeInTheDocument();
+        expect(await screen.findByTestId('forbidden-page')).toBeInTheDocument();
     });
 
-    it('renders content when user has any of the required permissions (anyOf)', () => {
+    it('renders content when user has any of the required permissions (anyOf)', async () => {
         setAuth(['admin.roles.manage']);
         renderWithAnyOf(['admin.users.manage', 'admin.roles.manage']);
-        expect(screen.getByTestId('guarded-content')).toBeInTheDocument();
+        expect(await screen.findByTestId('guarded-content')).toBeInTheDocument();
     });
 
-    it('redirects when user has none of the required permissions (anyOf)', () => {
+    it('redirects when user has none of the required permissions (anyOf)', async () => {
         setAuth(['admin.audit.view']);
         renderWithAnyOf(['admin.users.manage', 'admin.roles.manage']);
-        expect(screen.getByTestId('forbidden-page')).toBeInTheDocument();
+        expect(await screen.findByTestId('forbidden-page')).toBeInTheDocument();
     });
 
-    it('redirects to /login when user is not authenticated', () => {
+    it('redirects to /login when user is not authenticated', async () => {
         useAuthStore.setState({
             hasHydrated: true,
             user: null,
@@ -140,10 +141,10 @@ describe('PermissionRoute', () => {
         });
 
         renderWithPermission('admin.users.manage');
-        expect(screen.getByTestId('login-page')).toBeInTheDocument();
+        expect(await screen.findByTestId('login-page')).toBeInTheDocument();
     });
 
-    it('renders content when no permission nor anyOf is specified (passthrough)', () => {
+    it('renders content when no permission nor anyOf is specified (passthrough)', async () => {
         setAuth([]);
 
         render(
@@ -159,6 +160,6 @@ describe('PermissionRoute', () => {
             </MemoryRouter>,
         );
 
-        expect(screen.getByTestId('open-content')).toBeInTheDocument();
+        expect(await screen.findByTestId('open-content')).toBeInTheDocument();
     });
 });

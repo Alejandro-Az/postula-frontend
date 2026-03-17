@@ -54,10 +54,10 @@ const createUserSchema = z
             .or(z.literal('')),
         status: z.enum(['active', 'pending', 'suspended']),
         password: passwordComplexitySchema,
-        password_confirmation: z.string().min(1, 'Please confirm the password'),
+        password_confirmation: z.string().trim().min(1, 'Please confirm the password'),
         role_id: z.string().optional().or(z.literal('')),
     })
-    .refine((data) => data.password === data.password_confirmation, {
+    .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
         message: 'Passwords do not match',
         path: ['password_confirmation'],
     });

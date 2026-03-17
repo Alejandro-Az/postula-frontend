@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     deleteRole,
     getRole,
+    replaceRole,
     syncPermissions,
     updateRole,
-    updateRolePut,
 } from '@/lib/api/rolesApi';
 import { apiRequest } from '@/lib/apiClient';
 
@@ -59,9 +59,9 @@ describe('rolesApi', () => {
         });
     });
 
-    it('builds updateRolePut URL with a string id', async () => {
-        const payload = { name: 'Super Admin', permissions: ['*'] };
-        await updateRolePut('role_public_abc123', payload);
+    it('builds replaceRole URL with a string id', async () => {
+        const payload = { name: 'Super Admin' };
+        await replaceRole('role_public_abc123', payload);
 
         expect(apiRequest).toHaveBeenCalledWith('/admin/roles/role_public_abc123', {
             method: 'PUT',

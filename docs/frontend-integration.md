@@ -142,15 +142,15 @@ Regla de límites:
 | `AUTH_USER_INACTIVE` | 403 | Mostrar "Cuenta Suspendida" |
 | `AUTH_EMAIL_NOT_VERIFIED` | 403 | Redirigir a pantalla "Verifica tu email" |
 | `AUTH_FORBIDDEN` | 403 | Mostrar "Sin permisos" |
-| `VALIDATION_ERROR` | 422 | Mapear `error.details` a los inputs del formulario |
+| `VALIDATION_ERROR` | 422 | Mapear `error.details` a los inputs del formulario (incluyendo complejidad de contraseña cuando aplique) |
 | `POLICY_CONFLICT` | 422 | Mostrar conflicto de reglas cruzadas y no asumir retry automático |
 | `POLICY_READ_ONLY` | 403 | Bloquear edición en UI para esa policy |
 | `POLICY_NOT_FOUND` | 404 | Invalidar cache local de catálogo y refrescar listado |
 | `AUTH_TOO_MANY_ATTEMPTS` | 429 | Leer header `Retry-After`, mostrar countdown |
+| `AUTH_TOO_MANY_REQUESTS` | 429 | Leer header `Retry-After`, mostrar countdown (p. ej. registro/reenvío de email) |
 | `AUTH_ACCOUNT_LOCKED` | 429 | Bloqueo persistente DB → mostrar "Cuenta bloqueada", leer `Retry-After` |
 | `NOT_FOUND` | 404 | Recurso no existe → mostrar "No encontrado" / navegar atrás |
 | `RESOURCE_NOT_FOUND` | 404 | Ruta no existe → tratar como "módulo no disponible / feature OFF" |
-| `VALIDATION_ERROR (Password)` | 422 | Mapear error de complejidad: 12 caracteres, mayúsculas, minúsculas y números. |
 
 > Para el catálogo completo de error codes, ver [`CONTRACTS.md`](CONTRACTS.md) §4.
 

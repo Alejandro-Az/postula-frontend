@@ -19,9 +19,9 @@ const schema = z
         name: z.string().min(2, 'Name must be at least 2 characters'),
         email: z.string().email('Please enter a valid email address'),
         password: passwordComplexitySchema,
-        password_confirmation: z.string().min(1, 'Please confirm your password'),
+        password_confirmation: z.string().trim().min(1, 'Please confirm your password'),
     })
-    .refine((data) => data.password === data.password_confirmation, {
+    .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
         message: 'Passwords do not match',
         path: ['password_confirmation'],
     });

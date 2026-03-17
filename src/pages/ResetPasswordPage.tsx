@@ -15,9 +15,9 @@ import { passwordComplexitySchema } from '@/lib/utils/validation';
 const schema = z
     .object({
         password: passwordComplexitySchema,
-        password_confirmation: z.string().min(1, 'Please confirm your password'),
+        password_confirmation: z.string().trim().min(1, 'Please confirm your password'),
     })
-    .refine((data) => data.password === data.password_confirmation, {
+    .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
         message: 'Passwords do not match',
         path: ['password_confirmation'],
     });

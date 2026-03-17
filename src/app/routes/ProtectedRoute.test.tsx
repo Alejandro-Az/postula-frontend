@@ -1,7 +1,7 @@
 // src/app/routes/ProtectedRoute.test.tsx
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import ProtectedRoute from '@/app/routes/ProtectedRoute';
@@ -47,6 +47,7 @@ describe('ProtectedRoute', () => {
     });
 
     afterEach(() => {
+        cleanup();
         useAuthStore.setState({
             hasHydrated: false,
             user: null,
@@ -57,7 +58,7 @@ describe('ProtectedRoute', () => {
         });
     });
 
-    it('renders protected content when user is authenticated', () => {
+    it('renders protected content when user is authenticated', async () => {
         useAuthStore.setState({
             hasHydrated: true,
             user: { id: '01TEST', name: 'Test User', email: 'test@example.com' },
@@ -68,10 +69,10 @@ describe('ProtectedRoute', () => {
         });
 
         renderWithRouter();
-        expect(screen.getByTestId('protected-content')).toBeInTheDocument();
+        expect(await screen.findByTestId('protected-content')).toBeInTheDocument();
     });
 
-    it('redirects to /login when user is not authenticated', () => {
+    it('redirects to /login when user is not authenticated', async () => {
         useAuthStore.setState({
             hasHydrated: true,
             user: null,
@@ -82,10 +83,10 @@ describe('ProtectedRoute', () => {
         });
 
         renderWithRouter();
-        expect(screen.getByTestId('login-page')).toBeInTheDocument();
+        expect(await screen.findByTestId('login-page')).toBeInTheDocument();
     });
 
-    it('redirects to /login when token is expired', () => {
+    it('redirects to /login when token is expired', async () => {
         useAuthStore.setState({
             hasHydrated: true,
             user: { id: '01TEST', name: 'Test User', email: 'test@example.com' },
@@ -96,7 +97,7 @@ describe('ProtectedRoute', () => {
         });
 
         renderWithRouter();
-        expect(screen.getByTestId('login-page')).toBeInTheDocument();
+        expect(await screen.findByTestId('login-page')).toBeInTheDocument();
     });
 
     it('shows boot screen while store is hydrating', () => {

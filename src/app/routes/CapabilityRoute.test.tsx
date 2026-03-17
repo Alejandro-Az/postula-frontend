@@ -1,7 +1,7 @@
 // src/app/routes/CapabilityRoute.test.tsx
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import CapabilityRoute from '@/app/routes/CapabilityRoute';
@@ -76,6 +76,7 @@ describe('CapabilityRoute', () => {
     });
 
     afterEach(() => {
+        cleanup();
         useCapabilitiesStore.setState({
             hasLoaded: false,
             hasAttempted: false,
@@ -88,19 +89,19 @@ describe('CapabilityRoute', () => {
         });
     });
 
-    it('renders content when capability is enabled', () => {
+    it('renders content when capability is enabled', async () => {
         setCapabilities({ policyCenterEnabled: true });
         renderCapabilityRoute();
-        expect(screen.getByTestId('policies-content')).toBeInTheDocument();
+        expect(await screen.findByTestId('policies-content')).toBeInTheDocument();
     });
 
-    it('redirects when capability is disabled', () => {
+    it('redirects when capability is disabled', async () => {
         setCapabilities({ policyCenterEnabled: false });
         renderCapabilityRoute();
-        expect(screen.getByTestId('dashboard-page')).toBeInTheDocument();
+        expect(await screen.findByTestId('dashboard-page')).toBeInTheDocument();
     });
 
-    it('shows error panel with retry button when /health fails', () => {
+    it('shows error panel with retry button when /health fails', async () => {
         setCapabilities({
             hasLoaded: false,
             hasAttempted: true,
@@ -108,9 +109,9 @@ describe('CapabilityRoute', () => {
         });
 
         renderCapabilityRoute();
-        expect(screen.getByText('Capabilities unavailable')).toBeInTheDocument();
-        expect(screen.getByText('Network error')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+        expect(await screen.findByText('Capabilities unavailable')).toBeInTheDocument();
+        expect(await screen.findByText('Network error')).toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
     });
 
     it('shows loading spinner while capabilities are loading', () => {

@@ -1,7 +1,7 @@
 // src/lib/hooks/useCapabilitiesBootstrap.test.ts
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 
 import { useCapabilitiesBootstrap } from '@/lib/hooks/useCapabilitiesBootstrap';
 import useCapabilitiesStore from '@/lib/store/capabilitiesStore';
@@ -43,10 +43,12 @@ function resetStore() {
 describe('useCapabilitiesBootstrap', () => {
     beforeEach(() => {
         vi.restoreAllMocks();
+        cleanup();
         resetStore();
     });
 
     afterEach(() => {
+        cleanup();
         resetStore();
     });
 
