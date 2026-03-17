@@ -52,8 +52,13 @@ const createUserSchema = z
             .optional()
             .or(z.literal('')),
         status: z.enum(['active', 'pending', 'suspended']),
-        password: z.string().min(8, 'Password must be at least 8 characters'),
-        password_confirmation: z.string().min(8, 'Please confirm the password'),
+        password: z
+            .string()
+            .min(12, 'Password must be at least 12 characters')
+            .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
+            .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
+            .regex(/[0-9]/, 'Password must contain at least one number'),
+        password_confirmation: z.string().min(12, 'Please confirm the password'),
         role_id: z.string().optional().or(z.literal('')),
     })
     .refine((data) => data.password === data.password_confirmation, {
@@ -90,10 +95,16 @@ const updateUserSchema = z
                 return true;
             }
 
-            return password.length >= 8 && password === confirmation;
+            const isComplexityValid = 
+                password.length >= 12 &&
+                /[A-Z]/.test(password) &&
+                /[a-z]/.test(password) &&
+                /[0-9]/.test(password);
+
+            return isComplexityValid && password === confirmation;
         },
         {
-            message: 'Passwords must match and be at least 8 characters',
+            message: 'Passwords must match and be at least 12 characters with uppercase, lowercase and numbers',
             path: ['password_confirmation'],
         },
     );

@@ -23,7 +23,9 @@ Base de frontend administrativa reutilizable para el backend de Kaan Core.
 ## Documentación Core
 
 - [Arquitectura Técnica (Nivel 1)](docs/ARQUITECTURA.md)
-- [Contratos de Integración de Frontend](docs/frontend-integration.md)
+- [Contratos de Integración de Frontend (Nivel 2)](docs/frontend-integration.md)
+- [Documentación de Producto (Nivel 3)](docs/PRODUCTO.md)
+- [Contratos Globales de API](docs/CONTRACTS.md)
 - [Matriz de Permisos y Capacidades](docs/frontend-permission-matrix.md)
 - [Lista de Verificación de Regresión](docs/frontend-regression-checklist.md)
 - [Aprobación Alpha (Sign-off)](docs/alpha-signoff.md)
@@ -42,6 +44,17 @@ El core incluye soporte de internacionalización con `i18next` + `react-i18next`
 
 Para agregar traducciones o nuevos idiomas, consulta la [Guía de i18n](docs/i18n-guidelines.md).
 
+## CI Gate Obligatorio
+
+El proyecto incluye un workflow de GitHub Actions (`.github/workflows/ci.yml`) que ejecuta automáticamente en cada PR y push a `main`:
+
+1. **Lint** (`npm run lint`)
+2. **TypeScript** (`npx tsc -b`)
+3. **Build** (`npm run build`)
+4. **Tests** (`npm run test`)
+
+> Si alguno de estos pasos falla, el merge queda bloqueado.
+
 ## Nota sobre el Entorno Conocido
 
 `npm run build` puede fallar en algunos entornos Windows con `spawn EPERM` (Vite/esbuild).
@@ -51,6 +64,6 @@ Valide la compilación en CI o en un entorno limpio antes de etiquetar una versi
 
 | Correo Electrónico | Contraseña |
 |---|---|
-| `admin@demo.kaanforge.test` | `secret123` |
-| `admin2@demo.kaanforge.test` | `secret123` |
-| `admin@test.com` | `secret123` |
+| `admin@demo.kaanforge.test` | `Secret123456` |
+| `admin2@demo.kaanforge.test` | `Secret123456` |
+| `admin@test.com` | `Secret123456` |

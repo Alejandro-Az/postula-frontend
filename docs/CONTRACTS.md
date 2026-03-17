@@ -228,9 +228,9 @@ A diferencia de Usuarios o Roles, los **Permissions** no se consideran "recursos
 | `GET /auth/me` (200) | `data.id`, `data.email` |
 | `GET /admin/dashboard/summary` (200) | `data.metrics`, `data.recent_activity` (Contenido interno variable según permisos granulares del usuario autenticado) |
 | `GET /admin/users` (200) | Paginación estándar |
-| `POST /admin/users` (201) | `data.id`, `data.name`, `data.email`, `data.status` |
+| `POST /admin/users` (201) | `data.id`, `data.name`, `data.email`, `data.status` (Req: pass min 12, mixedCase, numbers) |
 | `GET /admin/users/{id}` (200) | `data.id`, `data.name`, `data.email`, `data.status` |
-| `PUT /admin/users/{id}` (200) | `data.id`, `data.name`, `data.email`, `data.status` |
+| `PUT /admin/users/{id}` (200) | `data.id`, `data.name`, `data.email`, `data.status` (Pass opcional, pero si se envía debe cumplir min 12, mixedCase, numbers) |
 
 ---
 
