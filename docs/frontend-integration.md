@@ -92,7 +92,7 @@ Base: `/auth/sessions`
   - Para cambio de rol en `PUT/PATCH /admin/users/{ulid}`, enviar `role` (name) o `role_id` (public_id ULID del rol).
 - **Roles:** `GET/POST /admin/roles`, `GET/PUT/PATCH/DELETE /admin/roles/{id}` donde `id` es ULID público del rol.
 - **Permisos:** `GET /admin/permissions`.
-- **Auditoría:** `GET /admin/audit-logs` (permiso `admin.audit.view`). Soporta `?user_id=`, `?action=`, `?from=`, `?to=`.
+- **Auditoría:** `GET /admin/audit-logs` (permiso `admin.audit.view`). Soporta `?user=`, `?action=`, `?from=`, `?to=`.
 - **Seguridad:** `GET /admin/security/login-attempts` (permiso `admin.security.view`). Soporta `?q=`, `?ip=`, `?status=`, `?from=`, `?to=`.
 
 ### Policy Center (M5)

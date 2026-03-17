@@ -2,11 +2,11 @@
 
 /**
  * Safely formats an ISO date string to a locale-aware representation.
- * Returns 'N/A' for null/undefined, and falls back to the raw string
- * if Date parsing fails.
+ * Returns the provided `fallback` for null/undefined (defaulting to 'N/A'),
+ * and falls back to the raw string if Date parsing fails.
  */
-export function formatDate(value: string | null | undefined): string {
-    if (!value) return 'N/A';
+export function formatDate(value: string | null | undefined, fallback = 'N/A'): string {
+    if (!value) return fallback;
 
     const parsed = new Date(value);
     if (Number.isNaN(parsed.getTime())) {

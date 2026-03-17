@@ -7,10 +7,12 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
     error?: string;
     isLoading?: boolean;
     options: { label: string; value: string | number }[];
+    placeholder?: string;
+    loadingText?: string;
 }
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-    ({ label, error, isLoading, options, className, ...props }, ref) => {
+    ({ label, error, isLoading, options, placeholder, loadingText, className, ...props }, ref) => {
         return (
             <div className="w-full">
                 {label && (
@@ -31,7 +33,9 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                         {...props}
                     >
                         <option value="">
-                            {isLoading ? 'Loading roles...' : 'Select a role'}
+                            {isLoading
+                                ? (loadingText ?? 'Loading...')
+                                : (placeholder ?? 'Select an option')}
                         </option>
                         {options.map((option) => (
                             <option
