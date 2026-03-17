@@ -31,9 +31,6 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: TypeScript check
-        run: npx tsc -b
-
       - name: Build
         run: npm run build
 

@@ -41,6 +41,7 @@ import {
     type UserStatus,
 } from '@/lib/api/usersApi';
 import { getRoles, type Role } from '@/lib/api/rolesApi';
+import { passwordComplexitySchema } from '@/lib/utils/validation';
 
 const createUserSchema = z
     .object({
@@ -52,13 +53,8 @@ const createUserSchema = z
             .optional()
             .or(z.literal('')),
         status: z.enum(['active', 'pending', 'suspended']),
-        password: z
-            .string()
-            .min(12, 'Password must be at least 12 characters')
-            .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-            .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
-            .regex(/[0-9]/, 'Password must contain at least one number'),
-        password_confirmation: z.string().min(12, 'Please confirm the password'),
+        password: passwordComplexitySchema,
+        password_confirmation: z.string().min(1, 'Please confirm the password'),
         role_id: z.string().optional().or(z.literal('')),
     })
     .refine((data) => data.password === data.password_confirmation, {
@@ -86,28 +82,34 @@ const updateUserSchema = z
             .or(z.literal('')),
         role_id: z.string().optional().or(z.literal('')),
     })
-    .refine(
-        (data) => {
-            const password = data.password?.trim() ?? '';
-            const confirmation = data.password_confirmation?.trim() ?? '';
+    .superRefine((data, ctx) => {
+        const password = data.password?.trim() ?? '';
+        const confirmation = data.password_confirmation?.trim() ?? '';
 
-            if (!password && !confirmation) {
-                return true;
+        if (!password && !confirmation) {
+            return;
+        }
+
+        if (password) {
+            const result = passwordComplexitySchema.safeParse(password);
+            if (!result.success) {
+                result.error.issues.forEach((issue) => {
+                    ctx.addIssue({
+                        ...issue,
+                        path: ['password'],
+                    });
+                });
             }
+        }
 
-            const isComplexityValid = 
-                password.length >= 12 &&
-                /[A-Z]/.test(password) &&
-                /[a-z]/.test(password) &&
-                /[0-9]/.test(password);
-
-            return isComplexityValid && password === confirmation;
-        },
-        {
-            message: 'Passwords must match and be at least 12 characters with uppercase, lowercase and numbers',
-            path: ['password_confirmation'],
-        },
-    );
+        if (password !== confirmation) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['password_confirmation'],
+                message: 'Passwords do not match',
+            });
+        }
+    });
 
 type CreateFormValues = z.infer<typeof createUserSchema>;
 type UpdateFormValues = z.infer<typeof updateUserSchema>;
@@ -123,6 +125,7 @@ function getStatusBadgeVariant(status: string): 'active' | 'warning' | 'suspende
     if (status === 'pending') return 'warning';
     return 'suspended';
 }
+
 
 function mapValidationErrorsToCreateForm(
     details: Record<string, string[]> | null,

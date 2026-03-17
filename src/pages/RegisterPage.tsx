@@ -12,18 +12,14 @@ import Input from '@/components/ui/Input';
 import { getMe, register as registerApi } from '@/lib/api/authApi';
 import { useCooldown } from '@/lib/hooks/useCooldown';
 import useAuthStore from '@/lib/store/authStore';
+import { passwordComplexitySchema } from '@/lib/utils/validation';
 
 const schema = z
     .object({
         name: z.string().min(2, 'Name must be at least 2 characters'),
         email: z.string().email('Please enter a valid email address'),
-        password: z
-            .string()
-            .min(12, 'Password must be at least 12 characters')
-            .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-            .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
-            .regex(/[0-9]/, 'Password must contain at least one number'),
-        password_confirmation: z.string().min(12, 'Please confirm your password'),
+        password: passwordComplexitySchema,
+        password_confirmation: z.string().min(1, 'Please confirm your password'),
     })
     .refine((data) => data.password === data.password_confirmation, {
         message: 'Passwords do not match',

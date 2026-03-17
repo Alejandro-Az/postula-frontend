@@ -10,16 +10,12 @@ import { toast } from 'sonner';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { resetPassword } from '@/lib/api/authApi';
+import { passwordComplexitySchema } from '@/lib/utils/validation';
 
 const schema = z
     .object({
-        password: z
-            .string()
-            .min(12, 'Password must be at least 12 characters')
-            .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-            .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
-            .regex(/[0-9]/, 'Password must contain at least one number'),
-        password_confirmation: z.string().min(12, 'Please confirm your password'),
+        password: passwordComplexitySchema,
+        password_confirmation: z.string().min(1, 'Please confirm your password'),
     })
     .refine((data) => data.password === data.password_confirmation, {
         message: 'Passwords do not match',

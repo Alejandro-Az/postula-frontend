@@ -22,14 +22,15 @@ function setCapabilities(opts: {
     lastError?: string | null;
     policyCenterEnabled?: boolean;
 }) {
+    const hasLoaded = opts.hasLoaded ?? true;
     useCapabilitiesStore.setState({
-        hasLoaded: opts.hasLoaded ?? true,
+        hasLoaded,
         hasAttempted: opts.hasAttempted ?? true,
         isLoading: opts.isLoading ?? false,
         lastError: opts.lastError ?? null,
         policyCenterEnabled: opts.policyCenterEnabled ?? false,
         policyCenterDegraded: false,
-        health: opts.hasLoaded
+        health: hasLoaded
             ? {
                 app: 'Kaan Core Backend',
                 version: '0.1.0',
