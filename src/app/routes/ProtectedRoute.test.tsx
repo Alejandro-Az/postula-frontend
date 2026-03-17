@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import ProtectedRoute from '@/app/routes/ProtectedRoute';
 import useAuthStore from '@/lib/store/authStore';
+import * as clearAuthModule from '@/lib/auth/clearAllAuthState';
 
 // Mock useAuthBootstrap to avoid real API calls
 vi.mock('@/lib/hooks/useAuthBootstrap', () => ({
@@ -98,6 +99,24 @@ describe('ProtectedRoute', () => {
 
         renderWithRouter();
         expect(await screen.findByTestId('login-page')).toBeInTheDocument();
+    });
+
+    it('calls clearAllAuthState (not just clearAuth) on token expiration', async () => {
+        const clearSpy = vi.spyOn(clearAuthModule, 'clearAllAuthState');
+
+        useAuthStore.setState({
+            hasHydrated: true,
+            user: { id: '01TEST', name: 'Test User', email: 'test@example.com' },
+            token: 'expired-token',
+            expiresAt: Date.now() - 1000,
+            permissions: [],
+            roles: [],
+        });
+
+        renderWithRouter();
+        await screen.findByTestId('login-page');
+
+        expect(clearSpy).toHaveBeenCalledTimes(1);
     });
 
     it('shows boot screen while store is hydrating', () => {

@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 import AppBootScreen from '@/components/feedback/AppBootScreen';
+import { clearAllAuthState } from '@/lib/auth/clearAllAuthState';
 import { useAuthBootstrap } from '@/lib/hooks/useAuthBootstrap';
 import useAuthStore from '@/lib/store/authStore';
 
@@ -13,7 +14,6 @@ const ProtectedRoute: React.FC = () => {
     const hasHydrated = useAuthStore((state) => state.hasHydrated);
     const user = useAuthStore((state) => state.user);
     const token = useAuthStore((state) => state.token);
-    const clearAuth = useAuthStore((state) => state.clearAuth);
     const isTokenExpired = useAuthStore((state) => state.isTokenExpired);
 
     const expired = isTokenExpired();
@@ -21,9 +21,9 @@ const ProtectedRoute: React.FC = () => {
 
     useEffect(() => {
         if (hasHydrated && expired && (user || token)) {
-            clearAuth();
+            clearAllAuthState();
         }
-    }, [hasHydrated, expired, user, token, clearAuth]);
+    }, [hasHydrated, expired, user, token]);
 
     if (!hasHydrated) {
         return <AppBootScreen message="Validando acceso..." />;

@@ -1,7 +1,14 @@
 // src/lib/hooks/useAuthBootstrap.ts
+//
+// NOTA ARQUITECTÓNICA: Este hook usa clearAllAuthState() para limpiar
+// auth + capabilities de manera unificada. En contraste, authStore.onRehydrateStorage
+// sigue usando clearAuth() porque ejecuta durante la rehidratación individual del
+// store (antes de mount) donde un acceso cruzado entre stores no es determinista.
+// Capabilities tienen su propio ciclo de rehidratación.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getMe } from '@/lib/api/authApi';
+import { clearAllAuthState } from '@/lib/auth/clearAllAuthState';
 import useAuthStore from '@/lib/store/authStore';
 
 const FAIL_CLOSED_CODES = new Set([
@@ -33,7 +40,6 @@ export function useAuthBootstrap(
     const user = useAuthStore((state) => state.user);
     const hasHydrated = useAuthStore((state) => state.hasHydrated);
     const isTokenExpired = useAuthStore((state) => state.isTokenExpired);
-    const clearAuth = useAuthStore((state) => state.clearAuth);
     const setProfile = useAuthStore((state) => state.setProfile);
 
     const [isBootstrapping, setIsBootstrapping] = useState(false);
@@ -45,7 +51,7 @@ export function useAuthBootstrap(
         }
 
         if (isTokenExpired()) {
-            clearAuth();
+            clearAllAuthState();
             return false;
         }
 
@@ -56,7 +62,7 @@ export function useAuthBootstrap(
 
             if (!result.ok) {
                 if (FAIL_CLOSED_CODES.has(result.error.code)) {
-                    clearAuth();
+                    clearAllAuthState();
                 }
 
                 return false;
@@ -77,14 +83,14 @@ export function useAuthBootstrap(
         } finally {
             setIsBootstrapping(false);
         }
-    }, [token, isTokenExpired, clearAuth, setProfile]);
+    }, [token, isTokenExpired, setProfile]);
 
     useEffect(() => {
         if (!auto || !hasHydrated || hasRunRef.current) {
             return;
         }
 
-        if (!token || !user) {
+        if (!token) {
             return;
         }
 

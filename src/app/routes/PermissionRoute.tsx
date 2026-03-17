@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import AppBootScreen from '@/components/feedback/AppBootScreen';
+import { clearAllAuthState } from '@/lib/auth/clearAllAuthState';
 import { hasAnyPermission, hasPermission } from '@/lib/permissions';
 import useAuthStore from '@/lib/store/authStore';
 
@@ -23,16 +24,15 @@ const PermissionRoute: React.FC<PermissionRouteProps> = ({
     const user = useAuthStore((state) => state.user);
     const token = useAuthStore((state) => state.token);
     const permissions = useAuthStore((state) => state.permissions);
-    const clearAuth = useAuthStore((state) => state.clearAuth);
     const isTokenExpired = useAuthStore((state) => state.isTokenExpired);
 
     const expired = isTokenExpired();
 
     useEffect(() => {
         if (hasHydrated && expired && (user || token)) {
-            clearAuth();
+            clearAllAuthState();
         }
-    }, [hasHydrated, expired, user, token, clearAuth]);
+    }, [hasHydrated, expired, user, token]);
 
     const hasRequiredPermission = useMemo(() => {
         if (permission) {
