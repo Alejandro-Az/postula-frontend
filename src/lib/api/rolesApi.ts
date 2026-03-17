@@ -84,3 +84,12 @@ export const syncPermissions = (
             permissions: permissionNames,
         } satisfies SyncPermissionsPayload),
     });
+
+export const replaceRole = (
+    id: string,
+    payload: UpdateRolePayload,
+): Promise<ApiResult<Role>> =>
+    apiRequest<Role>(`/admin/roles/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+    });

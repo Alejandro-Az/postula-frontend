@@ -10,13 +10,14 @@ import { toast } from 'sonner';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { resetPassword } from '@/lib/api/authApi';
+import { passwordComplexitySchema } from '@/lib/utils/validation';
 
 const schema = z
     .object({
-        password: z.string().min(8, 'Password must be at least 8 characters'),
-        password_confirmation: z.string().min(8, 'Please confirm your password'),
+        password: passwordComplexitySchema,
+        password_confirmation: z.string().trim().min(1, 'Please confirm your password'),
     })
-    .refine((data) => data.password === data.password_confirmation, {
+    .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
         message: 'Passwords do not match',
         path: ['password_confirmation'],
     });

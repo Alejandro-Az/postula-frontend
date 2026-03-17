@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     deleteRole,
     getRole,
+    replaceRole,
     syncPermissions,
     updateRole,
 } from '@/lib/api/rolesApi';
@@ -55,6 +56,16 @@ describe('rolesApi', () => {
             body: JSON.stringify({
                 permissions: ['users.read', 'users.write'],
             }),
+        });
+    });
+
+    it('builds replaceRole URL with a string id', async () => {
+        const payload = { name: 'Super Admin' };
+        await replaceRole('role_public_abc123', payload);
+
+        expect(apiRequest).toHaveBeenCalledWith('/admin/roles/role_public_abc123', {
+            method: 'PUT',
+            body: JSON.stringify(payload),
         });
     });
 });

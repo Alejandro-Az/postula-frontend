@@ -90,7 +90,7 @@ Base: `/auth/sessions`
 - **Usuarios:** `GET/POST /admin/users`, `GET/PATCH/DELETE /admin/users/{ulid}`. Soporta `?q=`, `?status=`, paginación.
   - Para asignar rol en creación (`POST /admin/users`), enviar `role` (name) o `role_id` (public_id ULID del rol).
   - Para cambio de rol en `PUT/PATCH /admin/users/{ulid}`, enviar `role` (name) o `role_id` (public_id ULID del rol).
-- **Roles:** `GET/POST /admin/roles`, `GET/PATCH/DELETE /admin/roles/{id}` donde `id` es ULID público del rol.
+- **Roles:** `GET/POST /admin/roles`, `GET/PUT/PATCH/DELETE /admin/roles/{id}` donde `id` es ULID público del rol.
 - **Permisos:** `GET /admin/permissions`.
 - **Auditoría:** `GET /admin/audit-logs` (permiso `admin.audit.view`). Soporta `?user_id=`, `?action=`, `?from=`, `?to=`.
 - **Seguridad:** `GET /admin/security/login-attempts` (permiso `admin.security.view`). Soporta `?q=`, `?ip=`, `?status=`, `?from=`, `?to=`.
@@ -142,12 +142,12 @@ Regla de límites:
 | `AUTH_USER_INACTIVE` | 403 | Mostrar "Cuenta Suspendida" |
 | `AUTH_EMAIL_NOT_VERIFIED` | 403 | Redirigir a pantalla "Verifica tu email" |
 | `AUTH_FORBIDDEN` | 403 | Mostrar "Sin permisos" |
-| `VALIDATION_ERROR` | 422 | Mapear `error.details` a los inputs del formulario |
+| `VALIDATION_ERROR` | 422 | Mapear `error.details` a los inputs del formulario (incluyendo complejidad de contraseña cuando aplique) |
 | `POLICY_CONFLICT` | 422 | Mostrar conflicto de reglas cruzadas y no asumir retry automático |
 | `POLICY_READ_ONLY` | 403 | Bloquear edición en UI para esa policy |
 | `POLICY_NOT_FOUND` | 404 | Invalidar cache local de catálogo y refrescar listado |
 | `AUTH_TOO_MANY_ATTEMPTS` | 429 | Leer header `Retry-After`, mostrar countdown |
-| `AUTH_TOO_MANY_REQUESTS` | 429 | Leer header `Retry-After`, mostrar countdown |
+| `AUTH_TOO_MANY_REQUESTS` | 429 | Leer header `Retry-After`, mostrar countdown (p. ej. registro/reenvío de email) |
 | `AUTH_ACCOUNT_LOCKED` | 429 | Bloqueo persistente DB → mostrar "Cuenta bloqueada", leer `Retry-After` |
 | `NOT_FOUND` | 404 | Recurso no existe → mostrar "No encontrado" / navegar atrás |
 | `RESOURCE_NOT_FOUND` | 404 | Ruta no existe → tratar como "módulo no disponible / feature OFF" |
@@ -174,7 +174,7 @@ axios.interceptors.response.use(null, (error) => {
 ### Mapeo de `VALIDATION_ERROR` (422)
 
 ```javascript
-// error.details = { "email": ["El campo email es obligatorio."], "password": ["Mínimo 8 caracteres."] }
+// error.details = { "email": ["El campo email es obligatorio."], "password": ["La contraseña debe tener al menos 12 caracteres, una mayúscula, una minúscula y un número."] }
 Object.entries(error.details).forEach(([field, messages]) => {
   setFieldError(field, messages[0]); // React Hook Form, Formik, etc.
 });

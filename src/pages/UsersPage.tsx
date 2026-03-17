@@ -41,6 +41,7 @@ import {
     type UserStatus,
 } from '@/lib/api/usersApi';
 import { getRoles, type Role } from '@/lib/api/rolesApi';
+import { passwordComplexitySchema } from '@/lib/utils/validation';
 
 const createUserSchema = z
     .object({
@@ -52,11 +53,11 @@ const createUserSchema = z
             .optional()
             .or(z.literal('')),
         status: z.enum(['active', 'pending', 'suspended']),
-        password: z.string().min(8, 'Password must be at least 8 characters'),
-        password_confirmation: z.string().min(8, 'Please confirm the password'),
+        password: passwordComplexitySchema,
+        password_confirmation: z.string().trim().min(1, 'Please confirm the password'),
         role_id: z.string().optional().or(z.literal('')),
     })
-    .refine((data) => data.password === data.password_confirmation, {
+    .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
         message: 'Passwords do not match',
         path: ['password_confirmation'],
     });
@@ -81,22 +82,52 @@ const updateUserSchema = z
             .or(z.literal('')),
         role_id: z.string().optional().or(z.literal('')),
     })
-    .refine(
-        (data) => {
-            const password = data.password?.trim() ?? '';
-            const confirmation = data.password_confirmation?.trim() ?? '';
+    .superRefine((data, ctx) => {
+        const password = data.password?.trim() ?? '';
+        const confirmation = data.password_confirmation?.trim() ?? '';
 
-            if (!password && !confirmation) {
-                return true;
+        if (!password && !confirmation) {
+            return;
+        }
+
+        if (password && !confirmation) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['password_confirmation'],
+                message: 'Please confirm the password',
+            });
+            return;
+        }
+
+        if (!password && confirmation) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['password'],
+                message: 'Password is required',
+            });
+            return;
+        }
+
+        if (password) {
+            const result = passwordComplexitySchema.safeParse(password);
+            if (!result.success) {
+                result.error.issues.forEach((issue) => {
+                    ctx.addIssue({
+                        ...issue,
+                        path: ['password'],
+                    });
+                });
             }
+        }
 
-            return password.length >= 8 && password === confirmation;
-        },
-        {
-            message: 'Passwords must match and be at least 8 characters',
-            path: ['password_confirmation'],
-        },
-    );
+        if (password !== confirmation) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['password_confirmation'],
+                message: 'Passwords do not match',
+            });
+        }
+    });
 
 type CreateFormValues = z.infer<typeof createUserSchema>;
 type UpdateFormValues = z.infer<typeof updateUserSchema>;
@@ -112,6 +143,7 @@ function getStatusBadgeVariant(status: string): 'active' | 'warning' | 'suspende
     if (status === 'pending') return 'warning';
     return 'suspended';
 }
+
 
 function mapValidationErrorsToCreateForm(
     details: Record<string, string[]> | null,
