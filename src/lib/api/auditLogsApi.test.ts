@@ -23,22 +23,19 @@ describe('auditLogsApi', () => {
         });
     });
 
-    it('sends "user" query param (not "user_id") when filtering by user', async () => {
-        await getAuditLogs({ user: 'usr_abc123', action: 'login' });
+    it('sends "user_id" query param when filtering by user', async () => {
+        await getAuditLogs({ user_id: 'usr_abc123', action: 'login' });
 
         expect(apiRequest).toHaveBeenCalledWith(
-            expect.stringContaining('user=usr_abc123'),
-        );
-        expect(apiRequest).toHaveBeenCalledWith(
-            expect.not.stringContaining('user_id'),
+            expect.stringContaining('user_id=usr_abc123'),
         );
     });
 
-    it('builds URL without user param when not provided', async () => {
+    it('builds URL without user_id param when not provided', async () => {
         await getAuditLogs({ action: 'logout' });
 
         const calledUrl = vi.mocked(apiRequest).mock.calls[0][0] as string;
-        expect(calledUrl).not.toContain('user=');
+        expect(calledUrl).not.toContain('user_id=');
         expect(calledUrl).toContain('action=logout');
     });
 });

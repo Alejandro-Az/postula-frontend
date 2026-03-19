@@ -93,11 +93,8 @@ export function useAuthBootstrap(
             return;
         }
 
-        void bootstrapAuth().then((success) => {
-            if (success) {
-                hasRunRef.current = true;
-            }
-        });
+        hasRunRef.current = true;
+        void bootstrapAuth();
     }, [auto, hasHydrated, token, bootstrapAuth]);
 
     return {

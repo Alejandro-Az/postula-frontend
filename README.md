@@ -4,9 +4,12 @@ Base de frontend administrativa reutilizable para el backend de Kaan Core.
 
 ## Estado Actual
 
-- El baseline core Alpha ha sido aprobado para su reutilización.
-- El alcance se limita únicamente a la plataforma core (autenticación, autoservicio, base de administración, observabilidad, centro de políticas).
-- Los módulos específicos de negocio están intencionalmente fuera del alcance.
+- **v0.2.0-alpha** — Todos los contratos del backend están implementados al 100 %.
+- Módulos activos: Auth completo, Usuarios, Roles, Auditoría, Seguridad, Cuentas de Servicio + API Keys, Policy Center.
+- Token refresh transparente implementado en `apiClient` (serializado, sin loops).
+- Cobertura i18n completa en ES/EN incluyendo todas las páginas de auth.
+- Feature flags por módulo (`serviceAccountsEnabled`, `policyCenterEnabled`) gestionados desde `/health`.
+- El alcance se limita a la plataforma core — los módulos de negocio específicos están fuera de alcance por diseño.
 
 ## Inicio Rápido
 
@@ -19,6 +22,13 @@ Base de frontend administrativa reutilizable para el backend de Kaan Core.
 4. Validar calidad:
    - `npm run lint`
    - `npx tsc -b`
+
+## Manuales de Usuario
+
+| Documento | Audiencia |
+|---|---|
+| [Manual del Administrador](docs/manual-administrador.md) | Operador/proveedor — cubre todas las secciones incluyendo Policy Center, Service Accounts y gestión de deployments para clientes |
+| [Manual del Cliente](docs/manual-cliente.md) | Administrador del sistema contratado — cubre usuarios, roles, auditoría y seguridad |
 
 ## Documentación Core
 
@@ -40,7 +50,7 @@ El core incluye soporte de internacionalización con `i18next` + `react-i18next`
 - **Idiomas soportados:** Español (`es`), Inglés (`en`)
 - **Idioma por defecto:** Se detecta automáticamente del navegador. Fallback: `en`.
 - **Archivos de traducción:** `src/locales/{idioma}/common.json`
-- **Componentes migrados:** Login, Interfaz Principal (Sidebar, Topbar), Dashboard, Usuarios, Roles, Centro de Seguridad, Auditoría, Centro de Políticas, Perfil, Error Boundary
+- **Componentes migrados:** Login, Registro, Recuperación de contraseña, Verificación de email, Interfaz Principal (Sidebar, Topbar), Dashboard, Usuarios, Roles, Centro de Seguridad, Auditoría, Cuentas de Servicio, Centro de Políticas, Perfil, Error Boundary
 
 Para agregar traducciones o nuevos idiomas, consulta la [Guía de i18n](docs/i18n-guidelines.md).
 

@@ -810,26 +810,26 @@ const UsersPage: React.FC = () => {
                         className="space-y-4"
                     >
                         <Input
-                            label="Name"
+                            label={t('users.form.name')}
                             error={updateForm.formState.errors.name?.message}
                             {...updateForm.register('name')}
                         />
 
                         <Input
-                            label="Email"
+                            label={t('users.form.email')}
                             type="email"
                             error={updateForm.formState.errors.email?.message}
                             {...updateForm.register('email')}
                         />
 
                         <Input
-                            label="Username"
+                            label={t('users.form.username')}
                             error={updateForm.formState.errors.username?.message}
                             {...updateForm.register('username')}
                         />
 
                         <Select
-                            label="Role"
+                            label={t('users.form.role')}
                             isLoading={isLoadingRoles}
                             options={roleOptions}
                             error={updateForm.formState.errors.role_id?.message}
@@ -838,7 +838,7 @@ const UsersPage: React.FC = () => {
 
                         <div className="w-full">
                             <label className="mb-2 block text-sm font-medium text-[#F0EDE6]">
-                                Status
+                                {t('users.form.status')}
                             </label>
                             <select
                                 className="kf-input cursor-pointer appearance-none"
@@ -858,14 +858,14 @@ const UsersPage: React.FC = () => {
                         </div>
 
                         <Input
-                            label="New Password (optional)"
+                            label={t('users.form.newPassword')}
                             type="password"
                             error={updateForm.formState.errors.password?.message}
                             {...updateForm.register('password')}
                         />
 
                         <Input
-                            label="Confirm New Password"
+                            label={t('users.form.confirmNewPassword')}
                             type="password"
                             error={updateForm.formState.errors.password_confirmation?.message}
                             {...updateForm.register('password_confirmation')}
@@ -878,7 +878,7 @@ const UsersPage: React.FC = () => {
                                 onClick={closeModal}
                                 disabled={isSubmitting}
                             >
-                                Cancel
+                                {t('users.actions.cancel')}
                             </Button>
 
                             <Button
@@ -886,7 +886,7 @@ const UsersPage: React.FC = () => {
                                 variant="gold"
                                 disabled={isSubmitting}
                             >
-                                {isSubmitting ? 'Saving...' : 'Update User'}
+                                {isSubmitting ? t('users.form.saving') : t('users.actions.updateUser')}
                             </Button>
                         </div>
                     </form>
@@ -896,26 +896,26 @@ const UsersPage: React.FC = () => {
                         className="space-y-4"
                     >
                         <Input
-                            label="Name"
+                            label={t('users.form.name')}
                             error={createForm.formState.errors.name?.message}
                             {...createForm.register('name')}
                         />
 
                         <Input
-                            label="Email"
+                            label={t('users.form.email')}
                             type="email"
                             error={createForm.formState.errors.email?.message}
                             {...createForm.register('email')}
                         />
 
                         <Input
-                            label="Username"
+                            label={t('users.form.username')}
                             error={createForm.formState.errors.username?.message}
                             {...createForm.register('username')}
                         />
 
                         <Select
-                            label="Role"
+                            label={t('users.form.role')}
                             isLoading={isLoadingRoles}
                             options={roleOptions}
                             error={createForm.formState.errors.role_id?.message}
@@ -924,7 +924,7 @@ const UsersPage: React.FC = () => {
 
                         <div className="w-full">
                             <label className="mb-2 block text-sm font-medium text-[#F0EDE6]">
-                                Status
+                                {t('users.form.status')}
                             </label>
                             <select
                                 className="kf-input cursor-pointer appearance-none"
@@ -944,14 +944,14 @@ const UsersPage: React.FC = () => {
                         </div>
 
                         <Input
-                            label="Password"
+                            label={t('users.form.password')}
                             type="password"
                             error={createForm.formState.errors.password?.message}
                             {...createForm.register('password')}
                         />
 
                         <Input
-                            label="Confirm Password"
+                            label={t('users.form.passwordConfirmation')}
                             type="password"
                             error={createForm.formState.errors.password_confirmation?.message}
                             {...createForm.register('password_confirmation')}
@@ -964,7 +964,7 @@ const UsersPage: React.FC = () => {
                                 onClick={closeModal}
                                 disabled={isSubmitting}
                             >
-                                Cancel
+                                {t('users.actions.cancel')}
                             </Button>
 
                             <Button
@@ -972,7 +972,7 @@ const UsersPage: React.FC = () => {
                                 variant="gold"
                                 disabled={isSubmitting}
                             >
-                                {isSubmitting ? 'Creating...' : 'Create User'}
+                                {isSubmitting ? t('users.form.creating') : t('users.actions.createUser')}
                             </Button>
                         </div>
                     </form>

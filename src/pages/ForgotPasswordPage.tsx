@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
@@ -18,6 +19,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 const ForgotPasswordPage: React.FC = () => {
+    const { t } = useTranslation();
     const [isLoading, setIsLoading] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
@@ -48,7 +50,7 @@ const ForgotPasswordPage: React.FC = () => {
                 if (result.error.code === 'AUTH_TOO_MANY_ATTEMPTS') {
                     const seconds = result.retryAfter ?? 60;
                     startCooldown(seconds);
-                    setErrorMessage(`Too many attempts. Please wait ${seconds}s.`);
+                    setErrorMessage(t('auth.cooldown', { seconds }));
                     return;
                 }
 
@@ -59,7 +61,7 @@ const ForgotPasswordPage: React.FC = () => {
                     }
                 }
 
-                setErrorMessage(result.error.message || 'An unexpected error occurred.');
+                setErrorMessage(result.error.message || t('auth.errors.unexpected'));
                 return;
             }
 
@@ -80,21 +82,23 @@ const ForgotPasswordPage: React.FC = () => {
                         style={{ filter: 'drop-shadow(0 0 16px rgba(201, 168, 76, 0.7))' }}
                     />
                     <h1 className="text-3xl font-bold text-[#F0EDE6]">
-                        {isSubmitted ? 'Check Your Email' : 'Reset Password'}
+                        {isSubmitted
+                            ? t('auth.forgotPasswordPage.checkEmailTitle')
+                            : t('auth.forgotPasswordPage.title')}
                     </h1>
                     <p className="mt-2 text-[#7A8394]">
                         {isSubmitted
-                            ? 'If an account with that email exists, you will receive a password reset link.'
-                            : 'Enter your email to receive a reset link.'}
+                            ? t('auth.forgotPasswordPage.checkEmailSubtitle')
+                            : t('auth.forgotPasswordPage.subtitle')}
                     </p>
                 </div>
 
                 {!isSubmitted ? (
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         <Input
-                            label="Email"
+                            label={t('users.form.email')}
                             type="email"
-                            placeholder="you@example.com"
+                            placeholder={t('auth.placeholders.email')}
                             error={errors.email?.message}
                             {...register('email')}
                         />
@@ -107,7 +111,7 @@ const ForgotPasswordPage: React.FC = () => {
 
                         {isCoolingDown && (
                             <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-center text-sm text-amber-300">
-                                Please wait {cooldown}s.
+                                {t('auth.cooldown', { seconds: cooldown })}
                             </div>
                         )}
 
@@ -117,18 +121,20 @@ const ForgotPasswordPage: React.FC = () => {
                             className="w-full"
                             disabled={isLoading || isCoolingDown}
                         >
-                            {isLoading ? 'Sending...' : 'Send Reset Link'}
+                            {isLoading
+                                ? t('auth.forgotPasswordPage.sending')
+                                : t('auth.forgotPasswordPage.sendResetLink')}
                         </Button>
                     </form>
                 ) : (
                     <div className="rounded-lg border border-[#1AAE7A]/30 bg-[#1AAE7A]/10 p-4 text-center text-sm text-[#1AAE7A]">
-                        Check your inbox for the reset link.
+                        {t('auth.forgotPasswordPage.checkInboxMessage')}
                     </div>
                 )}
 
                 <div className="mt-6 text-center text-sm">
                     <Link to="/login" className="text-[#7A8394] transition-colors hover:text-[#C9A84C]">
-                        ← Back to Sign In
+                        {t('auth.forgotPasswordPage.backToSignIn')}
                     </Link>
                 </div>
             </div>

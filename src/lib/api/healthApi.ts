@@ -9,6 +9,7 @@ export interface HealthResponse {
     db: boolean;
     policy_center_enabled: boolean;
     policy_center_degraded: boolean;
+    service_accounts_enabled: boolean;
     time: string;
 }
 

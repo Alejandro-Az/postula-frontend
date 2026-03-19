@@ -22,7 +22,7 @@ export interface AuditLog {
 }
 
 export interface AuditLogsFilters {
-    user?: string;
+    user_id?: string;
     action?: string;
     q?: string;
     from?: string;
@@ -36,7 +36,7 @@ export const getAuditLogs = (
 ): Promise<ApiResult<PaginatedData<AuditLog>>> =>
     apiRequest<PaginatedData<AuditLog>>(
         `/admin/audit-logs${buildQueryString({
-            user: filters.user,
+            user_id: filters.user_id,
             action: filters.action,
             q: filters.q,
             from: filters.from,

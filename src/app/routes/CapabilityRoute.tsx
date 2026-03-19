@@ -8,7 +8,7 @@ import { useCapabilitiesBootstrap } from '@/lib/hooks/useCapabilitiesBootstrap';
 import { Loader2 } from 'lucide-react';
 
 interface CapabilityRouteProps {
-    capability: 'policyCenterEnabled';
+    capability: 'policyCenterEnabled' | 'serviceAccountsEnabled';
     redirectTo?: string;
 }
 

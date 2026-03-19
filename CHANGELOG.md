@@ -1,3 +1,29 @@
+## v0.2.0-alpha - 2026-03-19
+
+### Añadido
+
+- **Módulo Cuentas de Servicio y API Keys** — gestión completa de service accounts con creación, edición (nombre + estado) y CRUD de API keys (crear, rotar, revocar). Reveal modal con copia al portapapeles y gate de acknowledgment para la clave en texto plano.
+- **Token refresh transparente** — `apiClient` intercepta `AUTH_TOKEN_EXPIRED` (401), intenta `POST /auth/refresh` antes de redirigir a login. Serializado: múltiples requests concurrentes comparten una sola promesa de refresh, evitando llamadas duplicadas.
+- **Capability flag `serviceAccountsEnabled`** — el endpoint `/health` del backend ahora expone `service_accounts_enabled` (leído de `KAAN_FEATURE_API_KEYS`). El frontend lo consume en `capabilitiesStore`, oculta la entrada del sidebar y bloquea la ruta si el flag está en `false`.
+- **Manuales de usuario** — `docs/manual-administrador.md` (operador/proveedor) y `docs/manual-cliente.md` (admin del sistema contratado).
+
+### Corregido
+
+- **`auditLogsApi`** — parámetro renombrado de `user` a `user_id` para coincidir con el contrato del backend (`?user_id=`).
+- **`useAuthBootstrap`** — `hasRunRef.current = true` se marca antes del `await` para evitar ejecuciones duplicadas en caso de error de red.
+- **`RegisterPage` / `ForgotPasswordPage` / `UsersPage`** — strings hardcodeados en inglés reemplazados por claves `t()`.
+- **`VerifyEmailPage`** — completamente migrada a i18n (ES/EN); era la única página de auth sin traducción.
+- **`LoginPage`** — `AUTH_EMAIL_NOT_VERIFIED` ahora redirige a `/verify-email?reason=auth_required` en lugar de mostrar un error inline.
+- **`ServiceAccountsPage`** — el botón "Manage API Keys" verifica `admin.api_keys.manage` además de `admin.service_accounts.manage`; se oculta con tooltip explicativo si falta el permiso.
+
+### Cambiado
+
+- `CapabilityRoute` — prop `capability` amplía el tipo a `'policyCenterEnabled' | 'serviceAccountsEnabled'`.
+- `Sidebar` — filtro de `visibleItems` refactorizado a `capabilityMap` genérico en lugar de condición hardcodeada por capability.
+- `apiClient` — arquitectura interna refactorizada: `executeRequest` anónima se convierte en `executeApiRequest(endpoint, options, isRetry)` a nivel de módulo para soportar el retry post-refresh sin duplicar lógica.
+
+---
+
 ## v0.1.0-alpha.1 - 2026-03-10
 
 ### Añadido (PR11 - i18n Foundation)
