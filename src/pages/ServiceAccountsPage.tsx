@@ -50,24 +50,13 @@ import {
     type ServiceAccount,
 } from '@/lib/api/serviceAccountsApi';
 
-// ── Schemas ───────────────────────────────────────────────────────────────────
+// ── Types ─────────────────────────────────────────────────────────────────────
+// Schemas are created inside the component (useMemo) so they can use t() for
+// translated validation messages. Types are declared here for use in useForm.
 
-const saSchema = z.object({
-    name: z.string().min(2, 'Name must be at least 2 characters'),
-});
-
-const saEditSchema = z.object({
-    name: z.string().min(2, 'Name must be at least 2 characters'),
-    status: z.enum(['active', 'inactive']),
-});
-
-const apiKeySchema = z.object({
-    name: z.string().min(2, 'Key name must be at least 2 characters'),
-});
-
-type SaFormValues = z.infer<typeof saSchema>;
-type SaEditFormValues = z.infer<typeof saEditSchema>;
-type ApiKeyFormValues = z.infer<typeof apiKeySchema>;
+type SaFormValues = { name: string };
+type SaEditFormValues = { name: string; status: 'active' | 'inactive' };
+type ApiKeyFormValues = { name: string };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -80,6 +69,35 @@ function formatDate(value: string | null): string {
 
 const ServiceAccountsPage: React.FC = () => {
     const { t } = useTranslation();
+
+    // ── Schemas (inside component to use t() for translated messages) ─────────
+    // z.string().trim() validates the trimmed value, so '  a' fails min(2) as
+    // expected and avoids a superfluous server-side round-trip.
+
+    const saSchema = useMemo(
+        () =>
+            z.object({
+                name: z.string().trim().min(2, t('serviceAccounts.validation.nameTooShort')),
+            }),
+        [t],
+    );
+
+    const saEditSchema = useMemo(
+        () =>
+            z.object({
+                name: z.string().trim().min(2, t('serviceAccounts.validation.nameTooShort')),
+                status: z.enum(['active', 'inactive']),
+            }),
+        [t],
+    );
+
+    const apiKeySchema = useMemo(
+        () =>
+            z.object({
+                name: z.string().trim().min(2, t('serviceAccounts.validation.keyNameTooShort')),
+            }),
+        [t],
+    );
 
     const permissions = useAuthStore((state) => state.permissions);
     const canManageKeys = hasPermission(permissions, 'admin.api_keys.manage');
@@ -240,6 +258,10 @@ const ServiceAccountsPage: React.FC = () => {
 
             toast.success(t('serviceAccounts.toast.createSuccess'));
             closeSAModal();
+            if (searchTimeoutRef.current) {
+                clearTimeout(searchTimeoutRef.current);
+                searchTimeoutRef.current = null;
+            }
             setSearchInput('');
             setSearchQuery('');
             await loadAccounts(1, '');

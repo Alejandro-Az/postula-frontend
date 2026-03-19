@@ -614,6 +614,10 @@
       "keyRotateError": "Error al rotar la clave API.",
       "keyRevokeError": "Error al revocar la clave API.",
       "keyRevokeSuccess": "Clave API revocada."
+    },
+    "validation": {
+      "nameTooShort": "El nombre debe tener al menos 2 caracteres.",
+      "keyNameTooShort": "El nombre de la clave debe tener al menos 2 caracteres."
     }
   }
 }

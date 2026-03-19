@@ -614,6 +614,10 @@
       "keyRotateError": "Failed to rotate API key.",
       "keyRevokeError": "Failed to revoke API key.",
       "keyRevokeSuccess": "API key revoked."
+    },
+    "validation": {
+      "nameTooShort": "Name must be at least 2 characters.",
+      "keyNameTooShort": "Key name must be at least 2 characters."
     }
   }
 }

@@ -69,6 +69,7 @@ const LoginPage: React.FC = () => {
                         break;
 
                     case 'AUTH_EMAIL_NOT_VERIFIED':
+                        setIsLoading(false);
                         navigate('/verify-email?reason=auth_required', { replace: true });
                         return;
 
