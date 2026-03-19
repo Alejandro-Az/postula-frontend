@@ -61,6 +61,7 @@ describe('apiClient 401 handling', () => {
                 db: true,
                 policy_center_enabled: true,
                 policy_center_degraded: false,
+                service_accounts_enabled: false,
                 time: new Date().toISOString(),
             },
             policyCenterEnabled: true,

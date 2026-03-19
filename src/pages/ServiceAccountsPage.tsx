@@ -832,7 +832,7 @@ const ServiceAccountsPage: React.FC = () => {
                         ? t('serviceAccounts.keysModal.titleWithAccount', { name: keysAccount.name })
                         : t('serviceAccounts.keysModal.title')
                 }
-                size="xl"
+                size="lg"
             >
                 <div className="space-y-6">
                     {/* Create new key form */}

@@ -37,6 +37,7 @@ function setCapabilities(opts: {
                 db: true,
                 policy_center_enabled: opts.policyCenterEnabled ?? false,
                 policy_center_degraded: false,
+                service_accounts_enabled: false,
                 time: new Date().toISOString(),
             }
             : null,
