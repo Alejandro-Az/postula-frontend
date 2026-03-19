@@ -107,8 +107,9 @@ const VerifyEmailPage: React.FC = () => {
 
     if (viewState === 'loading') {
         return (
-            <div className="flex min-h-screen items-center justify-center">
+            <div className="flex min-h-screen flex-col items-center justify-center gap-3">
                 <Loader2 className="h-8 w-8 animate-spin text-[#C9A84C]" />
+                <p className="text-sm text-[#7A8394]">{t('auth.verifyEmail.loadingTitle')}</p>
             </div>
         );
     }

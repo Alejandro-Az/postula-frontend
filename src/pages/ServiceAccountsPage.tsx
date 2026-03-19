@@ -35,6 +35,7 @@ import Input from '@/components/ui/Input';
 import Modal from '@/components/ui/Modal';
 import Tooltip from '@/components/ui/Tooltip';
 
+import { formatDate } from '@/lib/formatters';
 import { hasPermission } from '@/lib/permissions';
 import useAuthStore from '@/lib/store/authStore';
 
@@ -57,13 +58,6 @@ import {
 type SaFormValues = { name: string };
 type SaEditFormValues = { name: string; status: 'active' | 'inactive' };
 type ApiKeyFormValues = { name: string };
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function formatDate(value: string | null): string {
-    if (!value) return '—';
-    return new Date(value).toLocaleString();
-}
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -114,6 +108,7 @@ const ServiceAccountsPage: React.FC = () => {
     const [searchInput, setSearchInput] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const latestKeysAccountIdRef = useRef<string | null>(null);
 
     useEffect(() => {
         return () => {
@@ -305,10 +300,14 @@ const ServiceAccountsPage: React.FC = () => {
 
     const loadApiKeys = useCallback(
         async (accountId: string) => {
+            latestKeysAccountIdRef.current = accountId;
             setIsLoadingKeys(true);
 
             try {
                 const result = await getApiKeys(accountId);
+
+                // Discard stale responses if the user switched to a different account
+                if (latestKeysAccountIdRef.current !== accountId) return;
 
                 if (!result.ok) {
                     toast.error(result.error.message || t('serviceAccounts.toast.keysLoadError'));
@@ -317,7 +316,9 @@ const ServiceAccountsPage: React.FC = () => {
 
                 setApiKeys(result.data.data);
             } finally {
-                setIsLoadingKeys(false);
+                if (latestKeysAccountIdRef.current === accountId) {
+                    setIsLoadingKeys(false);
+                }
             }
         },
         [t],
@@ -482,7 +483,7 @@ const ServiceAccountsPage: React.FC = () => {
                 accessorKey: 'created_at',
                 header: t('serviceAccounts.table.createdAt'),
                 cell: ({ row }) => (
-                    <span className="text-sm text-[#7A8394]">{formatDate(row.original.created_at)}</span>
+                    <span className="text-sm text-[#7A8394]">{formatDate(row.original.created_at, '—')}</span>
                 ),
             },
             {
@@ -571,7 +572,7 @@ const ServiceAccountsPage: React.FC = () => {
                 accessorKey: 'last_used_at',
                 header: t('serviceAccounts.keysTable.lastUsed'),
                 cell: ({ row }) => (
-                    <span className="text-xs text-[#7A8394]">{formatDate(row.original.last_used_at)}</span>
+                    <span className="text-xs text-[#7A8394]">{formatDate(row.original.last_used_at, '—')}</span>
                 ),
             },
             {
