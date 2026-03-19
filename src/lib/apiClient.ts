@@ -242,7 +242,7 @@ async function executeApiRequest<T>(
         headers.set('Content-Type', 'application/json');
     }
 
-    if (token && !headers.has('Authorization')) {
+    if (token && (isRetry || !headers.has('Authorization'))) {
         headers.set('Authorization', `Bearer ${token}`);
     }
 

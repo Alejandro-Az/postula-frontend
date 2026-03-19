@@ -117,3 +117,107 @@ describe('apiClient 401 handling', () => {
         expect(window.location.href).toBe('http://localhost/login');
     });
 });
+
+describe('apiClient AUTH_TOKEN_EXPIRED refresh logic', () => {
+    const originalLocation = window.location;
+
+    function expiredResponse(): Response {
+        return new Response(
+            JSON.stringify({
+                ok: false,
+                error: { code: 'AUTH_TOKEN_EXPIRED', message: 'Token expired.', details: null },
+            }),
+            { status: 401, headers: { 'Content-Type': 'application/json' } },
+        );
+    }
+
+    function refreshOkResponse(): Response {
+        return new Response(
+            JSON.stringify({ ok: true, data: { access_token: 'refreshed-token', expires_in: 3600 } }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+    }
+
+    function refreshFailResponse(): Response {
+        return new Response(
+            JSON.stringify({ ok: false, error: { code: 'AUTH_TOKEN_REVOKED', message: 'Revoked.', details: null } }),
+            { status: 401, headers: { 'Content-Type': 'application/json' } },
+        );
+    }
+
+    function dataResponse(): Response {
+        return new Response(
+            JSON.stringify({ ok: true, data: [{ id: '1' }] }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+    }
+
+    beforeEach(() => {
+        vi.restoreAllMocks();
+        Object.defineProperty(window, 'location', {
+            configurable: true,
+            value: { pathname: '/dashboard', href: 'http://localhost/dashboard' },
+        });
+        useAuthStore.setState({
+            hasHydrated: true,
+            token: 'old-token',
+            expiresAt: Date.now() + 60_000,
+            user: { id: 'u1', name: 'User', email: 'u@e.com' },
+            permissions: [],
+            roles: [],
+        });
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
+    });
+
+    it('retries the request with the new token after a successful refresh', async () => {
+        vi.spyOn(globalThis, 'fetch')
+            .mockResolvedValueOnce(expiredResponse())   // original request → 401 expired
+            .mockResolvedValueOnce(refreshOkResponse()) // POST /auth/refresh → ok
+            .mockResolvedValueOnce(dataResponse());     // retry → 200
+
+        const result = await apiRequest('/admin/users', { method: 'POST', body: '{}' });
+
+        expect(result.ok).toBe(true);
+        expect(globalThis.fetch).toHaveBeenCalledTimes(3);
+        expect(useAuthStore.getState().token).toBe('refreshed-token');
+    });
+
+    it('falls back to clearAllAuthState and redirect when refresh fails', async () => {
+        const clearSpy = vi.spyOn(clearAuthModule, 'clearAllAuthState');
+        vi.spyOn(globalThis, 'fetch')
+            .mockResolvedValueOnce(expiredResponse())    // original → 401 expired
+            .mockResolvedValueOnce(refreshFailResponse()); // POST /auth/refresh → fail
+
+        await apiRequest('/admin/users', { method: 'POST', body: '{}' });
+
+        expect(clearSpy).toHaveBeenCalledOnce();
+        expect(window.location.href).toBe('/login');
+    });
+
+    it('issues only one refresh call when concurrent requests all get AUTH_TOKEN_EXPIRED', async () => {
+        vi.spyOn(globalThis, 'fetch')
+            .mockResolvedValueOnce(expiredResponse())   // req1 → 401 expired
+            .mockResolvedValueOnce(expiredResponse())   // req2 → 401 expired
+            .mockResolvedValueOnce(refreshOkResponse()) // one shared refresh
+            .mockResolvedValueOnce(dataResponse())      // req1 retry
+            .mockResolvedValueOnce(dataResponse());     // req2 retry
+
+        const [r1, r2] = await Promise.all([
+            apiRequest('/admin/users', { method: 'POST', body: '{}' }),
+            apiRequest('/admin/roles', { method: 'POST', body: '{}' }),
+        ]);
+
+        const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+        const refreshCalls = (fetchMock.mock.calls as [string][]).filter(([url]) =>
+            String(url).includes('/auth/refresh'),
+        );
+
+        expect(refreshCalls).toHaveLength(1);
+        expect(r1.ok).toBe(true);
+        expect(r2.ok).toBe(true);
+    });
+});

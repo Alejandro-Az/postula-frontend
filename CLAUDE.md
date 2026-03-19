@@ -28,7 +28,7 @@ Demo credentials: `admin@demo.kaanforge.test / Secret123456`
 - Reads `VITE_API_BASE_URL` or `VITE_API_URL` for the base URL
 - Auto-attaches `Authorization: Bearer <token>` from `authStore`
 - Normalizes all responses to `ApiResult<T>`: `{ ok: true, data }` or `{ ok: false, error: { code, message, details } }`
-- On any **401**, calls `clearAllAuthState()` and redirects to `/login` — no exceptions
+- On **401 `AUTH_TOKEN_EXPIRED`**: attempts `POST /auth/refresh` (serialized — concurrent 401s share one promise), retries the original request with the new token. On refresh failure → `clearAllAuthState()` + redirect. On any other 401 code → `clearAllAuthState()` + redirect immediately
 - Deduplicates concurrent GET requests via a `pendingRequests` Map
 - Handles 429 with `Retry-After` header
 

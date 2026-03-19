@@ -93,6 +93,7 @@ const ServiceAccountsPage: React.FC = () => {
     const [totalAccounts, setTotalAccounts] = useState(0);
     const perPage = 15;
 
+    const [searchInput, setSearchInput] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -181,7 +182,9 @@ const ServiceAccountsPage: React.FC = () => {
 
     // ── SA form handlers ──────────────────────────────────────────────────────
 
-    const handleSearchChange = (value: string) => {
+    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setSearchInput(value);
         if (searchTimeoutRef.current) {
             clearTimeout(searchTimeoutRef.current);
         }
@@ -237,6 +240,7 @@ const ServiceAccountsPage: React.FC = () => {
 
             toast.success(t('serviceAccounts.toast.createSuccess'));
             closeSAModal();
+            setSearchInput('');
             setSearchQuery('');
             await loadAccounts(1, '');
         } finally {
@@ -349,7 +353,7 @@ const ServiceAccountsPage: React.FC = () => {
         }
     };
 
-    const handleRotateKey = async (key: ApiKey) => {
+    const handleRotateKey = useCallback(async (key: ApiKey) => {
         const confirmed = window.confirm(
             t('serviceAccounts.confirm.rotateMessage', { name: key.name }),
         );
@@ -376,9 +380,9 @@ const ServiceAccountsPage: React.FC = () => {
         } finally {
             setRotatingKeyId(null);
         }
-    };
+    }, [t, keysAccount, loadApiKeys]);
 
-    const handleRevokeKey = async (key: ApiKey) => {
+    const handleRevokeKey = useCallback(async (key: ApiKey) => {
         const confirmed = window.confirm(
             t('serviceAccounts.confirm.revokeMessage', { name: key.name }),
         );
@@ -400,7 +404,7 @@ const ServiceAccountsPage: React.FC = () => {
         } finally {
             setRevokingKeyId(null);
         }
-    };
+    }, [t, keysAccount, loadApiKeys]);
 
     const handleCopyKey = async () => {
         try {
@@ -496,7 +500,7 @@ const ServiceAccountsPage: React.FC = () => {
                 ),
             },
         ],
-        [t, handleOpenKeysModal, handleEditSA],
+        [t, handleOpenKeysModal, handleEditSA, canManageKeys],
     );
 
     const table = useReactTable({
@@ -602,7 +606,7 @@ const ServiceAccountsPage: React.FC = () => {
                 },
             },
         ],
-        [t, rotatingKeyId, revokingKeyId],
+        [t, rotatingKeyId, revokingKeyId, handleRotateKey, handleRevokeKey],
     );
 
     const keysTable = useReactTable({
@@ -637,8 +641,8 @@ const ServiceAccountsPage: React.FC = () => {
                     />
                     <input
                         type="text"
-                        defaultValue={searchQuery}
-                        onChange={(e) => handleSearchChange(e.target.value)}
+                        value={searchInput}
+                        onChange={handleSearchChange}
                         placeholder={t('serviceAccounts.search.placeholder')}
                         className="kf-input !pl-10"
                     />
