@@ -8,7 +8,7 @@ import type { ApiResult, PaginatedData } from '@/lib/types/api';
 export interface ServiceAccount {
     id: string;
     name: string;
-    status: 'active' | 'inactive' | string;
+    status: 'active' | 'inactive';
     created_at: string | null;
     updated_at: string | null;
 }

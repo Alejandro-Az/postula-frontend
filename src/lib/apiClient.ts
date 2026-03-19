@@ -301,6 +301,7 @@ async function executeApiRequest<T>(
             data: null,
             error: apiError,
             retryAfter: null,
+            etag: response.headers.get('ETag'),
         };
     }
 

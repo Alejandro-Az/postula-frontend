@@ -479,7 +479,11 @@ const ServiceAccountsPage: React.FC = () => {
                                 type="button"
                                 onClick={() => handleOpenKeysModal(row.original)}
                                 disabled={!canManageKeys}
-                                aria-label={t('serviceAccounts.tooltips.manageKeys')}
+                                aria-label={
+                                    canManageKeys
+                                        ? t('serviceAccounts.tooltips.manageKeys')
+                                        : t('serviceAccounts.tooltips.noKeysPermission')
+                                }
                                 className="cursor-pointer text-[#1AAE7A] transition-colors hover:text-[#3fd6a4] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <KeyRound size={18} />
@@ -569,7 +573,11 @@ const ServiceAccountsPage: React.FC = () => {
                                     type="button"
                                     onClick={() => void handleRotateKey(row.original)}
                                     disabled={isRevoked || isRotating || isRevoking}
-                                    aria-label={t('serviceAccounts.tooltips.rotateKey')}
+                                    aria-label={
+                                        isRevoked
+                                            ? t('serviceAccounts.tooltips.alreadyRevoked')
+                                            : t('serviceAccounts.tooltips.rotateKey')
+                                    }
                                     className="cursor-pointer text-[#C9A84C] transition-colors hover:text-[#E5C56B] disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     {isRotating ? (
@@ -591,7 +599,11 @@ const ServiceAccountsPage: React.FC = () => {
                                     type="button"
                                     onClick={() => void handleRevokeKey(row.original)}
                                     disabled={isRevoked || isRevoking || isRotating}
-                                    aria-label={t('serviceAccounts.tooltips.revokeKey')}
+                                    aria-label={
+                                        isRevoked
+                                            ? t('serviceAccounts.tooltips.alreadyRevoked')
+                                            : t('serviceAccounts.tooltips.revokeKey')
+                                    }
                                     className="cursor-pointer text-red-400 transition-colors hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     {isRevoking ? (

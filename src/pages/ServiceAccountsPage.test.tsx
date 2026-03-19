@@ -85,7 +85,7 @@ describe('ServiceAccountsPage', () => {
             render(<ServiceAccountsPage />);
             await screen.findByText('ci-pipeline');
 
-            const btn = screen.getByLabelText('serviceAccounts.tooltips.manageKeys');
+            const btn = screen.getByLabelText('serviceAccounts.tooltips.noKeysPermission');
             expect(btn).toBeDisabled();
         });
 
