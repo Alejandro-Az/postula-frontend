@@ -12,7 +12,11 @@ import Input from '@/components/ui/Input';
 import { forgotPassword } from '@/lib/api/authApi';
 import { useCooldown } from '@/lib/hooks/useCooldown';
 
-type FormValues = { email: string };
+function makeForgotPasswordSchema(t: (key: string) => string) {
+    return z.object({ email: z.string().email(t('auth.validation.emailInvalid')) });
+}
+
+type FormValues = z.infer<ReturnType<typeof makeForgotPasswordSchema>>;
 
 const ForgotPasswordPage: React.FC = () => {
     const { t } = useTranslation();
@@ -22,10 +26,7 @@ const ForgotPasswordPage: React.FC = () => {
 
     const { cooldown, isCoolingDown, startCooldown } = useCooldown();
 
-    const schema = useMemo(
-        () => z.object({ email: z.string().email(t('auth.validation.emailInvalid')) }),
-        [t],
-    );
+    const schema = useMemo(() => makeForgotPasswordSchema(t), [t]);
 
     const {
         register,

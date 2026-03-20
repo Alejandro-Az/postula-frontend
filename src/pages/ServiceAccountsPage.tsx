@@ -208,7 +208,7 @@ const ServiceAccountsPage: React.FC = () => {
             clearTimeout(searchTimeoutRef.current);
         }
         searchTimeoutRef.current = setTimeout(() => {
-            setSearchQuery(value);
+            setSearchQuery(value.trim());
             setCurrentPage(1);
         }, 300);
     };

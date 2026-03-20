@@ -15,12 +15,21 @@ import { useCooldown } from '@/lib/hooks/useCooldown';
 import useAuthStore from '@/lib/store/authStore';
 import { createPasswordComplexitySchema } from '@/lib/utils/validation';
 
-type FormValues = {
-    name: string;
-    email: string;
-    password: string;
-    password_confirmation: string;
-};
+function makeRegisterSchema(t: (key: string, opts?: Record<string, unknown>) => string) {
+    return z
+        .object({
+            name: z.string().trim().min(2, t('auth.validation.nameMin')),
+            email: z.string().email(t('auth.validation.emailInvalid')),
+            password: createPasswordComplexitySchema(t),
+            password_confirmation: z.string().trim().min(1, t('auth.validation.passwordConfirmRequired')),
+        })
+        .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
+            message: t('auth.validation.passwordMismatch'),
+            path: ['password_confirmation'],
+        });
+}
+
+type FormValues = z.infer<ReturnType<typeof makeRegisterSchema>>;
 
 const RegisterPage: React.FC = () => {
     const { t } = useTranslation();
@@ -40,21 +49,7 @@ const RegisterPage: React.FC = () => {
         return state?.from || '/dashboard';
     }, [location.state]);
 
-    const schema = useMemo(
-        () =>
-            z
-                .object({
-                    name: z.string().trim().min(2, t('auth.validation.nameMin')),
-                    email: z.string().email(t('auth.validation.emailInvalid')),
-                    password: createPasswordComplexitySchema(t),
-                    password_confirmation: z.string().trim().min(1, t('auth.validation.passwordConfirmRequired')),
-                })
-                .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
-                    message: t('auth.validation.passwordMismatch'),
-                    path: ['password_confirmation'],
-                }),
-        [t],
-    );
+    const schema = useMemo(() => makeRegisterSchema(t), [t]);
 
     const {
         register,
