@@ -336,9 +336,11 @@ const ServiceAccountsPage: React.FC = () => {
     );
 
     const closeKeysModal = () => {
+        latestKeysAccountIdRef.current = null;
         setIsKeysModalOpen(false);
         setKeysAccount(null);
         setApiKeys([]);
+        setIsLoadingKeys(false);
         setIsSubmittingKey(false);
         createKeyForm.reset({ name: '' });
     };
