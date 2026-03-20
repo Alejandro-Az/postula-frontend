@@ -463,6 +463,16 @@
       "resendError": "No se pudo reenviar el email de verificación.",
       "resendSuccess": "Email de verificación enviado.",
       "alreadyVerifiedMessage": "Tu email ya está verificado."
+    },
+    "validation": {
+      "emailInvalid": "Por favor ingresa un correo electrónico válido.",
+      "nameMin": "El nombre debe tener al menos 2 caracteres.",
+      "passwordConfirmRequired": "Por favor confirma tu contraseña.",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "passwordMin": "La contraseña debe tener al menos {{count}} caracteres.",
+      "passwordUppercase": "La contraseña debe contener al menos una letra mayúscula.",
+      "passwordLowercase": "La contraseña debe contener al menos una letra minúscula.",
+      "passwordNumber": "La contraseña debe contener al menos un número."
     }
   },
   "profile": {

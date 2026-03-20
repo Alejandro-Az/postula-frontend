@@ -1,6 +1,6 @@
 // src/pages/ForgotPasswordPage.tsx
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -12,11 +12,7 @@ import Input from '@/components/ui/Input';
 import { forgotPassword } from '@/lib/api/authApi';
 import { useCooldown } from '@/lib/hooks/useCooldown';
 
-const schema = z.object({
-    email: z.string().email('Please enter a valid email address'),
-});
-
-type FormValues = z.infer<typeof schema>;
+type FormValues = { email: string };
 
 const ForgotPasswordPage: React.FC = () => {
     const { t } = useTranslation();
@@ -25,6 +21,11 @@ const ForgotPasswordPage: React.FC = () => {
     const [errorMessage, setErrorMessage] = useState('');
 
     const { cooldown, isCoolingDown, startCooldown } = useCooldown();
+
+    const schema = useMemo(
+        () => z.object({ email: z.string().email(t('auth.validation.emailInvalid')) }),
+        [t],
+    );
 
     const {
         register,

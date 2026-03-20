@@ -463,6 +463,16 @@
       "resendError": "Unable to resend verification email.",
       "resendSuccess": "Verification email sent.",
       "alreadyVerifiedMessage": "Your email is already verified."
+    },
+    "validation": {
+      "emailInvalid": "Please enter a valid email address.",
+      "nameMin": "Name must be at least 2 characters.",
+      "passwordConfirmRequired": "Please confirm your password.",
+      "passwordMismatch": "Passwords do not match.",
+      "passwordMin": "Password must be at least {{count}} characters.",
+      "passwordUppercase": "Password must contain at least one uppercase letter.",
+      "passwordLowercase": "Password must contain at least one lowercase letter.",
+      "passwordNumber": "Password must contain at least one number."
     }
   },
   "profile": {
