@@ -108,6 +108,7 @@ const ServiceAccountsPage: React.FC = () => {
     const [searchInput, setSearchInput] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const latestLoadRequestIdRef = useRef(0);
     const latestKeysAccountIdRef = useRef<string | null>(null);
 
     useEffect(() => {
@@ -161,6 +162,7 @@ const ServiceAccountsPage: React.FC = () => {
 
     const loadAccounts = useCallback(
         async (pageOverride?: number, qOverride?: string) => {
+            const requestId = ++latestLoadRequestIdRef.current;
             const targetPage = pageOverride ?? currentPage;
             const targetQuery = qOverride !== undefined ? qOverride : searchQuery;
 
@@ -173,6 +175,8 @@ const ServiceAccountsPage: React.FC = () => {
                     q: targetQuery || undefined,
                 });
 
+                if (latestLoadRequestIdRef.current !== requestId) return;
+
                 if (!result.ok) {
                     toast.error(result.error.message || t('serviceAccounts.toast.loadError'));
                     return;
@@ -183,7 +187,9 @@ const ServiceAccountsPage: React.FC = () => {
                 setTotalPages(result.data.meta.last_page);
                 setTotalAccounts(result.data.meta.total);
             } finally {
-                setIsLoadingSA(false);
+                if (latestLoadRequestIdRef.current === requestId) {
+                    setIsLoadingSA(false);
+                }
             }
         },
         [currentPage, searchQuery, t],
@@ -681,6 +687,7 @@ const ServiceAccountsPage: React.FC = () => {
                         value={searchInput}
                         onChange={handleSearchChange}
                         placeholder={t('serviceAccounts.search.placeholder')}
+                        aria-label={t('serviceAccounts.search.placeholder')}
                         className="kf-input !pl-10"
                     />
                 </div>
@@ -807,10 +814,11 @@ const ServiceAccountsPage: React.FC = () => {
                         />
 
                         <div className="space-y-1">
-                            <label className="block text-sm font-medium text-[#F0EDE6]">
+                            <label htmlFor="sa-edit-status" className="block text-sm font-medium text-[#F0EDE6]">
                                 {t('serviceAccounts.form.status')}
                             </label>
                             <select
+                                id="sa-edit-status"
                                 {...editSAForm.register('status')}
                                 className="kf-input"
                             >
