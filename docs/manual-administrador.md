@@ -9,7 +9,7 @@
 Navega a tu instancia e inicia sesión con tus credenciales de superadmin. El sistema acepta **email o nombre de usuario** en el campo de login.
 
 **¿Olvidaste tu contraseña?**
-Usa "Forgot password" en la pantalla de login. Recibirás un enlace por email válido por 60 minutos. Al resetearla, **todas tus sesiones activas se revocan automáticamente**.
+Usa el enlace de recuperación de contraseña en la pantalla de inicio de sesión. Recibirás un enlace por email válido por 60 minutos. Al resetearla, **todas tus sesiones activas se revocan automáticamente**.
 
 **Política de contraseñas:** mínimo 12 caracteres, al menos una mayúscula, una minúscula y un número.
 
@@ -41,7 +41,7 @@ Puedes cambiar nombre, email, username, rol y estado. El campo **New Password** 
 
 ### Suspender usuario
 
-Cambia el estado a **Inactive**. El usuario no podrá iniciar sesión. Sus sesiones activas siguen en BD hasta que expiren o las revoques manualmente desde la sección Security.
+Cambia el estado a **Inactivo**. El usuario no podrá iniciar sesión. Sus sesiones activas siguen en BD hasta que expiren o las revoques manualmente desde la sección Security.
 
 ### Eliminar usuario
 

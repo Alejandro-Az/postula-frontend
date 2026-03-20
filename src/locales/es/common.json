@@ -140,7 +140,9 @@
       "actions": "Acciones",
       "verified": "Verificado",
       "unverified": "Pendiente",
-      "noData": "—"
+      "noData": "—",
+      "loading": "Cargando usuarios...",
+      "empty": "No se encontraron usuarios."
     },
     "pagination": {
       "page": "Página {{current}} de {{total}} — {{count}} usuarios en total",
@@ -176,6 +178,17 @@
       "createTitle": "Crear usuario",
       "saving": "Guardando...",
       "creating": "Creando..."
+    },
+    "tooltips": {
+      "edit": "Editar usuario",
+      "delete": "Eliminar usuario"
+    },
+    "validation": {
+      "nameMin": "El nombre debe tener al menos 2 caracteres.",
+      "emailInvalid": "Dirección de correo electrónico inválida.",
+      "passwordConfirmRequired": "Por favor confirma la contraseña.",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "passwordRequired": "La contraseña es requerida."
     }
   },
   "roles": {
@@ -246,6 +259,9 @@
       "managePermissions": "Administrar permisos",
       "permissionsUnavailable": "Catálogo de permisos no disponible",
       "deleteRole": "Eliminar rol"
+    },
+    "validation": {
+      "nameMin": "El nombre del rol debe tener al menos 2 caracteres."
     }
   },
   "auditLogs": {

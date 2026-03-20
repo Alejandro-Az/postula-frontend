@@ -41,102 +41,84 @@ import {
     type UserStatus,
 } from '@/lib/api/usersApi';
 import { getRoles, type Role } from '@/lib/api/rolesApi';
-import { passwordComplexitySchema } from '@/lib/utils/validation';
+import { createPasswordComplexitySchema } from '@/lib/utils/validation';
 
-const createUserSchema = z
-    .object({
-        name: z.string().min(2, 'Name must be at least 2 characters'),
-        email: z.string().email('Invalid email address'),
-        username: z
-            .string()
-            .trim()
-            .optional()
-            .or(z.literal('')),
-        status: z.enum(['active', 'pending', 'suspended']),
-        password: passwordComplexitySchema,
-        password_confirmation: z.string().trim().min(1, 'Please confirm the password'),
-        role_id: z.string().optional().or(z.literal('')),
-    })
-    .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
-        message: 'Passwords do not match',
-        path: ['password_confirmation'],
-    });
+function makeCreateUserSchema(t: (key: string, opts?: Record<string, unknown>) => string) {
+    return z
+        .object({
+            name: z.string().min(2, t('users.validation.nameMin')),
+            email: z.string().email(t('users.validation.emailInvalid')),
+            username: z.string().trim().optional().or(z.literal('')),
+            status: z.enum(['active', 'pending', 'suspended']),
+            password: createPasswordComplexitySchema(t),
+            password_confirmation: z.string().trim().min(1, t('users.validation.passwordConfirmRequired')),
+            role_id: z.string().optional().or(z.literal('')),
+        })
+        .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
+            message: t('users.validation.passwordMismatch'),
+            path: ['password_confirmation'],
+        });
+}
 
-const updateUserSchema = z
-    .object({
-        name: z.string().min(2, 'Name must be at least 2 characters'),
-        email: z.string().email('Invalid email address'),
-        username: z
-            .string()
-            .trim()
-            .optional()
-            .or(z.literal('')),
-        status: z.enum(['active', 'pending', 'suspended']),
-        password: z
-            .string()
-            .optional()
-            .or(z.literal('')),
-        password_confirmation: z
-            .string()
-            .optional()
-            .or(z.literal('')),
-        role_id: z.string().optional().or(z.literal('')),
-    })
-    .superRefine((data, ctx) => {
-        const password = data.password?.trim() ?? '';
-        const confirmation = data.password_confirmation?.trim() ?? '';
+function makeUpdateUserSchema(t: (key: string, opts?: Record<string, unknown>) => string) {
+    const passwordSchema = createPasswordComplexitySchema(t);
+    return z
+        .object({
+            name: z.string().min(2, t('users.validation.nameMin')),
+            email: z.string().email(t('users.validation.emailInvalid')),
+            username: z.string().trim().optional().or(z.literal('')),
+            status: z.enum(['active', 'pending', 'suspended']),
+            password: z.string().optional().or(z.literal('')),
+            password_confirmation: z.string().optional().or(z.literal('')),
+            role_id: z.string().optional().or(z.literal('')),
+        })
+        .superRefine((data, ctx) => {
+            const password = data.password?.trim() ?? '';
+            const confirmation = data.password_confirmation?.trim() ?? '';
 
-        if (!password && !confirmation) {
-            return;
-        }
+            if (!password && !confirmation) {
+                return;
+            }
 
-        if (password && !confirmation) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['password_confirmation'],
-                message: 'Please confirm the password',
-            });
-            return;
-        }
+            if (password && !confirmation) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    path: ['password_confirmation'],
+                    message: t('users.validation.passwordConfirmRequired'),
+                });
+                return;
+            }
 
-        if (!password && confirmation) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['password'],
-                message: 'Password is required',
-            });
-            return;
-        }
+            if (!password && confirmation) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    path: ['password'],
+                    message: t('users.validation.passwordRequired'),
+                });
+                return;
+            }
 
-        if (password) {
-            const result = passwordComplexitySchema.safeParse(password);
-            if (!result.success) {
-                result.error.issues.forEach((issue) => {
-                    ctx.addIssue({
-                        ...issue,
-                        path: ['password'],
+            if (password) {
+                const result = passwordSchema.safeParse(password);
+                if (!result.success) {
+                    result.error.issues.forEach((issue) => {
+                        ctx.addIssue({ ...issue, path: ['password'] });
                     });
+                }
+            }
+
+            if (password !== confirmation) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    path: ['password_confirmation'],
+                    message: t('users.validation.passwordMismatch'),
                 });
             }
-        }
+        });
+}
 
-        if (password !== confirmation) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['password_confirmation'],
-                message: 'Passwords do not match',
-            });
-        }
-    });
-
-type CreateFormValues = z.infer<typeof createUserSchema>;
-type UpdateFormValues = z.infer<typeof updateUserSchema>;
-
-const STATUS_OPTIONS: Array<{ label: string; value: UserStatus }> = [
-    { label: 'Active', value: 'active' },
-    { label: 'Pending', value: 'pending' },
-    { label: 'Suspended', value: 'suspended' },
-];
+type CreateFormValues = z.infer<ReturnType<typeof makeCreateUserSchema>>;
+type UpdateFormValues = z.infer<ReturnType<typeof makeUpdateUserSchema>>;
 
 function getStatusBadgeVariant(status: string): 'active' | 'warning' | 'suspended' {
     if (status === 'active') return 'active';
@@ -253,6 +235,9 @@ const UsersPage: React.FC = () => {
     const [highlightedUserId, setHighlightedUserId] = useState<string | null>(null);
 
 
+    const createUserSchema = useMemo(() => makeCreateUserSchema(t), [t]);
+    const updateUserSchema = useMemo(() => makeUpdateUserSchema(t), [t]);
+
     const createForm = useForm<CreateFormValues>({
         resolver: zodResolver(createUserSchema),
         defaultValues: {
@@ -268,6 +253,7 @@ const UsersPage: React.FC = () => {
 
     const updateForm = useForm<UpdateFormValues>({
         resolver: zodResolver(updateUserSchema),
+
         defaultValues: {
             name: '',
             email: '',
@@ -604,7 +590,7 @@ const UsersPage: React.FC = () => {
 
                     return (
                         <div className="flex items-center gap-3">
-                            <Tooltip content="Edit user">
+                            <Tooltip content={t('users.tooltips.edit')}>
                                 <button
                                     type="button"
                                     onClick={() => handleEdit(row.original)}
@@ -614,7 +600,7 @@ const UsersPage: React.FC = () => {
                                 </button>
                             </Tooltip>
 
-                            <Tooltip content="Delete user">
+                            <Tooltip content={t('users.tooltips.delete')}>
                                 <button
                                     type="button"
                                     onClick={() => void handleDelete(row.original.id)}
@@ -727,7 +713,7 @@ const UsersPage: React.FC = () => {
                                         <TableSkeleton
                                             rows={5}
                                             columns={columns.length}
-                                            srLabel="Cargando usuarios..."
+                                            srLabel={t('users.table.loading')}
                                         />
                                     </td>
                                 </tr>
@@ -737,7 +723,7 @@ const UsersPage: React.FC = () => {
                                         colSpan={columns.length}
                                         className="px-6 py-12 text-center text-[#7A8394]"
                                     >
-                                        No users found.
+                                        {t('users.table.empty')}
                                     </td>
                                 </tr>
                             ) : (
@@ -844,11 +830,9 @@ const UsersPage: React.FC = () => {
                                 className="kf-input cursor-pointer appearance-none"
                                 {...updateForm.register('status')}
                             >
-                                {STATUS_OPTIONS.map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                        {option.label}
-                                    </option>
-                                ))}
+                                <option value="active">{t('users.status.active')}</option>
+                                <option value="pending">{t('users.status.pending')}</option>
+                                <option value="suspended">{t('users.status.suspended')}</option>
                             </select>
                             {updateForm.formState.errors.status?.message && (
                                 <p className="mt-1 text-sm text-red-400">
@@ -930,11 +914,9 @@ const UsersPage: React.FC = () => {
                                 className="kf-input cursor-pointer appearance-none"
                                 {...createForm.register('status')}
                             >
-                                {STATUS_OPTIONS.map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                        {option.label}
-                                    </option>
-                                ))}
+                                <option value="active">{t('users.status.active')}</option>
+                                <option value="pending">{t('users.status.pending')}</option>
+                                <option value="suspended">{t('users.status.suspended')}</option>
                             </select>
                             {createForm.formState.errors.status?.message && (
                                 <p className="mt-1 text-sm text-red-400">
