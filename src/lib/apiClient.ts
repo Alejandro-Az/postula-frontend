@@ -205,7 +205,8 @@ async function performRefresh(): Promise<boolean> {
 
         if (typeof data?.access_token !== 'string' || !data.access_token) return false;
 
-        useAuthStore.getState().updateToken(data.access_token, data.expires_in ?? 3600);
+        const expiresIn = Number.isFinite(data.expires_in) ? data.expires_in : 3600;
+        useAuthStore.getState().updateToken(data.access_token, expiresIn);
         return true;
     } catch {
         return false;

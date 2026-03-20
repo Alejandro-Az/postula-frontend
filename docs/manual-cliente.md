@@ -119,7 +119,7 @@ Accede desde el menú superior o desde el sidebar.
 ## Preguntas frecuentes
 
 **Un usuario no puede entrar**
-Verifica en la sección Usuarios que su estado sea **Active** y que el email sea correcto. Si reporta contraseña incorrecta, edita su perfil y asígnale una nueva.
+Verifica en la sección Usuarios que su estado sea **Activo** y que el email sea correcto. Si reporta contraseña incorrecta, edita su perfil y asígnale una nueva.
 
 **¿Puedo tener el mismo email en dos usuarios?**
 No — el email es único por usuario en el sistema.
