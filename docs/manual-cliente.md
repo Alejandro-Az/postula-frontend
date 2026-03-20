@@ -9,7 +9,7 @@
 Entra en la URL que te proporcionó tu proveedor con tu email o nombre de usuario y contraseña.
 
 **¿Olvidaste tu contraseña?**
-Haz clic en "Forgot password" en la pantalla de login, ingresa tu email y recibirás un enlace de recuperación. El enlace expira en 60 minutos.
+Haz clic en el enlace de recuperación de contraseña en la pantalla de inicio de sesión, ingresa tu email y recibirás un enlace de recuperación. El enlace expira en 60 minutos.
 
 **Primera vez que entras:** si tu cuenta requiere verificación de email, revisa tu bandeja de entrada antes de intentar iniciar sesión.
 
@@ -31,7 +31,7 @@ Todos los usuarios aparecen en la tabla. Usa el buscador para encontrar uno por 
 
 ### Crear un usuario nuevo
 
-Clic en **Create User**. Completa los siguientes campos:
+Clic en el botón para crear un nuevo usuario. Completa los siguientes campos:
 
 | Campo | Descripción |
 |---|---|
@@ -40,7 +40,7 @@ Clic en **Create User**. Completa los siguientes campos:
 | Username | Alternativa al email para iniciar sesión (opcional) |
 | Contraseña | Mínimo 12 caracteres, con mayúsculas, minúsculas y números |
 | Rol | Define qué puede hacer el usuario (ver sección Roles) |
-| Estado | Active para que pueda entrar, Inactive para bloquearlo |
+| Estado | Activo para que pueda entrar, Inactivo para bloquearlo |
 
 ### Editar un usuario
 
@@ -48,7 +48,7 @@ Clic en el ícono de lápiz. Puedes actualizar cualquier dato. Si no quieres cam
 
 ### Desactivar un usuario
 
-En lugar de eliminar, cambia el estado a **Inactive**. El usuario no podrá iniciar sesión pero sus datos se conservan. Puedes reactivarlo cuando quieras.
+En lugar de eliminar, cambia el estado a **Inactivo**. El usuario no podrá iniciar sesión pero sus datos se conservan. Puedes reactivarlo cuando quieras.
 
 ### Eliminar un usuario
 
@@ -111,7 +111,7 @@ Puedes filtrar por IP, estado del intento y fechas.
 Accede desde el menú superior o desde el sidebar.
 
 - **Datos personales:** actualiza tu nombre, email y username.
-- **Contraseña:** para cambiarla necesitas ingresar tu contraseña actual. Si no la recuerdas, cierra sesión y usa "Forgot password".
+- **Contraseña:** para cambiarla necesitas ingresar tu contraseña actual. Si no la recuerdas, cierra sesión y usa el enlace de recuperación de contraseña en la pantalla de inicio de sesión.
 - **Sesiones activas:** verás todos los dispositivos donde tienes sesión abierta. Puedes cerrar sesiones individuales o todas excepto la actual. Hazlo si crees que alguien más tiene acceso a tu cuenta.
 
 ---

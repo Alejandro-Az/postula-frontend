@@ -14,7 +14,7 @@
 - **`RegisterPage` / `ForgotPasswordPage` / `UsersPage`** — strings hardcodeados en inglés reemplazados por claves `t()`.
 - **`VerifyEmailPage`** — completamente migrada a i18n (ES/EN); era la única página de auth sin traducción.
 - **`LoginPage`** — `AUTH_EMAIL_NOT_VERIFIED` ahora redirige a `/verify-email?reason=auth_required` en lugar de mostrar un error inline.
-- **`ServiceAccountsPage`** — el botón "Manage API Keys" verifica `admin.api_keys.manage` además de `admin.service_accounts.manage`; se oculta con tooltip explicativo si falta el permiso.
+- **`ServiceAccountsPage`** — el botón "Manage API Keys" verifica `admin.api_keys.manage` además de `admin.service_accounts.manage`; se deshabilita con tooltip explicativo si falta el permiso.
 
 ### Cambiado
 
