@@ -21,8 +21,10 @@ function setCapabilities(opts: {
     isLoading?: boolean;
     lastError?: string | null;
     policyCenterEnabled?: boolean;
+    serviceAccountsEnabled?: boolean;
 }) {
     const hasLoaded = opts.hasLoaded ?? true;
+    const serviceAccountsEnabled = opts.serviceAccountsEnabled ?? false;
     useCapabilitiesStore.setState({
         hasLoaded,
         hasAttempted: opts.hasAttempted ?? true,
@@ -30,6 +32,7 @@ function setCapabilities(opts: {
         lastError: opts.lastError ?? null,
         policyCenterEnabled: opts.policyCenterEnabled ?? false,
         policyCenterDegraded: false,
+        serviceAccountsEnabled,
         health: hasLoaded
             ? {
                 app: 'Kaan Core Backend',
@@ -37,7 +40,7 @@ function setCapabilities(opts: {
                 db: true,
                 policy_center_enabled: opts.policyCenterEnabled ?? false,
                 policy_center_degraded: false,
-                service_accounts_enabled: false,
+                service_accounts_enabled: serviceAccountsEnabled,
                 time: new Date().toISOString(),
             }
             : null,
@@ -86,6 +89,7 @@ describe('CapabilityRoute', () => {
             health: null,
             policyCenterEnabled: false,
             policyCenterDegraded: false,
+            serviceAccountsEnabled: false,
             bootstrapPromise: null,
         });
     });
