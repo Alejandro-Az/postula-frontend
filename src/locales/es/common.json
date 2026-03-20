@@ -428,6 +428,18 @@
       "alreadyHaveAccount": "¿Ya tienes cuenta?",
       "signIn": "Inicia sesión"
     },
+    "resetPassword": {
+      "title": "Establecer nueva contraseña",
+      "subtitle": "Ingresa tu nueva contraseña a continuación.",
+      "newPassword": "Nueva contraseña",
+      "resetButton": "Restablecer contraseña",
+      "resetting": "Restableciendo...",
+      "success": "Contraseña restablecida correctamente. Por favor inicia sesión.",
+      "invalidLinkError": "Este enlace de restablecimiento es inválido o ha expirado. Por favor solicita uno nuevo.",
+      "invalidLinkTitle": "Enlace inválido",
+      "invalidLinkMessage": "Este enlace de restablecimiento de contraseña parece ser inválido o incompleto.",
+      "requestNewLink": "Solicitar nuevo enlace"
+    },
     "forgotPasswordPage": {
       "title": "Restablecer contraseña",
       "subtitle": "Ingresa tu email para recibir un enlace de restablecimiento.",

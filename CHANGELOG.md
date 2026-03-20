@@ -11,7 +11,7 @@
 
 - **`auditLogsApi`** — parámetro renombrado de `user` a `user_id` para coincidir con el contrato del backend (`?user_id=`).
 - **`useAuthBootstrap`** — `hasRunRef.current = true` se marca antes del `await` para evitar ejecuciones duplicadas en caso de error de red.
-- **`RegisterPage` / `ForgotPasswordPage` / `UsersPage`** — strings hardcodeados en inglés reemplazados por claves `t()`.
+- **`RegisterPage` / `ForgotPasswordPage` / `ResetPasswordPage` / `UsersPage`** — strings hardcodeados en inglés reemplazados por claves `t()`; schemas Zod migrados a helpers `makeXxxSchema(t)` con `z.infer<ReturnType<...>>` para evitar drift entre tipo y validación.
 - **`VerifyEmailPage`** — completamente migrada a i18n (ES/EN); era la única página de auth sin traducción.
 - **`LoginPage`** — `AUTH_EMAIL_NOT_VERIFIED` ahora redirige a `/verify-email?reason=auth_required` en lugar de mostrar un error inline.
 - **`ServiceAccountsPage`** — el botón "Manage API Keys" verifica `admin.api_keys.manage` además de `admin.service_accounts.manage`; se deshabilita con tooltip explicativo si falta el permiso.

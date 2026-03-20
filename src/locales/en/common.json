@@ -428,6 +428,18 @@
       "alreadyHaveAccount": "Already have an account?",
       "signIn": "Sign In"
     },
+    "resetPassword": {
+      "title": "Set New Password",
+      "subtitle": "Enter your new password below.",
+      "newPassword": "New Password",
+      "resetButton": "Reset Password",
+      "resetting": "Resetting...",
+      "success": "Password reset successfully. Please sign in.",
+      "invalidLinkError": "This reset link is invalid or has expired. Please request a new one.",
+      "invalidLinkTitle": "Invalid Reset Link",
+      "invalidLinkMessage": "This password reset link appears to be invalid or incomplete.",
+      "requestNewLink": "Request New Reset Link"
+    },
     "forgotPasswordPage": {
       "title": "Reset Password",
       "subtitle": "Enter your email to receive a reset link.",
