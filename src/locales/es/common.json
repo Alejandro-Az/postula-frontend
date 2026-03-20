@@ -7,6 +7,7 @@
       "roles": "Roles",
       "auditLogs": "Auditoría",
       "security": "Seguridad",
+      "serviceAccounts": "Cuentas de Servicio",
       "policies": "Políticas",
       "profile": "Perfil"
     },
@@ -139,7 +140,9 @@
       "actions": "Acciones",
       "verified": "Verificado",
       "unverified": "Pendiente",
-      "noData": "—"
+      "noData": "—",
+      "loading": "Cargando usuarios...",
+      "empty": "No se encontraron usuarios."
     },
     "pagination": {
       "page": "Página {{current}} de {{total}} — {{count}} usuarios en total",
@@ -175,6 +178,17 @@
       "createTitle": "Crear usuario",
       "saving": "Guardando...",
       "creating": "Creando..."
+    },
+    "tooltips": {
+      "edit": "Editar usuario",
+      "delete": "Eliminar usuario"
+    },
+    "validation": {
+      "nameMin": "El nombre debe tener al menos 2 caracteres.",
+      "emailInvalid": "Dirección de correo electrónico inválida.",
+      "passwordConfirmRequired": "Por favor confirma la contraseña.",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "passwordRequired": "La contraseña es requerida."
     }
   },
   "roles": {
@@ -245,6 +259,9 @@
       "managePermissions": "Administrar permisos",
       "permissionsUnavailable": "Catálogo de permisos no disponible",
       "deleteRole": "Eliminar rol"
+    },
+    "validation": {
+      "nameMin": "El nombre del rol debe tener al menos 2 caracteres."
     }
   },
   "auditLogs": {
@@ -408,13 +425,83 @@
       "emailNotVerified": "Tu email no está verificado aún. Revisa tu bandeja de entrada antes de iniciar sesión.",
       "tooManyAttempts": "Demasiados intentos de login. Espera {{seconds}}s.",
       "accountLocked": "Tu cuenta está temporalmente bloqueada por intentos fallidos. Intenta más tarde.",
-      "unexpected": "Ocurrió un error inesperado."
+      "unexpected": "Ocurrió un error inesperado.",
+      "registrationDisabled": "El registro está actualmente deshabilitado."
     },
     "placeholders": {
       "email": "tucorreo@ejemplo.com",
       "password": "••••••••"
     },
-    "cooldown": "Demasiados intentos. Espera {{seconds}}s."
+    "cooldown": "Demasiados intentos. Espera {{seconds}}s.",
+    "register": {
+      "title": "Crear cuenta",
+      "subtitle": "Regístrate para una cuenta nueva",
+      "fullName": "Nombre completo",
+      "createAccount": "Crear cuenta",
+      "creatingAccount": "Creando cuenta...",
+      "success": "Cuenta creada exitosamente.",
+      "requiresVerification": "Cuenta creada. Verifica tu email antes de iniciar sesión.",
+      "alreadyHaveAccount": "¿Ya tienes cuenta?",
+      "signIn": "Inicia sesión"
+    },
+    "resetPassword": {
+      "title": "Establecer nueva contraseña",
+      "subtitle": "Ingresa tu nueva contraseña a continuación.",
+      "newPassword": "Nueva contraseña",
+      "resetButton": "Restablecer contraseña",
+      "resetting": "Restableciendo...",
+      "success": "Contraseña restablecida correctamente. Por favor inicia sesión.",
+      "invalidLinkError": "Este enlace de restablecimiento es inválido o ha expirado. Por favor solicita uno nuevo.",
+      "invalidLinkTitle": "Enlace inválido",
+      "invalidLinkMessage": "Este enlace de restablecimiento de contraseña parece ser inválido o incompleto.",
+      "requestNewLink": "Solicitar nuevo enlace"
+    },
+    "forgotPasswordPage": {
+      "title": "Restablecer contraseña",
+      "subtitle": "Ingresa tu email para recibir un enlace de restablecimiento.",
+      "checkEmailTitle": "Revisa tu email",
+      "checkEmailSubtitle": "Si existe una cuenta con ese email, recibirás un enlace de restablecimiento de contraseña.",
+      "checkInboxMessage": "Revisa tu bandeja de entrada para el enlace de restablecimiento.",
+      "sending": "Enviando...",
+      "sendResetLink": "Enviar enlace de restablecimiento",
+      "backToSignIn": "← Volver al inicio de sesión"
+    },
+    "verifyEmail": {
+      "loadingTitle": "Verificando...",
+      "verifiedTitle": "Email verificado",
+      "verifiedMessage": "Tu email ha sido verificado exitosamente.",
+      "goDashboard": "Ir al Dashboard",
+      "goSignIn": "Ir a Iniciar sesión",
+      "guestTitle": "Verifica tu email",
+      "guestMessageAuthRequired": "Inicia sesión para verificar tu estado de verificación o solicitar otro email de verificación.",
+      "guestMessageDefault": "Inicia sesión para gestionar la verificación de email, o usa el enlace de verificación enviado a tu bandeja.",
+      "signIn": "Iniciar sesión",
+      "createAccount": "Crear cuenta",
+      "errorTitle": "Problema de verificación",
+      "errorMessageDefault": "No pudimos verificar tu email. El enlace puede ser inválido o estar expirado.",
+      "goProfile": "Ir al Perfil",
+      "pendingTitle": "Verifica tu email",
+      "pendingEmail": "Enviamos un enlace de verificación a",
+      "pendingMessageDefault": "Revisa tu bandeja de entrada y haz clic en el enlace de verificación que te enviamos.",
+      "cooldownMessage": "Puedes reenviar en {{seconds}}s.",
+      "resendButton": "Reenviar email de verificación",
+      "sending": "Enviando...",
+      "statusError": "No se pudo verificar el estado de tu email.",
+      "tooManyAttempts": "Demasiados intentos. Por favor espera {{seconds}}s.",
+      "resendError": "No se pudo reenviar el email de verificación.",
+      "resendSuccess": "Email de verificación enviado.",
+      "alreadyVerifiedMessage": "Tu email ya está verificado."
+    },
+    "validation": {
+      "emailInvalid": "Por favor ingresa un correo electrónico válido.",
+      "nameMin": "El nombre debe tener al menos 2 caracteres.",
+      "passwordConfirmRequired": "Por favor confirma tu contraseña.",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "passwordMin": "La contraseña debe tener al menos {{count}} caracteres.",
+      "passwordUppercase": "La contraseña debe contener al menos una letra mayúscula.",
+      "passwordLowercase": "La contraseña debe contener al menos una letra minúscula.",
+      "passwordNumber": "La contraseña debe contener al menos un número."
+    }
   },
   "profile": {
     "title": "Perfil",
@@ -473,5 +560,102 @@
     "save": "Guardar",
     "noData": "—",
     "unknownDevice": "Dispositivo desconocido"
+  },
+  "serviceAccounts": {
+    "title": "Cuentas de Servicio",
+    "subtitle": "Administra cuentas de servicio y sus claves API para autenticación máquina a máquina.",
+    "actions": {
+      "create": "Crear cuenta de servicio",
+      "cancel": "Cancelar",
+      "saving": "Guardando...",
+      "creating": "Creando...",
+      "updateAccount": "Actualizar cuenta",
+      "close": "Cerrar"
+    },
+    "form": {
+      "createTitle": "Crear cuenta de servicio",
+      "editTitle": "Editar cuenta de servicio",
+      "name": "Nombre",
+      "status": "Estado",
+      "keyName": "Nombre de la clave"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "search": {
+      "placeholder": "Buscar cuentas de servicio..."
+    },
+    "table": {
+      "name": "Cuenta de servicio",
+      "status": "Estado",
+      "createdAt": "Creado",
+      "actions": "Acciones",
+      "loading": "Cargando cuentas de servicio...",
+      "noResults": "No se encontraron cuentas de servicio."
+    },
+    "pagination": {
+      "page": "Página {{current}} de {{total}} — {{count}} cuentas",
+      "noResults": "Sin cuentas de servicio",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "tooltips": {
+      "manageKeys": "Gestionar claves API",
+      "editAccount": "Editar cuenta de servicio",
+      "rotateKey": "Rotar clave",
+      "revokeKey": "Revocar clave",
+      "alreadyRevoked": "Esta clave ya fue revocada",
+      "noKeysPermission": "No tienes permiso para gestionar claves API"
+    },
+    "keysModal": {
+      "title": "Claves API",
+      "titleWithAccount": "Claves API — {{name}}",
+      "createKeyTitle": "Crear nueva clave API",
+      "addKey": "Agregar clave"
+    },
+    "keysTable": {
+      "name": "Clave",
+      "state": "Estado",
+      "lastUsed": "Último uso",
+      "actions": "Acciones",
+      "loading": "Cargando claves...",
+      "noKeys": "Sin claves API. Crea una arriba."
+    },
+    "keyState": {
+      "active": "Activa",
+      "revoked": "Revocada",
+      "expired": "Expirada"
+    },
+    "reveal": {
+      "title": "Clave API creada",
+      "warning": "Esta es la única vez que se mostrará esta clave. Cópiala ahora y guárdala en un lugar seguro — no podrá recuperarse.",
+      "keyLabel": "Clave: {{name}}",
+      "copy": "Copiar clave",
+      "copied": "Copiado al portapapeles",
+      "copyFailed": "No se pudo copiar — cópiala manualmente",
+      "acknowledge": "He guardado esta clave en un lugar seguro.",
+      "done": "La guardé, cerrar"
+    },
+    "confirm": {
+      "rotateMessage": "¿Estás seguro de que quieres rotar la clave \"{{name}}\"? La clave actual quedará invalidada de inmediato.",
+      "revokeMessage": "¿Estás seguro de que quieres revocar la clave \"{{name}}\"? Esta acción no puede deshacerse."
+    },
+    "toast": {
+      "loadError": "Error al cargar cuentas de servicio.",
+      "createError": "Error al crear la cuenta de servicio.",
+      "createSuccess": "Cuenta de servicio creada.",
+      "updateError": "Error al actualizar la cuenta de servicio.",
+      "updateSuccess": "Cuenta de servicio actualizada.",
+      "keysLoadError": "Error al cargar las claves API.",
+      "keyCreateError": "Error al crear la clave API.",
+      "keyRotateError": "Error al rotar la clave API.",
+      "keyRevokeError": "Error al revocar la clave API.",
+      "keyRevokeSuccess": "Clave API revocada."
+    },
+    "validation": {
+      "nameTooShort": "El nombre debe tener al menos 2 caracteres.",
+      "keyNameTooShort": "El nombre de la clave debe tener al menos 2 caracteres."
+    }
   }
 }

@@ -14,6 +14,7 @@ Matriz de control de acceso a nivel de ruta que documenta qué guardas protegen 
 | `/dashboard/roles` | `admin.roles.manage` | ninguna | Solo si tiene permiso | `/dashboard/forbidden` | N/A |
 | `/dashboard/audit-logs` | `admin.audit.view` | ninguna | Solo si tiene permiso | `/dashboard/forbidden` | N/A |
 | `/dashboard/security` | `admin.security.view` | ninguna | Solo si tiene permiso | `/dashboard/forbidden` | N/A |
+| `/dashboard/service-accounts` | `admin.service_accounts.manage` | `serviceAccountsEnabled` | Solo si tiene permiso y capacidad activa | `/dashboard/forbidden` | `/dashboard` |
 | `/dashboard/policies` | `admin.policies.view` | `policyCenterEnabled` | Solo si tiene permiso y capacidad activa | `/dashboard/forbidden` | `/dashboard` |
 | `/dashboard/forbidden` | ninguno | ninguna | No | N/A | N/A |
 

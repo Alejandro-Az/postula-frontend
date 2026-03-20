@@ -117,6 +117,51 @@ describe('useAuthBootstrap — clearAllAuthState integration', () => {
         expect(clearSpy).not.toHaveBeenCalled();
     });
 
+    it('allows a second bootstrap attempt after a transient failure', async () => {
+        const getMe = await getMockedGetMe();
+        getMe
+            .mockResolvedValueOnce({
+                ok: false,
+                data: null,
+                error: { code: 'NETWORK_ERROR', message: 'Network error', details: null },
+                retryAfter: null,
+            })
+            .mockResolvedValue({
+                ok: true,
+                data: {
+                    id: 'USR-RETRY',
+                    name: 'Retry User',
+                    email: 'retry@test.com',
+                    roles: [],
+                    permissions: [],
+                },
+                error: null,
+                retryAfter: null,
+            });
+
+        const { result } = renderHook(() => useAuthBootstrap());
+        const setProfileSpy = vi.spyOn(useAuthStore.getState(), 'setProfile');
+
+        // First call: transient failure
+        let first: boolean | undefined;
+        await act(async () => {
+            first = await result.current.bootstrapAuth();
+        });
+        expect(first).toBe(false);
+
+        // Second call: succeeds — hasRunRef reset allows this
+        let second: boolean | undefined;
+        await act(async () => {
+            second = await result.current.bootstrapAuth();
+        });
+        expect(second).toBe(true);
+        expect(setProfileSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ id: 'USR-RETRY' }),
+            [],
+            [],
+        );
+    });
+
     it('triggers auto-bootstrap when token is present even if user is missing (session healing)', async () => {
         const getMe = await getMockedGetMe();
         getMe.mockResolvedValue({

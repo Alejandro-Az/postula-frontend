@@ -93,11 +93,17 @@ export function useAuthBootstrap(
             return;
         }
 
-        void bootstrapAuth().then((success) => {
-            if (success) {
-                hasRunRef.current = true;
+        hasRunRef.current = true;
+        void (async () => {
+            const success = await bootstrapAuth();
+            // On transient failures (network, server error) allow a retry on the
+            // next render cycle. Auth failures (FAIL_CLOSED_CODES) already call
+            // clearAllAuthState() which nulls the token, so the token guard above
+            // prevents re-running without needing to reset the ref.
+            if (!success) {
+                hasRunRef.current = false;
             }
-        });
+        })();
     }, [auto, hasHydrated, token, bootstrapAuth]);
 
     return {

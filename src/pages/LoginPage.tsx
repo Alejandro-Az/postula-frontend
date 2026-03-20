@@ -69,8 +69,8 @@ const LoginPage: React.FC = () => {
                         break;
 
                     case 'AUTH_EMAIL_NOT_VERIFIED':
-                        setErrorMessage(t('auth.errors.emailNotVerified'));
-                        break;
+                        navigate('/verify-email?reason=auth_required', { replace: true });
+                        return;
 
                     case 'AUTH_TOO_MANY_ATTEMPTS': {
                         const seconds = result.retryAfter ?? 60;

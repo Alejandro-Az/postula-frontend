@@ -12,6 +12,7 @@ interface CapabilitiesState {
     health: HealthResponse | null;
     policyCenterEnabled: boolean;
     policyCenterDegraded: boolean;
+    serviceAccountsEnabled: boolean;
 
     bootstrapPromise: Promise<boolean> | null;
 
@@ -30,6 +31,7 @@ const initialState = {
     health: null,
     policyCenterEnabled: false,
     policyCenterDegraded: false,
+    serviceAccountsEnabled: false,
     bootstrapPromise: null,
 };
 
@@ -50,6 +52,7 @@ const useCapabilitiesStore = create<CapabilitiesState>((set) => ({
             health,
             policyCenterEnabled: health?.policy_center_enabled ?? false,
             policyCenterDegraded: health?.policy_center_degraded ?? false,
+            serviceAccountsEnabled: health?.service_accounts_enabled ?? false,
             bootstrapPromise: null,
         }),
 
@@ -62,6 +65,7 @@ const useCapabilitiesStore = create<CapabilitiesState>((set) => ({
             health: null,
             policyCenterEnabled: false,
             policyCenterDegraded: false,
+            serviceAccountsEnabled: false,
             bootstrapPromise: null,
         }),
 

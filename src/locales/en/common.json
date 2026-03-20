@@ -7,6 +7,7 @@
       "roles": "Roles",
       "auditLogs": "Audit Logs",
       "security": "Security",
+      "serviceAccounts": "Service Accounts",
       "policies": "Policies",
       "profile": "Profile"
     },
@@ -139,7 +140,9 @@
       "actions": "Actions",
       "verified": "Verified",
       "unverified": "Pending",
-      "noData": "—"
+      "noData": "—",
+      "loading": "Loading users...",
+      "empty": "No users found."
     },
     "pagination": {
       "page": "Page {{current}} of {{total}} — {{count}} total users",
@@ -175,6 +178,17 @@
       "createTitle": "Create User",
       "saving": "Saving...",
       "creating": "Creating..."
+    },
+    "tooltips": {
+      "edit": "Edit user",
+      "delete": "Delete user"
+    },
+    "validation": {
+      "nameMin": "Name must be at least 2 characters.",
+      "emailInvalid": "Invalid email address.",
+      "passwordConfirmRequired": "Please confirm the password.",
+      "passwordMismatch": "Passwords do not match.",
+      "passwordRequired": "Password is required."
     }
   },
   "roles": {
@@ -245,6 +259,9 @@
       "managePermissions": "Manage permissions",
       "permissionsUnavailable": "Permissions catalog unavailable",
       "deleteRole": "Delete role"
+    },
+    "validation": {
+      "nameMin": "Role name must be at least 2 characters."
     }
   },
   "auditLogs": {
@@ -408,13 +425,83 @@
       "emailNotVerified": "Your email is not verified yet. Please check your inbox before signing in.",
       "tooManyAttempts": "Too many login attempts. Please wait {{seconds}}s.",
       "accountLocked": "Your account is temporarily locked due to failed attempts. Please try again later.",
-      "unexpected": "An unexpected error occurred."
+      "unexpected": "An unexpected error occurred.",
+      "registrationDisabled": "Registration is currently disabled."
     },
     "placeholders": {
       "email": "you@example.com",
       "password": "••••••••"
     },
-    "cooldown": "Too many attempts. Please wait {{seconds}}s."
+    "cooldown": "Too many attempts. Please wait {{seconds}}s.",
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Sign up for a new account",
+      "fullName": "Full Name",
+      "createAccount": "Create Account",
+      "creatingAccount": "Creating Account...",
+      "success": "Account created successfully.",
+      "requiresVerification": "Account created. Please verify your email before signing in.",
+      "alreadyHaveAccount": "Already have an account?",
+      "signIn": "Sign In"
+    },
+    "resetPassword": {
+      "title": "Set New Password",
+      "subtitle": "Enter your new password below.",
+      "newPassword": "New Password",
+      "resetButton": "Reset Password",
+      "resetting": "Resetting...",
+      "success": "Password reset successfully. Please sign in.",
+      "invalidLinkError": "This reset link is invalid or has expired. Please request a new one.",
+      "invalidLinkTitle": "Invalid Reset Link",
+      "invalidLinkMessage": "This password reset link appears to be invalid or incomplete.",
+      "requestNewLink": "Request New Reset Link"
+    },
+    "forgotPasswordPage": {
+      "title": "Reset Password",
+      "subtitle": "Enter your email to receive a reset link.",
+      "checkEmailTitle": "Check Your Email",
+      "checkEmailSubtitle": "If an account with that email exists, you will receive a password reset link.",
+      "checkInboxMessage": "Check your inbox for the reset link.",
+      "sending": "Sending...",
+      "sendResetLink": "Send Reset Link",
+      "backToSignIn": "← Back to Sign In"
+    },
+    "verifyEmail": {
+      "loadingTitle": "Verifying...",
+      "verifiedTitle": "Email Verified",
+      "verifiedMessage": "Your email has been verified successfully.",
+      "goDashboard": "Go to Dashboard",
+      "goSignIn": "Go to Sign In",
+      "guestTitle": "Verify Your Email",
+      "guestMessageAuthRequired": "Sign in to check your verification status or request another verification email.",
+      "guestMessageDefault": "Sign in to manage email verification, or use the verification link sent to your inbox.",
+      "signIn": "Sign In",
+      "createAccount": "Create Account",
+      "errorTitle": "Verification Problem",
+      "errorMessageDefault": "We could not verify your email. The link may be invalid or expired.",
+      "goProfile": "Go to Profile",
+      "pendingTitle": "Verify Your Email",
+      "pendingEmail": "We sent a verification link to",
+      "pendingMessageDefault": "Check your inbox and click the verification link we sent you.",
+      "cooldownMessage": "You can resend in {{seconds}}s.",
+      "resendButton": "Resend Verification Email",
+      "sending": "Sending...",
+      "statusError": "Unable to check your verification status.",
+      "tooManyAttempts": "Too many attempts. Please wait {{seconds}}s.",
+      "resendError": "Unable to resend verification email.",
+      "resendSuccess": "Verification email sent.",
+      "alreadyVerifiedMessage": "Your email is already verified."
+    },
+    "validation": {
+      "emailInvalid": "Please enter a valid email address.",
+      "nameMin": "Name must be at least 2 characters.",
+      "passwordConfirmRequired": "Please confirm your password.",
+      "passwordMismatch": "Passwords do not match.",
+      "passwordMin": "Password must be at least {{count}} characters.",
+      "passwordUppercase": "Password must contain at least one uppercase letter.",
+      "passwordLowercase": "Password must contain at least one lowercase letter.",
+      "passwordNumber": "Password must contain at least one number."
+    }
   },
   "profile": {
     "title": "Profile",
@@ -473,5 +560,102 @@
     "save": "Save",
     "noData": "—",
     "unknownDevice": "Unknown device"
+  },
+  "serviceAccounts": {
+    "title": "Service Accounts",
+    "subtitle": "Manage service accounts and their API keys for machine-to-machine authentication.",
+    "actions": {
+      "create": "Create Service Account",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "creating": "Creating...",
+      "updateAccount": "Update Account",
+      "close": "Close"
+    },
+    "form": {
+      "createTitle": "Create Service Account",
+      "editTitle": "Edit Service Account",
+      "name": "Name",
+      "status": "Status",
+      "keyName": "Key Name"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "search": {
+      "placeholder": "Search service accounts..."
+    },
+    "table": {
+      "name": "Service Account",
+      "status": "Status",
+      "createdAt": "Created At",
+      "actions": "Actions",
+      "loading": "Loading service accounts...",
+      "noResults": "No service accounts found."
+    },
+    "pagination": {
+      "page": "Page {{current}} of {{total}} — {{count}} accounts",
+      "noResults": "No service accounts",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "tooltips": {
+      "manageKeys": "Manage API keys",
+      "editAccount": "Edit service account",
+      "rotateKey": "Rotate key",
+      "revokeKey": "Revoke key",
+      "alreadyRevoked": "This key has already been revoked",
+      "noKeysPermission": "You don't have permission to manage API keys"
+    },
+    "keysModal": {
+      "title": "API Keys",
+      "titleWithAccount": "API Keys — {{name}}",
+      "createKeyTitle": "Create new API key",
+      "addKey": "Add Key"
+    },
+    "keysTable": {
+      "name": "Key",
+      "state": "State",
+      "lastUsed": "Last Used",
+      "actions": "Actions",
+      "loading": "Loading keys...",
+      "noKeys": "No API keys yet. Create one above."
+    },
+    "keyState": {
+      "active": "Active",
+      "revoked": "Revoked",
+      "expired": "Expired"
+    },
+    "reveal": {
+      "title": "API Key Created",
+      "warning": "This is the only time this key will be shown. Copy it now and store it securely — it cannot be retrieved again.",
+      "keyLabel": "Key: {{name}}",
+      "copy": "Copy key",
+      "copied": "Copied to clipboard",
+      "copyFailed": "Failed to copy — please copy manually",
+      "acknowledge": "I have saved this key in a secure location.",
+      "done": "I've saved it, close"
+    },
+    "confirm": {
+      "rotateMessage": "Are you sure you want to rotate the key \"{{name}}\"? The current key will be immediately invalidated.",
+      "revokeMessage": "Are you sure you want to revoke the key \"{{name}}\"? This action cannot be undone."
+    },
+    "toast": {
+      "loadError": "Failed to load service accounts.",
+      "createError": "Failed to create service account.",
+      "createSuccess": "Service account created.",
+      "updateError": "Failed to update service account.",
+      "updateSuccess": "Service account updated.",
+      "keysLoadError": "Failed to load API keys.",
+      "keyCreateError": "Failed to create API key.",
+      "keyRotateError": "Failed to rotate API key.",
+      "keyRevokeError": "Failed to revoke API key.",
+      "keyRevokeSuccess": "API key revoked."
+    },
+    "validation": {
+      "nameTooShort": "Name must be at least 2 characters.",
+      "keyNameTooShort": "Key name must be at least 2 characters."
+    }
   }
 }

@@ -45,11 +45,13 @@ import {
     type Permission,
 } from '@/lib/api/permissionsApi';
 
-const roleSchema = z.object({
-    name: z.string().min(2, 'Role name must be at least 2 characters'),
-});
+function makeRoleSchema(t: (key: string) => string) {
+    return z.object({
+        name: z.string().min(2, t('roles.validation.nameMin')),
+    });
+}
 
-type RoleFormValues = z.infer<typeof roleSchema>;
+type RoleFormValues = z.infer<ReturnType<typeof makeRoleSchema>>;
 
 function getRolePermissionNames(role: Role): string[] {
     return Array.isArray(role.permissions) ? role.permissions : [];
@@ -105,6 +107,8 @@ const RolesPage: React.FC = () => {
 
     const [permissionsCatalogAvailable, setPermissionsCatalogAvailable] = useState(true);
     const [permissionsCatalogMessage, setPermissionsCatalogMessage] = useState('');
+
+    const roleSchema = useMemo(() => makeRoleSchema(t), [t]);
 
     const createForm = useForm<RoleFormValues>({
         resolver: zodResolver(roleSchema),

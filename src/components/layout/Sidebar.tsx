@@ -9,6 +9,7 @@ import {
     FileText,
     LayoutDashboard,
     LogOut,
+    Server,
     Settings2,
     Shield,
     ShieldAlert,
@@ -29,7 +30,7 @@ interface NavItem {
     labelKey: string;
     path: string;
     permission?: string;
-    requiresCapability?: 'policyCenterEnabled';
+    requiresCapability?: 'policyCenterEnabled' | 'serviceAccountsEnabled';
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -38,6 +39,7 @@ const NAV_ITEMS: NavItem[] = [
     { icon: Shield, labelKey: 'shell.nav.roles', path: '/dashboard/roles', permission: 'admin.roles.manage' },
     { icon: FileText, labelKey: 'shell.nav.auditLogs', path: '/dashboard/audit-logs', permission: 'admin.audit.view' },
     { icon: ShieldAlert, labelKey: 'shell.nav.security', path: '/dashboard/security', permission: 'admin.security.view' },
+    { icon: Server, labelKey: 'shell.nav.serviceAccounts', path: '/dashboard/service-accounts', permission: 'admin.service_accounts.manage', requiresCapability: 'serviceAccountsEnabled' },
     { icon: Settings2, labelKey: 'shell.nav.policies', path: '/dashboard/policies', permission: 'admin.policies.view', requiresCapability: 'policyCenterEnabled' },
     { icon: User, labelKey: 'shell.nav.profile', path: '/dashboard/profile' },
 ];
@@ -52,12 +54,18 @@ const Sidebar: React.FC = () => {
     const isSidebarCollapsed = useUiStore((state) => state.isSidebarCollapsed);
     const toggleSidebar = useUiStore((state) => state.toggleSidebar);
     const policyCenterEnabled = useCapabilitiesStore((state) => state.policyCenterEnabled);
+    const serviceAccountsEnabled = useCapabilitiesStore((state) => state.serviceAccountsEnabled);
+
+    const capabilityMap: Record<'policyCenterEnabled' | 'serviceAccountsEnabled', boolean> = {
+        policyCenterEnabled,
+        serviceAccountsEnabled,
+    };
 
     const visibleItems = NAV_ITEMS.filter((item) => {
         if (item.permission && !hasPermission(permissions, item.permission)) {
             return false;
         }
-        if (item.requiresCapability === 'policyCenterEnabled' && !policyCenterEnabled) {
+        if (item.requiresCapability && !capabilityMap[item.requiresCapability]) {
             return false;
         }
         return true;

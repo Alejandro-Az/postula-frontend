@@ -29,6 +29,7 @@ const UsersPage = lazy(() => import('@/pages/UsersPage'));
 const VerifyEmailPage = lazy(() => import('@/pages/VerifyEmailPage'));
 const AuditLogsPage = lazy(() => import('@/pages/AuditLogsPage'));
 const PoliciesPage = lazy(() => import('@/pages/PoliciesPage'));
+const ServiceAccountsPage = lazy(() => import('@/pages/ServiceAccountsPage'));
 
 const AppRouter: React.FC = () => {
   const { t } = useTranslation('common');
@@ -95,6 +96,26 @@ const AppRouter: React.FC = () => {
                 }
               >
                 <Route path="security" element={<SecurityPage />} />
+              </Route>
+
+              <Route
+                element={
+                  <CapabilityRoute
+                    capability="serviceAccountsEnabled"
+                    redirectTo="/dashboard"
+                  />
+                }
+              >
+                <Route
+                  element={
+                    <PermissionRoute
+                      permission="admin.service_accounts.manage"
+                      redirectTo="/dashboard/forbidden"
+                    />
+                  }
+                >
+                  <Route path="service-accounts" element={<ServiceAccountsPage />} />
+                </Route>
               </Route>
 
               <Route

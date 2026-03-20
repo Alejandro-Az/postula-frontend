@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -12,23 +13,26 @@ import Input from '@/components/ui/Input';
 import { getMe, register as registerApi } from '@/lib/api/authApi';
 import { useCooldown } from '@/lib/hooks/useCooldown';
 import useAuthStore from '@/lib/store/authStore';
-import { passwordComplexitySchema } from '@/lib/utils/validation';
+import { createPasswordComplexitySchema } from '@/lib/utils/validation';
 
-const schema = z
-    .object({
-        name: z.string().min(2, 'Name must be at least 2 characters'),
-        email: z.string().email('Please enter a valid email address'),
-        password: passwordComplexitySchema,
-        password_confirmation: z.string().trim().min(1, 'Please confirm your password'),
-    })
-    .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
-        message: 'Passwords do not match',
-        path: ['password_confirmation'],
-    });
+function makeRegisterSchema(t: (key: string, opts?: Record<string, unknown>) => string) {
+    return z
+        .object({
+            name: z.string().trim().min(2, t('auth.validation.nameMin')),
+            email: z.string().email(t('auth.validation.emailInvalid')),
+            password: createPasswordComplexitySchema(t),
+            password_confirmation: z.string().trim().min(1, t('auth.validation.passwordConfirmRequired')),
+        })
+        .refine((data) => data.password.trim() === data.password_confirmation.trim(), {
+            message: t('auth.validation.passwordMismatch'),
+            path: ['password_confirmation'],
+        });
+}
 
-type FormValues = z.infer<typeof schema>;
+type FormValues = z.infer<ReturnType<typeof makeRegisterSchema>>;
 
 const RegisterPage: React.FC = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -44,6 +48,8 @@ const RegisterPage: React.FC = () => {
         const state = location.state as { from?: string } | null;
         return state?.from || '/dashboard';
     }, [location.state]);
+
+    const schema = useMemo(() => makeRegisterSchema(t), [t]);
 
     const {
         register,
@@ -72,7 +78,7 @@ const RegisterPage: React.FC = () => {
 
             if (!result.ok) {
                 if (result.error.code === 'REGISTRATION_DISABLED') {
-                    setErrorMessage('Registration is currently disabled.');
+                    setErrorMessage(t('auth.errors.registrationDisabled'));
                     return;
                 }
 
@@ -109,11 +115,11 @@ const RegisterPage: React.FC = () => {
                 ) {
                     const seconds = result.retryAfter ?? 60;
                     startCooldown(seconds);
-                    setErrorMessage(`Too many attempts. Please wait ${seconds}s.`);
+                    setErrorMessage(t('auth.cooldown', { seconds }));
                     return;
                 }
 
-                setErrorMessage(result.error.message || 'An unexpected error occurred.');
+                setErrorMessage(result.error.message || t('auth.errors.unexpected'));
                 return;
             }
 
@@ -145,12 +151,12 @@ const RegisterPage: React.FC = () => {
                     );
                 }
 
-                toast.success('Account created successfully.');
+                toast.success(t('auth.register.success'));
                 navigate(redirectTo, { replace: true });
                 return;
             }
 
-            toast.success('Account created. Please verify your email before signing in.');
+            toast.success(t('auth.register.requiresVerification'));
             navigate('/login', { replace: true });
         } finally {
             setIsLoading(false);
@@ -167,39 +173,38 @@ const RegisterPage: React.FC = () => {
                         className="mx-auto mb-6 h-20 w-20"
                         style={{ filter: 'drop-shadow(0 0 16px rgba(201, 168, 76, 0.7))' }}
                     />
-                    <h1 className="text-3xl font-bold text-[#F0EDE6]">Create Account</h1>
-                    <p className="mt-2 text-[#7A8394]">Sign up for a new account</p>
+                    <h1 className="text-3xl font-bold text-[#F0EDE6]">{t('auth.register.title')}</h1>
+                    <p className="mt-2 text-[#7A8394]">{t('auth.register.subtitle')}</p>
                 </div>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                     <Input
-                        label="Full Name"
+                        label={t('auth.register.fullName')}
                         type="text"
-                        placeholder="John Doe"
                         error={errors.name?.message}
                         {...register('name')}
                     />
 
                     <Input
-                        label="Email"
+                        label={t('users.form.email')}
                         type="email"
-                        placeholder="you@example.com"
+                        placeholder={t('auth.placeholders.email')}
                         error={errors.email?.message}
                         {...register('email')}
                     />
 
                     <Input
-                        label="Password"
+                        label={t('auth.password')}
                         type="password"
-                        placeholder="••••••••"
+                        placeholder={t('auth.placeholders.password')}
                         error={errors.password?.message}
                         {...register('password')}
                     />
 
                     <Input
-                        label="Confirm Password"
+                        label={t('users.form.passwordConfirmation')}
                         type="password"
-                        placeholder="••••••••"
+                        placeholder={t('auth.placeholders.password')}
                         error={errors.password_confirmation?.message}
                         {...register('password_confirmation')}
                     />
@@ -212,7 +217,7 @@ const RegisterPage: React.FC = () => {
 
                     {isCoolingDown && (
                         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-center text-sm text-amber-300">
-                            Please wait {cooldown}s.
+                            {t('auth.cooldown', { seconds: cooldown })}
                         </div>
                     )}
 
@@ -222,13 +227,14 @@ const RegisterPage: React.FC = () => {
                         className="w-full"
                         disabled={isLoading || isCoolingDown}
                     >
-                        {isLoading ? 'Creating Account...' : 'Create Account'}
+                        {isLoading ? t('auth.register.creatingAccount') : t('auth.register.createAccount')}
                     </Button>
                 </form>
 
                 <div className="mt-6 text-center text-sm">
                     <Link to="/login" className="text-[#7A8394] transition-colors hover:text-[#C9A84C]">
-                        Already have an account? <span className="text-[#C9A84C]">Sign In</span>
+                        {t('auth.register.alreadyHaveAccount')}{' '}
+                        <span className="text-[#C9A84C]">{t('auth.register.signIn')}</span>
                     </Link>
                 </div>
             </div>
