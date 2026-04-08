@@ -7,11 +7,13 @@ export interface User {
     id: string;
     name: string;
     email: string;
+    phone?: string | null;
     username?: string | null;
     status?: string | null;
     role?: string | null;
     avatar?: string | null;
     email_verified_at?: string | null;
+    account_type?: 'company' | 'user' | null;
 }
 
 interface AuthState {

@@ -36,4 +36,21 @@ test_results.json
 *.sln
 *.sw?
 
-AGENTS.md
+# Local AI/editor settings
+.claude/
+
+# Local temporary reports
+diff.txt
+full_error.txt
+result.txt
+test_results.txt
+testout*.txt
+tsc_output.txt
+
+# Local planning/checklist docs
+CAMBIOS_REQUERIDOS.md
+CAMBIOS_UI_UX.md
+FIX_LIST.md
+REPORTE_QA.md
+STATUS.md
+FRONTEND_INTEGRATION.md

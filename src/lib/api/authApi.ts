@@ -8,8 +8,10 @@ export interface AuthUserSummary {
     id: string;
     name: string;
     email: string;
+    phone?: string | null;
     username?: string | null;
     status?: string | null;
+    account_type?: 'company' | 'user' | null;
 }
 
 export interface LoginResponse {
@@ -29,9 +31,11 @@ export interface MeResponse {
     id: string;
     name: string;
     email: string;
+    phone?: string | null;
     username: string | null;
     roles: string[];
     permissions: string[];
+    account_type?: 'company' | 'user' | null;
 }
 
 export interface RegisterPayload {

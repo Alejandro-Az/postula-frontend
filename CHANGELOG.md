@@ -5,7 +5,7 @@
 - **Módulo Cuentas de Servicio y API Keys** — gestión completa de service accounts con creación, edición (nombre + estado) y CRUD de API keys (crear, rotar, revocar). Reveal modal con copia al portapapeles y gate de acknowledgment para la clave en texto plano.
 - **Token refresh transparente** — `apiClient` intercepta `AUTH_TOKEN_EXPIRED` (401), intenta `POST /auth/refresh` antes de redirigir a login. Serializado: múltiples requests concurrentes comparten una sola promesa de refresh, evitando llamadas duplicadas.
 - **Capability flag `serviceAccountsEnabled`** — el endpoint `/health` del backend ahora expone `service_accounts_enabled` (leído de `KAAN_FEATURE_API_KEYS`). El frontend lo consume en `capabilitiesStore`, oculta la entrada del sidebar y bloquea la ruta si el flag está en `false`.
-- **Manuales de usuario** — `docs/manual-administrador.md` (operador/proveedor) y `docs/manual-cliente.md` (admin del sistema contratado).
+- **Manuales de usuario** — `docs/product/manual-administrador.md` (operador/proveedor) y `docs/product/manual-cliente.md` (admin del sistema contratado).
 
 ### Corregido
 
@@ -31,7 +31,7 @@
 - Implementación completa de `i18next` y `react-i18next`.
 - Cobertura de 12 dominios en español e inglés (~360 claves con paridad total).
 - Ayuda contextual (Tooltips) para términos técnicos (RBAC) integrada en el sistema i18n.
-- Guía de internacionalización para desarrollos futuros (`docs/i18n-guidelines.md`).
+- Guía de internacionalización para desarrollos futuros (`docs/active/i18n-guidelines.md`).
 
 ### Añadido (PR10 - Premium Shell & UX)
 
@@ -45,12 +45,12 @@
 - Módulo MVP del Centro de Políticas integrado con contratos del backend.
 - Manejo de conflictos en la actualización de políticas con UX compatible con `If-Match`/ETag.
 - Documentación de preparación para QA:
-  - `docs/frontend-regression-checklist.md`
-  - `docs/frontend-permission-matrix.md`
-  - `docs/alpha-signoff.md`
+  - `docs/active/frontend-regression-checklist.md`
+  - `docs/active/frontend-permission-matrix.md`
+  - `docs/historical/alpha-signoff.md`
 - Documentación de reutilización:
-  - `docs/core-adaptation-guide.md`
-  - `docs/core-baseline-release.md`
+  - `docs/reference-core/core-adaptation-guide.md`
+  - `docs/historical/core-baseline-release.md`
 - Plantilla de Pull Request para estandarizar los criterios de calidad en la implementación.
 
 ### Cambiado

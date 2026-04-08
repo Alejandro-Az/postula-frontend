@@ -27,21 +27,21 @@ Base de frontend administrativa reutilizable para el backend de Kaan Core.
 
 | Documento | Audiencia |
 |---|---|
-| [Manual del Administrador](docs/manual-administrador.md) | Operador/proveedor — cubre todas las secciones incluyendo Policy Center, Service Accounts y gestión de deployments para clientes |
-| [Manual del Cliente](docs/manual-cliente.md) | Administrador del sistema contratado — cubre usuarios, roles, auditoría y seguridad |
+| [Manual del Administrador](docs/product/manual-administrador.md) | Operador/proveedor — cubre todas las secciones incluyendo Policy Center, Service Accounts y gestión de deployments para clientes |
+| [Manual del Cliente](docs/product/manual-cliente.md) | Administrador del sistema contratado — cubre usuarios, roles, auditoría y seguridad |
 
 ## Documentación Core
 
-- [Arquitectura Técnica (Nivel 1)](docs/ARQUITECTURA.md)
-- [Contratos de Integración de Frontend (Nivel 2)](docs/frontend-integration.md)
-- [Documentación de Producto (Nivel 3)](docs/PRODUCTO.md)
-- [Contratos Globales de API](docs/CONTRACTS.md)
-- [Matriz de Permisos y Capacidades](docs/frontend-permission-matrix.md)
-- [Lista de Verificación de Regresión](docs/frontend-regression-checklist.md)
-- [Aprobación Alpha (Sign-off)](docs/alpha-signoff.md)
-- [Guía de Adaptación del Core](docs/core-adaptation-guide.md)
-- [Lanzamiento del Baseline del Core](docs/core-baseline-release.md)
-- [Guía de Internacionalización (i18n)](docs/i18n-guidelines.md)
+- [Arquitectura Técnica (Nivel 1)](docs/reference-core/ARQUITECTURA.md)
+- [Contratos de Integración de Frontend (Nivel 2)](docs/active/FRONTEND_INTEGRATION.md)
+- [Documentación de Producto (Nivel 3)](docs/product/PRODUCTO.md)
+- [Contratos Globales de API](docs/reference-core/CONTRACTS.md)
+- [Matriz de Permisos y Capacidades](docs/active/frontend-permission-matrix.md)
+- [Lista de Verificación de Regresión](docs/active/frontend-regression-checklist.md)
+- [Aprobación Alpha (Sign-off)](docs/historical/alpha-signoff.md)
+- [Guía de Adaptación del Core](docs/reference-core/core-adaptation-guide.md)
+- [Lanzamiento del Baseline del Core](docs/historical/core-baseline-release.md)
+- [Guía de Internacionalización (i18n)](docs/active/i18n-guidelines.md)
 
 ## Internacionalización (i18n)
 
@@ -52,7 +52,7 @@ El core incluye soporte de internacionalización con `i18next` + `react-i18next`
 - **Archivos de traducción:** `src/locales/{idioma}/common.json`
 - **Componentes migrados:** Login, Registro, Recuperación de contraseña, Verificación de email, Interfaz Principal (Sidebar, Topbar), Dashboard, Usuarios, Roles, Centro de Seguridad, Auditoría, Cuentas de Servicio, Centro de Políticas, Perfil, Error Boundary
 
-Para agregar traducciones o nuevos idiomas, consulta la [Guía de i18n](docs/i18n-guidelines.md).
+Para agregar traducciones o nuevos idiomas, consulta la [Guía de i18n](docs/active/i18n-guidelines.md).
 
 ## CI Gate Obligatorio
 

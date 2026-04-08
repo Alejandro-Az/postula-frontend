@@ -132,7 +132,8 @@ describe('useAuthBootstrap — clearAllAuthState integration', () => {
                     id: 'USR-RETRY',
                     name: 'Retry User',
                     email: 'retry@test.com',
-                    roles: [],
+                    account_type: 'company',
+                    roles: ['company'],
                     permissions: [],
                 },
                 error: null,
@@ -156,8 +157,8 @@ describe('useAuthBootstrap — clearAllAuthState integration', () => {
         });
         expect(second).toBe(true);
         expect(setProfileSpy).toHaveBeenCalledWith(
-            expect.objectContaining({ id: 'USR-RETRY' }),
-            [],
+            expect.objectContaining({ id: 'USR-RETRY', account_type: 'company' }),
+            ['company'],
             [],
         );
     });
@@ -170,7 +171,8 @@ describe('useAuthBootstrap — clearAllAuthState integration', () => {
                 id: 'USR-RECOVERED',
                 name: 'Healed User',
                 email: 'healed@test.com',
-                roles: ['admin'],
+                account_type: 'company',
+                roles: ['company'],
                 permissions: ['*'],
             },
             error: null,
@@ -190,8 +192,8 @@ describe('useAuthBootstrap — clearAllAuthState integration', () => {
 
         await waitFor(() => {
             expect(setProfileSpy).toHaveBeenCalledWith(
-                expect.objectContaining({ id: 'USR-RECOVERED' }),
-                ['admin'],
+                expect.objectContaining({ id: 'USR-RECOVERED', account_type: 'company' }),
+                ['company'],
                 ['*'],
             );
         });

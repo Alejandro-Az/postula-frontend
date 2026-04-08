@@ -4,16 +4,22 @@ import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
+    Briefcase,
+    Building2,
     ChevronLeft,
     ChevronRight,
+    ClipboardList,
     FileText,
     LayoutDashboard,
+    List,
     LogOut,
     Server,
     Settings2,
     Shield,
     ShieldAlert,
+    Star,
     User,
+    UserCheck,
     Users,
 } from 'lucide-react';
 
@@ -44,6 +50,15 @@ const NAV_ITEMS: NavItem[] = [
     { icon: User, labelKey: 'shell.nav.profile', path: '/dashboard/profile' },
 ];
 
+const POSTULA_NAV_ITEMS: NavItem[] = [
+    { icon: UserCheck, labelKey: 'shell.nav.postulaCandiates', path: '/dashboard/candidates', permission: 'postula.candidates.view' },
+    { icon: Building2, labelKey: 'shell.nav.postulaCompanies', path: '/dashboard/companies', permission: 'postula.companies.view' },
+    { icon: List, labelKey: 'shell.nav.postulaCatalogJobs', path: '/dashboard/catalog-jobs', permission: 'postula.jobs.view' },
+    { icon: Briefcase, labelKey: 'shell.nav.postulaCompanyJobs', path: '/dashboard/company-jobs', permission: 'postula.company_jobs.view' },
+    { icon: ClipboardList, labelKey: 'shell.nav.postulaCvRequests', path: '/dashboard/cv-requests', permission: 'postula.cv_requests.view' },
+    { icon: Star, labelKey: 'shell.nav.postulaReviews', path: '/dashboard/reviews', permission: 'postula.reviews.view' },
+]
+
 const Sidebar: React.FC = () => {
     const { t } = useTranslation();
     const location = useLocation();
@@ -66,6 +81,13 @@ const Sidebar: React.FC = () => {
             return false;
         }
         if (item.requiresCapability && !capabilityMap[item.requiresCapability]) {
+            return false;
+        }
+        return true;
+    });
+
+    const visiblePostulaItems = POSTULA_NAV_ITEMS.filter((item) => {
+        if (item.permission && !hasPermission(permissions, item.permission)) {
             return false;
         }
         return true;
@@ -116,6 +138,35 @@ const Sidebar: React.FC = () => {
                             </Link>
                         );
                     })}
+
+                    {visiblePostulaItems.length > 0 && (
+                        <>
+                            <div className="kf-divider my-4" />
+                            {!isSidebarCollapsed && (
+                                <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-[#7A8394]">
+                                    Postula
+                                </p>
+                            )}
+                            {visiblePostulaItems.map((item) => {
+                                const Icon = item.icon;
+                                const label = t(item.labelKey);
+                                const isActive =
+                                    location.pathname === item.path ||
+                                    location.pathname.startsWith(`${item.path}/`);
+                                return (
+                                    <Link
+                                        key={item.path}
+                                        to={item.path}
+                                        className={isActive ? 'sidebar-item-active' : 'sidebar-item'}
+                                        title={isSidebarCollapsed ? label : undefined}
+                                    >
+                                        <Icon size={20} />
+                                        {!isSidebarCollapsed && <span>{label}</span>}
+                                    </Link>
+                                );
+                            })}
+                        </>
+                    )}
 
                     <div className="kf-divider my-4" />
 

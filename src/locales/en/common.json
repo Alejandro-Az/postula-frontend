@@ -657,5 +657,198 @@
       "nameTooShort": "Name must be at least 2 characters.",
       "keyNameTooShort": "Key name must be at least 2 characters."
     }
+  },
+  "postula": {
+    "search": {
+      "placeholder": "e.g. junior PHP developer Laravel",
+      "button": "Search",
+      "title": "Search jobs",
+      "subtitle": "Find your next job with semantic search",
+      "resultsCount": "{{count}} result(s) for «{{query}}»",
+      "noResults": "No results found for «{{query}}»",
+      "noResultsHint": "Try more general or different terms.",
+      "saveJob": "Save",
+      "savingJob": "Saving...",
+      "viewSaved": "View saved →",
+      "aiBadge": "Advanced AI-powered search",
+      "subtitleAlt": "Find and apply to jobs",
+      "suggestionsTitle": "Search suggestions",
+      "suggestionsSubtitle": "Quick shortcuts to start a search.",
+      "haveJobTitle": "Have a vacancy?",
+      "haveJobButton": "I have a vacancy",
+      "modalityTitle": "Modality",
+      "modalityAny": "Any modality",
+      "modalityRemote": "Remote only",
+      "modalityHybrid": "Hybrid",
+      "modalityPresencial": "On-site only",
+      "fallbackTitle": "No exact matches",
+      "fallbackMessage": "No exact matches found. Showing related results.",
+      "errors": {
+        "unavailableTitle": "Search unavailable",
+        "unavailableMessage": "The search service is temporarily down. Please try again in a few minutes.",
+        "rateLimitTitle": "Too many searches",
+        "rateLimitMessage": "You reached the search limit. You can search again in {{seconds}}s.",
+        "unknownTitle": "Search error",
+        "unknownMessage": "An unexpected error occurred. Please try again."
+      }
+    },
+    "matchScore": {
+      "label": "Relevance",
+      "tooltip": "Search relevance — how well this job matches your search, not your CV"
+    },
+    "savedJobs": {
+      "title": "Saved jobs",
+      "totalCount": "{{count}} saved job(s)",
+      "empty": "You have no saved jobs yet",
+      "emptyHint": "Search for jobs and save the ones you like.",
+      "searchCta": "Search jobs",
+      "loadError": "Could not load saved jobs.",
+      "viewDetail": "View detail",
+      "delete": "Remove",
+      "deleting": "Removing...",
+      "deleteAriaLabel": "Remove «{{title}}»",
+      "previous": "Previous",
+      "next": "Next",
+      "pageInfo": "Page {{current}} of {{total}}"
+    },
+    "jobDetail": {
+      "backToSaved": "Back to saved jobs",
+      "loadError": "Could not load this job.",
+      "applyButton": "Apply",
+      "cvSection": "Personalised CV Package",
+      "cvEmpty": "You haven't generated your CV package for this job yet.",
+      "generateCvButton": "Generate CV package",
+      "cvGenerating": "Generating your CV package with AI… this may take up to a minute.",
+      "cvErrorTitle": "CV generation error",
+      "cvTimeout": "Generation took too long. Please try again.",
+      "profileIncompleteTitle": "Your CV is missing",
+      "profileIncompleteMessage": "You need to upload your CV before generating the personalised package.",
+      "profileIncompleteCta": "Upload my CV →"
+    },
+    "cvPackage": {
+      "tabs": {
+        "adapted_cv": "Adapted CV",
+        "cover_letter": "Cover letter",
+        "why_apply": "Why apply",
+        "interview_questions": "Interview questions",
+        "study_plan": "Study plan"
+      }
+    },
+    "status": {
+      "saved": "Saved",
+      "applied": "Applied",
+      "interviewing": "Interview",
+      "accepted": "Accepted",
+      "rejected": "Rejected"
+    },
+    "inicio": {
+      "greeting": "Hello!",
+      "greetingNamed": "Hello, {{name}}!",
+      "subtitle": "Here are your stats and recent jobs.",
+      "loadError": "Could not load the home dashboard.",
+      "onboardingTitle": "Upload your CV to get started",
+      "onboardingMessage": "With your CV you can search for jobs with semantic matching and generate personalised application packages.",
+      "onboardingCta": "Go to my profile →",
+      "statsSection": "Summary",
+      "statTotalSaved": "Saved jobs",
+      "statCvPackages": "CV packages generated",
+      "statActiveListings": "Active job listings on the platform",
+      "statusSection": "Application status",
+      "recentSection": "Recently saved",
+      "viewAllSaved": "View all →",
+      "noRecentJobs": "You haven't saved any jobs yet.",
+      "searchCta": "Search jobs →",
+      "searchAction": "Search jobs",
+      "savedAction": "View saved"
+    },
+    "profile": {
+      "title": "My profile",
+      "subtitle": "Set your job search preferences and upload your CV.",
+      "loadError": "Could not load your profile.",
+      "noCvTitle": "You haven't uploaded your CV yet",
+      "noCvMessage": "Without a CV, semantic search and CV package generation will not be available.",
+      "cvLoaded": "CV loaded",
+      "cvWordCount": "{{count}} words",
+      "cvUpdatedAt": "Updated on {{date}}",
+      "preferencesSection": "Job search preferences",
+      "desiredTitle": "Desired job title",
+      "desiredTitlePlaceholder": "e.g. Full Stack Developer",
+      "desiredLocation": "Desired location",
+      "desiredLocationPlaceholder": "e.g. Buenos Aires, Argentina",
+      "seniorityLevel": "Seniority level",
+      "seniorityNone": "Not specified",
+      "yearsExperience": "Years of experience",
+      "openToRemote": "Do you prefer remote, on-site, or both?",
+      "availability": "Availability",
+      "availabilityImmediate": "Immediate",
+      "availabilityNotLooking": "No longer looking for work",
+      "availabilityFromDate": "Available from a date",
+      "seniority": {
+        "trainee": "Trainee",
+        "junior": "Junior",
+        "mid": "Mid-level",
+        "senior": "Senior",
+        "lead": "Lead",
+        "principal": "Principal"
+      },
+      "cvSection": "Curriculum vitae",
+      "cvHint": "Paste your updated CV text to improve semantic matching. The previous CV will be replaced.",
+      "cvHintNew": "Paste your CV text to enable semantic matching and personalised CV package generation.",
+      "cvPlaceholder": "Paste the full text of your CV here (max. 50 000 characters)...",
+      "cvTooLong": "CV cannot exceed 50 000 characters.",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "saveSuccess": "Profile updated successfully.",
+      "saveError": "Could not save your profile.",
+      "wizardOpen": "Create CV with AI"
+    },
+    "auth": {
+      "login": {
+        "title": "Welcome to Job fAInder",
+        "subtitle": "Sign in to find your next job",
+        "email": "Email",
+        "emailPlaceholder": "you@example.com",
+        "password": "Password",
+        "passwordPlaceholder": "••••••••",
+        "submit": "Sign in",
+        "submitting": "Signing in...",
+        "noAccount": "Don't have an account?",
+        "registerLink": "Register with an invitation code",
+        "forgotPassword": "Forgot your password?",
+        "successMessage": "Signed in successfully."
+      },
+      "register": {
+        "title": "Create account",
+        "subtitle": "Register with your invitation code",
+        "name": "Full name",
+        "namePlaceholder": "Your full name",
+        "email": "Email",
+        "emailPlaceholder": "you@example.com",
+        "password": "Password",
+        "passwordPlaceholder": "At least 8 characters",
+        "passwordHint": "At least 8 characters, one uppercase, one lowercase, and one number.",
+        "passwordConfirmation": "Confirm password",
+        "passwordConfirmationPlaceholder": "Repeat your password",
+        "invitationCode": "Invitation code",
+        "invitationCodePlaceholder": "32-character code",
+        "submit": "Create account",
+        "submitting": "Creating account...",
+        "alreadyHaveAccount": "Already have an account?",
+        "signIn": "Sign in",
+        "successMessage": "Account created. Complete your profile to get started."
+      },
+      "errors": {
+        "invalidCredentials": "Incorrect email or password.",
+        "accountInactive": "Your account is inactive. Please contact support.",
+        "tooManyAttempts": "Too many attempts. Please wait {{seconds}}s.",
+        "accountLocked": "Your account is temporarily locked. Please try again later.",
+        "invitationInvalid": "The invitation code is invalid, already used, or expired.",
+        "unexpected": "An unexpected error occurred. Please try again."
+      },
+      "validation": {
+        "passwordRequirements": "Password must be at least 8 characters with one uppercase, one lowercase, and one number.",
+        "invitationCodeLength": "The invitation code must be exactly 32 characters."
+      }
+    }
   }
 }

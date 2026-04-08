@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @theme {
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
@@ -203,6 +204,224 @@ body::before {
 
 .shadow-\[0_0_16px_rgba\(201\,168\,76\,0\.3\)\] {
   box-shadow: 0 0 16px rgba(201, 168, 76, 0.3);
+}
+
+/* ── Shell público — Job fAInder ── */
+.public-shell {
+  --postula-dark:         #111827;
+  --postula-blue:         #0E9F6E;
+  --postula-blue-soft:    #ECFDF5;
+  --postula-blue-text:    #065F46;
+  --postula-jade:         #0E9F6E;
+  --postula-jade-soft:    #ECFDF5;
+  --postula-jade-text:    #065F46;
+  --postula-bg:           #F9FAFB;
+  --postula-bg-card:      #FFFFFF;
+  --postula-text:         #111827;
+  --postula-muted:        #6B7280;
+  --postula-border:       #E5E7EB;
+  --postula-error:        #DC2626;
+  --postula-error-bg:     #FEF2F2;
+  --postula-error-border: #FECACA;
+  --postula-error-text:   #991B1B;
+  --postula-warn-bg:      #FFFBEB;
+  --postula-warn-border:  #FDE68A;
+  --postula-warn-text:    #92400E;
+  --postula-status-saved-header-bg:        #FEF08A;
+  --postula-status-saved-header-text:      #713F12;
+  --postula-status-saved-column-bg:        #FEF9C3;
+  --postula-status-applied-header-bg:      #CCCCFF;
+  --postula-status-applied-header-text:    #312E81;
+  --postula-status-applied-column-bg:      #EEF2FF;
+  --postula-status-interviewing-header-bg: #DBEAFE;
+  --postula-status-interviewing-header-text:#1E40AF;
+  --postula-status-interviewing-column-bg: #EFF6FF;
+  --postula-status-accepted-header-bg:     #D1FAE5;
+  --postula-status-accepted-header-text:   #065F46;
+  --postula-status-accepted-column-bg:     #F0FDF4;
+  --postula-status-rejected-header-bg:     #FEE2E2;
+  --postula-status-rejected-header-text:   #991B1B;
+  --postula-status-rejected-column-bg:     #FFF5F5;
+}
+
+.public-shell.dark {
+  --postula-dark:         #0D1117;
+  --postula-blue:         #10B981;
+  --postula-blue-soft:    #064E3B;
+  --postula-blue-text:    #6EE7B7;
+  --postula-jade:         #10B981;
+  --postula-jade-soft:    #064E3B;
+  --postula-jade-text:    #6EE7B7;
+  --postula-bg:           #111827;
+  --postula-bg-card:      #1F2937;
+  --postula-text:         #F9FAFB;
+  --postula-muted:        #9CA3AF;
+  --postula-border:       #374151;
+  --postula-error:        #F87171;
+  --postula-error-bg:     #450A0A;
+  --postula-error-border: #7F1D1D;
+  --postula-error-text:   #FCA5A5;
+  --postula-warn-bg:      #451A03;
+  --postula-warn-border:  #78350F;
+  --postula-warn-text:    #FCD34D;
+  --postula-status-saved-header-bg:        #78350F;
+  --postula-status-saved-header-text:      #FDE68A;
+  --postula-status-saved-column-bg:        #451A03;
+  --postula-status-applied-header-bg:      #312E81;
+  --postula-status-applied-header-text:    #C7D2FE;
+  --postula-status-applied-column-bg:      #1E1B4B;
+  --postula-status-interviewing-header-bg: #1E3A5F;
+  --postula-status-interviewing-header-text:#BFDBFE;
+  --postula-status-interviewing-column-bg: #0F172A;
+  --postula-status-accepted-header-bg:     #14532D;
+  --postula-status-accepted-header-text:   #BBF7D0;
+  --postula-status-accepted-column-bg:     #052E16;
+  --postula-status-rejected-header-bg:     #7F1D1D;
+  --postula-status-rejected-header-text:   #FECACA;
+  --postula-status-rejected-column-bg:     #450A0A;
+}
+
+/* ── CV Markdown content ── */
+.public-shell .cv-markdown {
+  color: var(--postula-text);
+  line-height: 1.7;
+  font-size: 0.875rem;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  min-width: 0;
+}
+.public-shell .cv-markdown h1,
+.public-shell .cv-markdown h2,
+.public-shell .cv-markdown h3,
+.public-shell .cv-markdown h4 {
+  color: var(--postula-text);
+  font-weight: 500;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.public-shell .cv-markdown h1:first-child,
+.public-shell .cv-markdown h2:first-child,
+.public-shell .cv-markdown h3:first-child {
+  margin-top: 0;
+}
+.public-shell .cv-markdown h1 { font-size: 1.125rem; }
+.public-shell .cv-markdown h2 { font-size: 1rem; }
+.public-shell .cv-markdown h3 { font-size: 0.875rem; }
+.public-shell .cv-markdown p {
+  line-height: 1.7;
+  margin-bottom: 0.625rem;
+}
+.public-shell .cv-markdown ul {
+  list-style: disc;
+  padding-left: 1.375rem;
+  margin-bottom: 0.75rem;
+}
+.public-shell .cv-markdown ol {
+  list-style: decimal;
+  padding-left: 1.375rem;
+  margin-bottom: 0.75rem;
+}
+.public-shell .cv-markdown li {
+  margin-bottom: 0.375rem;
+  line-height: 1.6;
+}
+.public-shell .cv-markdown strong {
+  color: var(--postula-text);
+  font-weight: 600;
+}
+.public-shell .cv-markdown code {
+  background-color: var(--postula-bg);
+  border: 1px solid var(--postula-border);
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.8125em;
+}
+.public-shell .cv-markdown pre {
+  background-color: var(--postula-bg);
+  border: 1px solid var(--postula-border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+  margin-bottom: 0.75rem;
+}
+.public-shell .cv-markdown pre code {
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+.public-shell .cv-markdown hr {
+  border-color: var(--postula-border);
+  margin: 1rem 0;
+}
+
+/* Settings gear icon — colors on container hover */
+.settings-gear-icon {
+  color: rgba(255, 255, 255, 0.35);
+}
+.settings-gear-link:hover .settings-gear-icon {
+  color: var(--postula-jade);
+}
+
+.public-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--postula-border);
+  background-color: var(--postula-bg);
+  padding: 0.625rem 1rem;
+  color: var(--postula-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+}
+
+.public-input:focus {
+  border-color: var(--postula-blue);
+  box-shadow: 0 0 0 3px var(--postula-blue-soft);
+}
+
+.public-input--error {
+  border-color: var(--postula-error);
+}
+
+.public-input--error:focus {
+  border-color: var(--postula-error);
+  box-shadow: 0 0 0 3px var(--postula-error-bg);
+}
+
+.public-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-radius: 0.5rem;
+  border: none;
+  background-color: var(--postula-blue);
+  padding: 0.625rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  transition: opacity 0.15s ease;
+  cursor: pointer;
+}
+
+.public-btn-primary:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.public-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── Sidebar responsivo ── */
+@media (max-width: 767px) {
+  .public-sidebar {
+    width: 260px !important;
+  }
+  .public-layout-content {
+    margin-left: 0 !important;
+  }
 }
 
 /* ── Animaciones de resaltado premium (F1.3) ── */
