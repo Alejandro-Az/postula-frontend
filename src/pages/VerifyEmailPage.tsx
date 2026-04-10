@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle, Loader2, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 
-import Button from '@/components/ui/Button';
 import { getVerificationStatus, resendVerification } from '@/lib/api/authApi';
 import { useCooldown } from '@/lib/hooks/useCooldown';
 import useAuthStore from '@/lib/store/authStore';
@@ -22,7 +21,6 @@ const VerifyEmailPage: React.FC = () => {
 
     const [viewState, setViewState] = useState<VerifyViewState>('loading');
     const [message, setMessage] = useState('');
-
     const [isSending, setIsSending] = useState(false);
 
     const { cooldown, isCoolingDown, startCooldown } = useCooldown();
@@ -77,9 +75,7 @@ const VerifyEmailPage: React.FC = () => {
     }, [messageParam, reasonParam, user, verifiedParam, t]);
 
     const handleResend = async () => {
-        if (!user || isCoolingDown) {
-            return;
-        }
+        if (!user || isCoolingDown) return;
 
         setIsSending(true);
 
@@ -93,7 +89,6 @@ const VerifyEmailPage: React.FC = () => {
                     toast.error(t('auth.verifyEmail.tooManyAttempts', { seconds }));
                     return;
                 }
-
                 toast.error(result.error.message || t('auth.verifyEmail.resendError'));
                 return;
             }
@@ -105,125 +100,161 @@ const VerifyEmailPage: React.FC = () => {
         }
     };
 
+    // ── Shared layout wrapper ─────────────────────────────────────────────────
+
+    const card = (children: React.ReactNode) => (
+        <div
+            className="flex min-h-screen items-center justify-center p-4"
+            style={{ backgroundColor: 'var(--postula-bg)' }}
+        >
+            <div className="w-full max-w-md space-y-6">
+                <Link to="/" className="flex items-center justify-center gap-3 transition-opacity hover:opacity-80">
+                    <img
+                        src="/logo-icon.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="h-10 w-10 rounded-xl object-contain"
+                    />
+                    <span className="text-xl font-bold tracking-tight" style={{ color: 'var(--postula-text)' }}>
+                        Job f<span style={{ color: '#0E9F6E' }}>AI</span>nder
+                    </span>
+                </Link>
+                <div
+                    className="rounded-2xl p-8 text-center space-y-5"
+                    style={{ backgroundColor: 'var(--postula-bg-card)', border: '1px solid var(--postula-border)' }}
+                >
+                    {children}
+                </div>
+            </div>
+        </div>
+    );
+
+    // ── States ────────────────────────────────────────────────────────────────
+
     if (viewState === 'loading') {
         return (
-            <div className="flex min-h-screen flex-col items-center justify-center gap-3">
-                <Loader2 className="h-8 w-8 animate-spin text-[#C9A84C]" />
-                <p className="text-sm text-[#7A8394]">{t('auth.verifyEmail.loadingTitle')}</p>
+            <div
+                className="flex min-h-screen flex-col items-center justify-center gap-3"
+                style={{ backgroundColor: 'var(--postula-bg)' }}
+            >
+                <Loader2 className="h-8 w-8 animate-spin" style={{ color: '#0E9F6E' }} />
+                <p className="text-sm" style={{ color: 'var(--postula-muted)' }}>
+                    {t('auth.verifyEmail.loadingTitle')}
+                </p>
             </div>
         );
     }
 
     if (viewState === 'verified') {
-        return (
-            <div className="flex min-h-screen items-center justify-center p-4">
-                <div className="glass-card w-full max-w-md border-[#C9A84C]/30 p-8 text-center">
-                    <CheckCircle className="mx-auto mb-6 h-16 w-16 text-[#1AAE7A]" />
-                    <h1 className="mb-2 text-3xl font-bold text-[#F0EDE6]">
+        return card(
+            <>
+                <CheckCircle className="mx-auto h-14 w-14" style={{ color: '#0E9F6E' }} />
+                <div>
+                    <h1 className="text-2xl font-bold" style={{ color: 'var(--postula-text)' }}>
                         {t('auth.verifyEmail.verifiedTitle')}
                     </h1>
-                    <p className="mb-6 text-[#7A8394]">{message}</p>
-
-                    <div className="flex flex-col gap-3">
-                        <Button
-                            variant="gold"
-                            className="w-full"
-                            onClick={() => navigate(user ? '/dashboard' : '/login', { replace: true })}
-                        >
-                            {user ? t('auth.verifyEmail.goDashboard') : t('auth.verifyEmail.goSignIn')}
-                        </Button>
-                    </div>
+                    <p className="mt-2 text-sm" style={{ color: 'var(--postula-muted)' }}>{message}</p>
                 </div>
-            </div>
+                <button
+                    type="button"
+                    className="public-btn-primary w-full"
+                    onClick={() => navigate(user ? '/inicio' : '/login', { replace: true })}
+                >
+                    {user ? t('auth.verifyEmail.goDashboard') : t('auth.verifyEmail.goSignIn')}
+                </button>
+            </>
         );
     }
 
     if (viewState === 'guest') {
-        return (
-            <div className="flex min-h-screen items-center justify-center p-4">
-                <div className="glass-card w-full max-w-md border-[#C9A84C]/30 p-8 text-center">
-                    <Mail className="mx-auto mb-6 h-16 w-16 text-[#C9A84C]" />
-                    <h1 className="mb-2 text-3xl font-bold text-[#F0EDE6]">
+        return card(
+            <>
+                <Mail className="mx-auto h-14 w-14" style={{ color: '#0E9F6E' }} />
+                <div>
+                    <h1 className="text-2xl font-bold" style={{ color: 'var(--postula-text)' }}>
                         {t('auth.verifyEmail.guestTitle')}
                     </h1>
-                    <p className="mb-6 text-[#7A8394]">{message}</p>
-
-                    <div className="flex flex-col gap-3">
-                        <Link to="/login">
-                            <Button variant="gold" className="w-full">
-                                {t('auth.verifyEmail.signIn')}
-                            </Button>
-                        </Link>
-
-                        <Link to="/register">
-                            <Button variant="outline-gold" className="w-full">
-                                {t('auth.verifyEmail.createAccount')}
-                            </Button>
-                        </Link>
-                    </div>
+                    <p className="mt-2 text-sm" style={{ color: 'var(--postula-muted)' }}>{message}</p>
                 </div>
-            </div>
+                <div className="flex flex-col gap-3">
+                    <Link to="/login" className="public-btn-primary block text-center">
+                        {t('auth.verifyEmail.signIn')}
+                    </Link>
+                    <Link
+                        to="/register"
+                        className="block rounded-xl px-4 py-2.5 text-sm font-semibold text-center transition-opacity hover:opacity-80"
+                        style={{
+                            border: '1px solid var(--postula-border)',
+                            color: 'var(--postula-text)',
+                            backgroundColor: 'var(--postula-bg)',
+                        }}
+                    >
+                        {t('auth.verifyEmail.createAccount')}
+                    </Link>
+                </div>
+            </>
         );
     }
 
     if (viewState === 'error') {
-        return (
-            <div className="flex min-h-screen items-center justify-center p-4">
-                <div className="glass-card w-full max-w-md border-[#C9A84C]/30 p-8 text-center">
-                    <AlertTriangle className="mx-auto mb-6 h-16 w-16 text-amber-400" />
-                    <h1 className="mb-2 text-3xl font-bold text-[#F0EDE6]">
+        return card(
+            <>
+                <AlertTriangle className="mx-auto h-14 w-14" style={{ color: 'var(--postula-warn-text, #b45309)' }} />
+                <div>
+                    <h1 className="text-2xl font-bold" style={{ color: 'var(--postula-text)' }}>
                         {t('auth.verifyEmail.errorTitle')}
                     </h1>
-                    <p className="mb-6 text-[#7A8394]">{message}</p>
-
-                    <div className="flex flex-col gap-3">
-                        <Button
-                            variant="gold"
-                            className="w-full"
-                            onClick={() => navigate(user ? '/dashboard/profile' : '/login', { replace: true })}
-                        >
-                            {user ? t('auth.verifyEmail.goProfile') : t('auth.verifyEmail.goSignIn')}
-                        </Button>
-                    </div>
+                    <p className="mt-2 text-sm" style={{ color: 'var(--postula-muted)' }}>{message}</p>
                 </div>
-            </div>
+                <button
+                    type="button"
+                    className="public-btn-primary w-full"
+                    onClick={() => navigate(user ? '/inicio' : '/login', { replace: true })}
+                >
+                    {user ? t('auth.verifyEmail.goProfile') : t('auth.verifyEmail.goSignIn')}
+                </button>
+            </>
         );
     }
 
     // viewState === 'pending'
-    return (
-        <div className="flex min-h-screen items-center justify-center p-4">
-            <div className="glass-card w-full max-w-md border-[#C9A84C]/30 p-8 text-center">
-                <Mail className="mx-auto mb-6 h-16 w-16 text-[#C9A84C]" />
-                <h1 className="mb-2 text-3xl font-bold text-[#F0EDE6]">
+    return card(
+        <>
+            <Mail className="mx-auto h-14 w-14" style={{ color: '#0E9F6E' }} />
+            <div>
+                <h1 className="text-2xl font-bold" style={{ color: 'var(--postula-text)' }}>
                     {t('auth.verifyEmail.pendingTitle')}
                 </h1>
-
-                <p className="mb-3 text-[#7A8394]">
+                <p className="mt-2 text-sm" style={{ color: 'var(--postula-muted)' }}>
                     {t('auth.verifyEmail.pendingEmail')}{' '}
-                    <span className="text-[#F0EDE6]">{user?.email}</span>.
+                    <span style={{ color: 'var(--postula-text)' }}>{user?.email}</span>.
                 </p>
-
-                <p className="mb-6 text-sm text-[#7A8394]">{message}</p>
-
-                {isCoolingDown && (
-                    <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-300">
-                        {t('auth.verifyEmail.cooldownMessage', { seconds: cooldown })}
-                    </div>
-                )}
-
-                <Button
-                    variant="outline-gold"
-                    className="w-full"
-                    onClick={() => void handleResend()}
-                    disabled={isSending || isCoolingDown}
-                >
-                    {isSending
-                        ? t('auth.verifyEmail.sending')
-                        : t('auth.verifyEmail.resendButton')}
-                </Button>
+                <p className="mt-1 text-sm" style={{ color: 'var(--postula-muted)' }}>{message}</p>
             </div>
-        </div>
+
+            {isCoolingDown && (
+                <div
+                    className="rounded-lg px-4 py-3 text-sm"
+                    style={{
+                        backgroundColor: 'var(--postula-warn-bg)',
+                        border: '1px solid var(--postula-warn-border)',
+                        color: 'var(--postula-warn-text)',
+                    }}
+                >
+                    {t('auth.verifyEmail.cooldownMessage', { seconds: cooldown })}
+                </div>
+            )}
+
+            <button
+                type="button"
+                className="public-btn-primary w-full disabled:opacity-50 flex items-center justify-center gap-2"
+                onClick={() => void handleResend()}
+                disabled={isSending || isCoolingDown}
+            >
+                {isSending && <Loader2 size={16} className="animate-spin" />}
+                {isSending ? t('auth.verifyEmail.sending') : t('auth.verifyEmail.resendButton')}
+            </button>
+        </>
     );
 };
 

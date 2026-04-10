@@ -9,6 +9,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { FileText, MapPin, Sparkles, Mail, Phone, Cog, Eye, X } from 'lucide-react'
 import { toast } from 'sonner'
 import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 import { getProfile, updateProfile, updateVisibility } from '@/lib/api/candidateProfileApi'
 import { getCareerAnalysis, getCvText } from '@/lib/api/careerApi'
@@ -135,19 +136,25 @@ const CandidateProfilePage: React.FC = () => {
   const [isSavingCv, setIsSavingCv] = useState(false)
   const [isLoadingCvText, setIsLoadingCvText] = useState(false)
 
-  // CV viewer modal
+  // CV Viewer modal
   const [cvViewerOpen, setCvViewerOpen] = useState(false)
   const [cvViewerText, setCvViewerText] = useState<string | null>(null)
   const [cvViewerLoading, setCvViewerLoading] = useState(false)
+  const [cvViewerTab, setCvViewerTab] = useState<'preview' | 'edit'>('preview')
 
-  const handleViewCv = async () => {
-    setCvViewerOpen(true)
-    if (cvViewerText !== null) return // already loaded
-    setCvViewerLoading(true)
-    const result = await getCvText()
-    setCvViewerLoading(false)
-    if (result.ok) setCvViewerText(result.data.cv_text)
-    else setCvViewerText(null)
+  const handleViewCv = async (opening: boolean) => {
+    if (opening) {
+      setCvViewerOpen(true)
+      setCvViewerLoading(true)
+      setCvViewerTab('preview')
+      const result = await getCvText()
+      setCvViewerLoading(false)
+      if (result.ok) setCvViewerText(result.data.cv_text)
+      else setCvViewerText(null)
+    } else {
+      setCvViewerOpen(false)
+      setCvViewerText(null)
+    }
   }
 
   // visibility toggle
@@ -350,7 +357,7 @@ const CandidateProfilePage: React.FC = () => {
           aria-label="CV guardado"
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
-          onClick={(e) => { if (e.target === e.currentTarget) setCvViewerOpen(false) }}
+          onClick={(e) => { if (e.target === e.currentTarget) handleViewCv(false) }}
         >
           <div
             className="flex w-full max-w-3xl max-h-[85vh] flex-col rounded-2xl"
@@ -362,7 +369,7 @@ const CandidateProfilePage: React.FC = () => {
               </h2>
               <button
                 type="button"
-                onClick={() => setCvViewerOpen(false)}
+                onClick={() => handleViewCv(false)}
                 className="flex h-7 w-7 items-center justify-center rounded-lg transition-opacity hover:opacity-70"
                 aria-label="Cerrar"
                 style={{ color: 'var(--postula-muted)' }}
@@ -376,19 +383,64 @@ const CandidateProfilePage: React.FC = () => {
                   Cargando CV...
                 </p>
               ) : cvViewerText ? (
-                <div
-                  className="prose prose-sm max-w-none"
-                  style={{
-                    color: 'var(--postula-text)',
-                    '--tw-prose-body': 'var(--postula-text)',
-                    '--tw-prose-headings': 'var(--postula-text)',
-                    '--tw-prose-bold': 'var(--postula-text)',
-                    '--tw-prose-bullets': 'var(--postula-muted)',
-                    '--tw-prose-hr': 'var(--postula-border)',
-                    '--tw-prose-links': 'var(--postula-blue)',
-                  } as React.CSSProperties}
-                >
-                  <ReactMarkdown>{cvViewerText}</ReactMarkdown>
+                <div className="flex flex-col gap-4">
+                  {/* Tabs */}
+                  <div className="flex gap-4 border-b border-postula-border mb-4">
+                    <button
+                      type="button"
+                      onClick={() => setCvViewerTab('preview')}
+                      className="pb-2 text-sm font-semibold transition-colors relative"
+                      style={{
+                        color: cvViewerTab === 'preview' ? 'var(--postula-jade)' : 'var(--postula-muted)',
+                      }}
+                    >
+                      Resultado final
+                      {cvViewerTab === 'preview' && (
+                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-postula-jade rounded-full" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCvViewerTab('edit')}
+                      className="pb-2 text-sm font-semibold transition-colors relative"
+                      style={{
+                        color: cvViewerTab === 'edit' ? 'var(--postula-jade)' : 'var(--postula-muted)',
+                      }}
+                    >
+                      Edición
+                      {cvViewerTab === 'edit' && (
+                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-postula-jade rounded-full" />
+                      )}
+                    </button>
+                  </div>
+
+                  {cvViewerTab === 'edit' ? (
+                    <div className="flex flex-col gap-4">
+                      <div className="flex justify-between items-center px-1">
+                        <p className="text-sm font-semibold" style={{ color: 'var(--postula-text)' }}>Edita tu CV antes de enviarlo</p>
+                        <p className="text-xs" style={{ color: 'var(--postula-muted)' }}>Puedes usar formato Markdown básico</p>
+                      </div>
+                      <textarea
+                        value={cvViewerText}
+                        onChange={(e) => setCvViewerText(e.target.value)}
+                        className="public-input font-mono text-xs leading-relaxed resize-y w-full whitespace-pre-wrap rounded-xl border p-4 shadow-sm"
+                        style={{ minHeight: '50vh', backgroundColor: 'var(--postula-bg)', color: 'var(--postula-text)', borderColor: 'var(--postula-border)' }}
+                        aria-label="Editor de CV"
+                      />
+                    </div>
+                  ) : (
+                    <div 
+                      className="cv-markdown rounded-xl p-6 overflow-y-auto" 
+                      style={{ 
+                        backgroundColor: 'var(--postula-bg)', 
+                        color: 'var(--postula-text)', 
+                        border: '1px solid var(--postula-border)',
+                        minHeight: '50vh'
+                      }}
+                    >
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{cvViewerText}</ReactMarkdown>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <p className="text-sm text-center py-8" style={{ color: 'var(--postula-muted)' }}>
@@ -396,6 +448,43 @@ const CandidateProfilePage: React.FC = () => {
                 </p>
               )}
             </div>
+            {/* Modal footer with save button */}
+            {!cvViewerLoading && cvViewerText && (
+              <div 
+                className="flex items-center justify-end px-6 py-4 shrink-0"
+                style={{ borderTop: '1px solid var(--postula-border)' }}
+              >
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleViewCv(false)}
+                    className="px-6 py-2.5 rounded-xl font-medium text-sm transition-colors hover:opacity-80"
+                    style={{ color: 'var(--postula-text)' }}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setIsSavingCv(true)
+                      const result = await updateProfile({ cv_text: cvViewerText })
+                      setIsSavingCv(false)
+                      if (result.ok) {
+                        setProfile(result.data)
+                        toast.success('CV guardado exitosamente.')
+                        handleViewCv(false)
+                      } else {
+                        toast.error(result.error.message || 'Error al guardar el CV.')
+                      }
+                    }}
+                    disabled={isSavingCv}
+                    className="public-btn-primary"
+                  >
+                    {isSavingCv ? 'Guardando...' : 'Guardar Cambios'}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -605,7 +694,7 @@ const CandidateProfilePage: React.FC = () => {
             {hasCv && (
               <button
                 type="button"
-                onClick={() => void handleViewCv()}
+                onClick={() => void handleViewCv(true)}
                 className="inline-flex items-center gap-2 self-start rounded-xl px-4 py-2 text-sm font-medium transition-opacity hover:opacity-80"
                 style={{ border: '1px solid var(--postula-border)', color: 'var(--postula-muted)' }}
               >
@@ -945,7 +1034,6 @@ const CandidateProfilePage: React.FC = () => {
           </div>
         </div>
       </form>
-
     </div>
   )
 }

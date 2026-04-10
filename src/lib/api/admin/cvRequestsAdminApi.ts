@@ -7,9 +7,19 @@ export type CvRequestAdminStatus = 'pending' | 'accepted' | 'rejected' | 'dismis
 
 export interface AdminCvRequest {
   id: string
-  company_name: string
-  candidate_alias: string
-  job_title: string
+  company: {
+    id: string
+    name: string
+  }
+  candidate: {
+    id: string
+    name: string
+    email: string
+  }
+  job: {
+    id: string
+    title: string
+  }
   status: CvRequestAdminStatus
   compatibility_score: number
   created_at: string

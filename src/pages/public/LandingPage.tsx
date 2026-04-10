@@ -11,6 +11,7 @@ import {
   BrainCircuit,
   Check,
   FileText,
+  Heart,
   Linkedin,
   Search,
   Star,
@@ -166,14 +167,14 @@ const HeroSection: React.FC = () => {
         </div>
 
         {/* Headline */}
-        <h1 className="mb-6 text-5xl font-extrabold leading-tight tracking-tight text-white md:text-6xl lg:text-7xl">
+        <h1 className="mb-6 text-4xl font-extrabold leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">
           Encuentra el trabajo correcto.{' '}
           <span style={{ color: '#0E9F6E' }}>No el primero que aparece.</span>
         </h1>
 
         <p className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-gray-400">
-          Búsqueda semántica · Paquete de CV con IA · Match score honesto.
-          Para el mercado hispanohablante.
+          Búsqueda y matching de empleo con preparación de CV asistida por IA<br/>
+          Accede a las mejores oportunidades. Presenta tu mejor versión.
         </p>
 
         {/* Search bar */}
@@ -245,23 +246,30 @@ const STEPS = [
   {
     icon: Search,
     title: 'Describe lo que buscas',
-    desc: 'Escribe en lenguaje natural: cargo, tecnologías, modalidad, experiencia. Sin filtros complicados.',
+    desc: 'Escribe las palabras clave de la vacante o actividad que te interesa. Por ejemplo: Legal, Programación, Supervisor, Limpieza, Mecánico, etc.',
     color: '#1A56DB',
     bg: '#0F1F3D',
   },
   {
     icon: BrainCircuit,
-    title: 'Matching semántico con IA',
-    desc: 'Nuestro motor entiende el significado de tu búsqueda y te muestra un match score honesto para cada vacante.',
+    title: 'Búsqueda asistida con IA',
+    desc: 'Nuestro motor analiza el significado de tu búsqueda, investiga en nuestras vacantes y en la red, mostrándote las opciones que tienen un mayor porcentaje de compatibilidad con tu perfil basándose en preparación académica, certificaciones, hard & soft skills y experiencia profesional.',
     color: '#0E9F6E',
     bg: '#083D2C',
   },
   {
     icon: FileText,
     title: 'Postula con tu mejor versión',
-    desc: 'Genera un CV adaptado, carta de presentación y guía de entrevista personalizados para cada oferta.',
+    desc: 'Una vez que encuentres LA OPORTUNIDAD, genera un CV adaptado a la vacante, resaltando en tu perfil, lo que los reclutadores buscan; además de entregar recomendaciones de temas y cursos que fortalezcan tu candidatura.',
     color: '#1A56DB',
     bg: '#0F1F3D',
+  },
+  {
+    icon: Heart,
+    title: 'Activa el Matching en tu perfil',
+    desc: 'Ahora los reclutadores podrán ver tu experiencia e interesarse en tí para sus vacantes, desliza hacia la derecha si te interesa, a la izquierda si pasas de la vacante.',
+    color: '#E02424',
+    bg: '#3F121C',
   },
 ]
 
@@ -273,11 +281,11 @@ const ComoFuncionaSection: React.FC = () => (
           ¿Cómo funciona?
         </h2>
         <p className="mt-4 text-lg" style={{ color: '#6B7280' }}>
-          Tres pasos para encontrar el trabajo que realmente encaja con tu perfil.
+          Estás a sólo 3 pasos de encontrar las mejores oportunidades disponibles para tu crecimiento profesional.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
         {STEPS.map(({ icon: Icon, title, desc, color, bg }, i) => (
           <div
             key={title}
@@ -371,7 +379,7 @@ const PlanesSection: React.FC = () => (
           Planes
         </h2>
         <p className="mt-4 text-lg" style={{ color: '#6B7280' }}>
-          Comienza gratis. Actualiza cuando estés listo.
+          Comienza gratis. Invierte en tu futuro en cualquier momento.
         </p>
       </div>
 
@@ -477,10 +485,10 @@ const CtaSection: React.FC = () => (
     />
     <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
       <h2 className="mb-4 text-4xl font-extrabold leading-tight text-white">
-        ¿Listo para encontrar tu próximo trabajo?
-      </h2>
+        Es momento de encontrar tu próximo trabajo, o ¿le tienes miedo al éxito?</h2>
       <p className="mb-10 text-lg text-green-100">
-        Crea tu perfil gratis y empieza a buscar con matching semántico real.
+        Accede a las mejores oportunidades con una preparación inteligente.<br />
+        Crea tu perfil gratis y comienza a aplicar a la vacante ideal.
       </p>
       <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
         <Link
@@ -609,7 +617,7 @@ const ContactSection: React.FC = () => {
         <div className="mb-10 text-center">
           <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">Contacto</h2>
           <p className="mt-3 text-lg" style={{ color: '#6B7280' }}>
-            ¿Preguntas o sugerencias? Escríbenos.
+            ¿Preguntas o sugerencias? Joberto está feliz de leerte.
           </p>
         </div>
 
@@ -748,13 +756,14 @@ const LandingFooter: React.FC = () => (
         {/* Brand — ocupa 2 columnas en lg */}
         <div className="lg:col-span-2">
           <div className="mb-4 flex items-center gap-3">
-            <img src="/logo-icon.png" alt="" aria-hidden className="h-9 w-9 rounded-xl object-contain" />
+            <img src="/logo-icon.png" alt="" aria-hidden className="h-9 w-9 object-contain" />
             <span className="text-lg font-bold text-white">
               Job f<span style={{ color: '#0E9F6E' }}>AI</span>nder
             </span>
           </div>
           <p className="mb-6 max-w-xs text-sm leading-relaxed" style={{ color: '#6B7280' }}>
-            Encuentra el trabajo correcto. No el primero que aparece. Búsqueda semántica para el mercado hispanohablante.
+            Búsqueda y matching de empleo con preparación de CV asistida por IA<br/>
+            Accede a las mejores oportunidades. Presenta tu mejor versión.
           </p>
           {/* Social icons */}
           <div className="flex gap-3">
@@ -775,20 +784,26 @@ const LandingFooter: React.FC = () => (
           </div>
         </div>
 
-        {/* Producto */}
+        {/* Servicios */}
         <div>
           <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gray-400">
-            Producto
+            Servicios
           </h4>
           <ul className="space-y-3">
-            {['Buscar empleos', 'Match score', 'Paquete de CV', 'Mis guardadas'].map((item) => (
-              <li key={item}>
+            {[
+              { label: 'Búsqueda de empleos', to: '/buscar' },
+              { label: 'Paquete de CV', to: '/buscar' },
+              { label: 'Guardados', to: '/buscar' },
+              { label: 'Matching de empresas', to: '/buscar' },
+              { label: 'Publicación de vacantes', to: '/buscar' },
+            ].map((item) => (
+              <li key={item.label}>
                 <Link
-                  to="/buscar"
+                  to={item.to}
                   className="text-sm transition-colors hover:text-white"
                   style={{ color: '#6B7280' }}
                 >
-                  {item}
+                  {item.label}
                 </Link>
               </li>
             ))}
@@ -801,13 +816,11 @@ const LandingFooter: React.FC = () => (
             Empresa
           </h4>
           <ul className="space-y-3">
-            {['Acerca de', 'Blog'].map((item) => (
-              <li key={item}>
-                <span className="cursor-default text-sm" style={{ color: '#6B7280' }}>
-                  {item}
-                </span>
-              </li>
-            ))}
+            <li>
+              <span className="cursor-default text-sm" style={{ color: '#6B7280' }}>
+                Acerca de nosotros
+              </span>
+            </li>
             <li>
               <a
                 href="#contacto"

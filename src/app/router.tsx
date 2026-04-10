@@ -122,10 +122,12 @@ const AppRouter: React.FC = () => {
           {/* ── Admin guest routes (no layout) ── */}
           <Route element={<GuestRoute />}>
             <Route path="/dashboard/login" element={<LoginPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/verify-email" element={<VerifyEmailPage />} />
           </Route>
+
+          {/* ── Auth utility pages — open to all (forgot/reset/verify) ── */}
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
 
           {/* ── Admin shell (Kaan Core — no modificar) ── */}
           <Route element={<ProtectedRoute />}>

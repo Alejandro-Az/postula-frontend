@@ -25,6 +25,7 @@ import {
   submitSimulationAnswer,
   transcribeSimulationAnswer,
 } from '@/lib/api/interviewSimulationsApi'
+import { useJoberto } from '@/context/JobertoContext'
 import type {
   InterviewSimulation,
   InterviewSimulationLanguageMode,
@@ -447,6 +448,8 @@ const InterviewSession: React.FC<{
   const [retryGenFailed, setRetryGenFailed] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
+  const { showLoader, hideLoader } = useJoberto()
+
   const handleTranscript = useCallback((text: string) => {
     setAnswer((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text))
     setTimeout(() => textareaRef.current?.focus(), 50)
@@ -454,6 +457,19 @@ const InterviewSession: React.FC<{
 
   const { recordingState, micError, clearMicError, start, stop } =
     useAudioRecorder(handleTranscript, sim.id)
+    
+  const isTranscribing = recordingState === 'transcribing'
+  const isRecording = recordingState === 'recording'
+  
+  useEffect(() => {
+    if (isTranscribing) {
+      showLoader('Transcribiendo audio...')
+    } else if (isSending) {
+      showLoader('Evaluando respuesta...')
+    } else {
+      hideLoader()
+    }
+  }, [isTranscribing, isSending, showLoader, hideLoader])
 
   const q = sim.current_question
   const progress = sim.total_questions > 0
@@ -488,8 +504,6 @@ const InterviewSession: React.FC<{
     }
   }
 
-  const isRecording = recordingState === 'recording'
-  const isTranscribing = recordingState === 'transcribing'
   const micBusy = isRecording || isTranscribing
 
   return (

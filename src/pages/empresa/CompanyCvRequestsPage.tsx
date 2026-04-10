@@ -140,8 +140,8 @@ const CvModal: React.FC<CvModalProps> = ({ request, onProposalSent, onClose }) =
           </button>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6 md:flex-row">
-          <div className="min-w-0 flex-1">
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+          <div className="min-w-0 flex-1 overflow-y-auto p-6 hidden-scrollbar">
             {isLoadingCv ? (
               <div className="animate-pulse space-y-3">
                 {Array.from({ length: 8 }).map((_, index) => (
@@ -178,8 +178,8 @@ const CvModal: React.FC<CvModalProps> = ({ request, onProposalSent, onClose }) =
           </div>
 
           <div
-            className="shrink-0 space-y-4 md:w-72"
-            style={{ borderLeft: '1px solid var(--postula-border)', paddingLeft: '1.5rem' }}
+            className="shrink-0 space-y-4 p-6 md:w-72 overflow-y-auto hidden-scrollbar"
+            style={{ borderLeft: '1px solid var(--postula-border)' }}
           >
             {view === 'cv' && (
               <>
@@ -518,7 +518,7 @@ const CompanyCvRequestsPage: React.FC = () => {
             </h2>
             <div className="flex flex-col rounded-[28px] p-6 shadow-sm border border-gray-100" style={{ backgroundColor: 'var(--postula-bg-card)' }}>
               
-              <h3 className="mb-3 text-[13px] font-bold uppercase tracking-wider text-gray-500">Por estado</h3>
+              <h3 className="mb-3 text-[13px] font-bold uppercase tracking-wider" style={{ color: 'var(--postula-muted)' }}>Por estado</h3>
               <div className="mb-6 flex flex-col gap-2">
                 {(['pending', 'accepted', 'rejected'] as CompanyCvRequestStatus[]).map(status => {
                   const count = requests.filter(r => r.status === status).length
@@ -528,17 +528,17 @@ const CompanyCvRequestsPage: React.FC = () => {
                     <button
                       key={status}
                       onClick={() => setSelectedStatus(isSelected ? null : status)}
-                      className={`flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${isSelected ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-50/50 text-gray-600 hover:bg-gray-100'}`}
-                      style={{ border: isSelected ? '1px solid var(--postula-blue)' : '1px solid transparent' }}
-                    >
-                      <span>{label}</span>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-xs shadow-sm font-bold">{count}</span>
+                    className="flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-colors hover:brightness-110"
+                    style={{ backgroundColor: isSelected ? 'var(--postula-blue-soft)' : 'var(--postula-bg)', color: isSelected ? 'var(--postula-blue)' : 'var(--postula-text)', border: isSelected ? '1px solid var(--postula-blue)' : '1px solid var(--postula-border)' }}
+                  >
+                    <span className="truncate mr-2">{label}</span>
+                    <span className="shrink-0 rounded-full px-2 py-0.5 text-xs shadow-sm font-bold" style={{ backgroundColor: 'var(--postula-bg-card)', color: 'var(--postula-text)' }}>{count}</span>
                     </button>
                   )
                 })}
               </div>
 
-              <h3 className="mb-3 text-[13px] font-bold uppercase tracking-wider text-gray-500">Por vacante</h3>
+              <h3 className="mb-3 text-[13px] font-bold uppercase tracking-wider" style={{ color: 'var(--postula-muted)' }}>Por vacante</h3>
               <div className="flex flex-col gap-2 max-h-[200px] overflow-y-auto hidden-scrollbar">
                 {uniqueJobs.map(([id, title]) => {
                   const count = requests.filter(r => r.job.id === id).length
@@ -547,11 +547,11 @@ const CompanyCvRequestsPage: React.FC = () => {
                     <button
                       key={id}
                       onClick={() => setSelectedJob(isSelected ? null : id)}
-                      className={`flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-colors text-left ${isSelected ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-50/50 text-gray-600 hover:bg-gray-100'}`}
-                      style={{ border: isSelected ? '1px solid var(--postula-blue)' : '1px solid transparent' }}
+                      className="flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-colors text-left hover:brightness-110"
+                      style={{ backgroundColor: isSelected ? 'var(--postula-blue-soft)' : 'var(--postula-bg)', color: isSelected ? 'var(--postula-blue)' : 'var(--postula-text)', border: isSelected ? '1px solid var(--postula-blue)' : '1px solid var(--postula-border)' }}
                     >
                       <span className="truncate mr-2">{title}</span>
-                      <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-xs shadow-sm font-bold">{count}</span>
+                      <span className="shrink-0 rounded-full px-2 py-0.5 text-xs shadow-sm font-bold" style={{ backgroundColor: 'var(--postula-bg-card)', color: 'var(--postula-text)' }}>{count}</span>
                     </button>
                   )
                 })}

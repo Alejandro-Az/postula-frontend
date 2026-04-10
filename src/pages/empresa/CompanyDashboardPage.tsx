@@ -122,13 +122,20 @@ const CompanyDashboardPage: React.FC = () => {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {/* ── Top Header ── */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold" style={{ color: 'var(--postula-text)' }}>
-            Dashboard
-          </h1>
-          <p className="mt-1 text-sm font-medium" style={{ color: 'var(--postula-muted)' }}>
-            Resumen de tu actividad de reclutamiento — {companyName}
-          </p>
+        <div className="flex items-end gap-4">
+          <img
+            src="/joberto-quieto.png"
+            alt="Joberto"
+            className="h-36 w-auto shrink-0 object-contain drop-shadow-md"
+          />
+          <div className="space-y-1 pb-1">
+            <h1 className="text-3xl font-black tracking-tight md:text-4xl" style={{ color: 'var(--postula-text)' }}>
+              Dashboard
+            </h1>
+            <p className="text-base font-medium md:text-lg" style={{ color: 'var(--postula-muted)' }}>
+              Resumen de tu actividad de reclutamiento — {companyName}
+            </p>
+          </div>
         </div>
 
         <Link

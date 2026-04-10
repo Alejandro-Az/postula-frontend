@@ -3,7 +3,7 @@
 // Desktop: sidebar colapsable (72px/260px). Mobile: top bar + sidebar como drawer.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import {
   Bookmark,
   Briefcase,
@@ -37,6 +37,8 @@ import { getUserReview } from '@/lib/api/reviewsApi'
 import type { UserReview } from '@/lib/api/reviewsApi'
 import ReviewModal from '@/components/profile/ReviewModal'
 import useAuthStore from '@/lib/store/authStore'
+import { JobertoProvider } from '@/context/JobertoContext'
+import JobertoWidget from '@/components/joberto/JobertoWidget'
 
 const THEME_KEY = 'postula-theme'
 const SIDEBAR_KEY = 'postula-sidebar'
@@ -106,6 +108,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const initial = user?.name?.charAt(0).toUpperCase() ?? '?'
   const userKind = getPublicUserKind({ user, roles })
   const homeRoute = getPublicHomeRoute({ user, roles }) ?? '/inicio'
+  const location = useLocation()
   const navItems = userKind === 'company'
     ? COMPANY_NAV_ITEMS
     : CANDIDATE_NAV_ITEMS
@@ -173,7 +176,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* ── Items de navegación ── */}
-      <nav className="flex-1 overflow-y-auto px-2 py-4">
+      <nav className="flex-1 overflow-y-auto px-2 py-4 flex flex-col">
         <ul className="space-y-1">
           {navItems.map(
             (item) => {
@@ -229,6 +232,9 @@ const Sidebar: React.FC<SidebarProps> = ({
             },
           )}
         </ul>
+        {(userKind === 'user' || userKind === 'company') && location.pathname !== '/crear-cv' && (
+          <JobertoWidget collapsed={collapsed} />
+        )}
       </nav>
 
       {/* ── Bottom: usuario + dark mode + logout ── */}
@@ -457,11 +463,12 @@ const PublicLayout: React.FC = () => {
   const sidebarW = collapsed ? COLLAPSED_W : EXPANDED_W
 
   return (
-    <div
-      className={`public-shell${isDark ? ' dark' : ''} flex min-h-screen`}
-      style={{ backgroundColor: 'var(--postula-bg)', color: 'var(--postula-text)' }}
-    >
-      {/* Backdrop mobile */}
+    <JobertoProvider>
+      <div
+        className={`public-shell${isDark ? ' dark' : ''} flex min-h-screen`}
+        style={{ backgroundColor: 'var(--postula-bg)', color: 'var(--postula-text)' }}
+      >
+        {/* Backdrop mobile */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-30 bg-black/50 md:hidden"
@@ -505,11 +512,11 @@ const PublicLayout: React.FC = () => {
               Puedes contactarnos en cualquier momento. Respondemos en menos de 24 horas.
             </p>
             <a
-              href="mailto:soporte@jobfainder.com"
+              href="mailto:contactoysoporte@kaanforge.com"
               className="block rounded-xl px-4 py-2.5 text-center text-sm font-semibold text-white transition-opacity hover:opacity-80"
               style={{ backgroundColor: 'var(--postula-jade)' }}
             >
-              soporte@jobfainder.com
+              contactoysoporte@kaanforge.com
             </a>
             <button
               type="button"
@@ -581,11 +588,12 @@ const PublicLayout: React.FC = () => {
         {/* Spacer para top bar mobile */}
         <div className="h-14 shrink-0 md:hidden" aria-hidden />
 
-        <main className="min-w-0 flex-1">
+        <main className="min-w-0 flex-1 relative">
           <Outlet />
         </main>
       </div>
     </div>
+  </JobertoProvider>
   )
 }
 

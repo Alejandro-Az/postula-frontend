@@ -9,7 +9,13 @@
       "security": "Security",
       "serviceAccounts": "Service Accounts",
       "policies": "Policies",
-      "profile": "Profile"
+      "profile": "Profile",
+      "postulaCandiates": "Candidates",
+      "postulaCompanies": "Companies",
+      "postulaCatalogJobs": "Job Catalog",
+      "postulaCompanyJobs": "Company Jobs",
+      "postulaCvRequests": "CV Requests",
+      "postulaReviews": "Reviews"
     },
     "actions": {
       "logout": "Log out",

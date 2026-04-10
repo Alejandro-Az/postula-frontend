@@ -47,6 +47,7 @@ const mockJob = {
     scraped_at: '2026-03-01T09:00:00Z',
     description: 'Desarrollador con experiencia en Laravel y MySQL.',
     apply_url: 'https://computrabajo.com/apply/123',
+    reports_count: 0,
 };
 
 function paginatedOk<T>(items: T[]) {

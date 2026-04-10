@@ -1,10 +1,5 @@
 # API Contracts — v0.2.0-alpha
 
-Status: reference-core
-
-Usa este documento cuando la tarea toque contratos del core, compatibilidad o posibles breaking changes.
-No lo uses como primer doc para features normales de Postula si `docs/active/FRONTEND_INTEGRATION.md` ya cubre el contrato activo.
-
 > **Ley del Core.** Este documento define qué está congelado, qué no, y qué constituye un breaking change.
 > Cualquier módulo nuevo (incluidos **Módulo 4: API Keys / Service Accounts** y **Módulo 5: Policy Center**) **debe heredar estos contratos**.
 
@@ -78,6 +73,10 @@ El Core evita `204` para no romper el envelope universal. En su lugar se usa `20
 
 - `VALIDATION_ERROR` (422) — `details` = mapa `{campo: [mensajes...]}`
 - `POLICY_CONFLICT` (422) — Conflicto de reglas cruzadas en policies
+- `URL_NOT_ALLOWED` (422) — URL rechazada por politica de seguridad o moderacion de vacantes
+- `URL_UNREACHABLE` (422) — URL de vacante no verificable con comprobacion liviana
+- `GENERATION_FAILED` (503) — Fallo de IA al generar o parafrasear contenido requerido
+- `TRANSCRIPTION_FAILED` (503) — Fallo de IA al transcribir audio requerido
 
 ### Auth / JWT / Sesiones
 
@@ -107,9 +106,17 @@ El Core evita `204` para no romper el envelope universal. En su lugar se usa `20
 - `AUTH_VERIFICATION_INVALID` (403)
 - `REGISTRATION_DISABLED` (403)
 - `POLICY_READ_ONLY` (403) — Policy es de solo lectura
+- `INTERVIEW_NOT_CONFIRMED` (409) — La entrevista aun no esta confirmada y no puede recibir outcome
+- `OUTCOME_ALREADY_RECORDED` (409) — El actor ya registro un outcome distinto para la entrevista
+
+- `INTERVIEW_SIMULATION_EXISTS` (409) - Ya existe simulacion de entrevista vigente para ese modo
+- `INTERVIEW_SIMULATION_COMPLETED` (409) - La simulacion de entrevista ya fue completada
+- `INTERVIEW_SIMULATION_NOT_FOUND` (404) - Simulacion o pregunta actual no encontrada
+- `INTERVIEW_ANSWER_REQUIRED` (422) - Respuesta requerida para avanzar la simulacion
 
 ### Rate limit / bloqueos
 
+- `RATE_LIMIT_EXCEEDED` (429) — rate limit global (Tier 1 api) o administrativo (Tier 2 admin) — header requerido: `Retry-After`, body incluye `details.retry_after` (int)
 - `AUTH_TOO_MANY_ATTEMPTS` (429) — rate limit login/forgot
 - `AUTH_TOO_MANY_REQUESTS` (429) — rate limit registro/resend — header recomendado: `Retry-After`
 - `AUTH_ACCOUNT_LOCKED` (429) — bloqueo por intentos fallidos
@@ -277,6 +284,7 @@ Los contracts de routing requieren tests ON/OFF para:
 
 ### Non-breaking
 - Agregar campos a respuestas existentes.
+- Agregar campos opcionales a requests existentes.
 - Agregar endpoints.
 - Agregar nuevos `error.code` (sin eliminar/alterar existentes).
 - Agregar permisos nuevos.
@@ -303,7 +311,7 @@ Todo cambio que afecte cualquiera de estos elementos se considera cambio contrac
 > **Importante:** Cada cambio contractual debe reflejarse en los tres niveles de documentación: técnica (Level 1), integración frontend (Level 2) y producto (Level 3) si afecta el valor comercial.
 
 Checklist mínimo obligatorio por cambio:
-1. Actualizar este archivo (`docs/reference-core/CONTRACTS.md`) con la nueva regla.
+1. Actualizar este archivo (`docs/CONTRACTS.md`) con la nueva regla.
 2. Actualizar Swagger/OpenAPI (`app/Docs/*`) para reflejar exactamente el contrato.
 3. Actualizar/agregar tests de contrato o feature que validen el cambio.
 4. Registrar el cambio en `CHANGELOG.md` con impacto y acción requerida.

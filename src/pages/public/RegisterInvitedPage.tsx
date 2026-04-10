@@ -7,7 +7,6 @@ import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 
 import { registerInvited } from '@/lib/api/postulaApi'
-import { updateVisibility } from '@/lib/api/candidateProfileApi'
 import useAuthStore from '@/lib/store/authStore'
 
 const registerSchema = z
@@ -64,6 +63,7 @@ const RegisterInvitedPage: React.FC = () => {
         email: data.email,
         password: data.password,
         password_confirmation: data.password_confirmation,
+        is_open_to_work: data.is_open_to_work,
       })
 
       if (!result.ok) {
@@ -88,12 +88,10 @@ const RegisterInvitedPage: React.FC = () => {
         expires_in,
       )
 
-      if (data.is_open_to_work) {
-        await updateVisibility(true)
-      }
-
       toast.success(t('postula.auth.register.successMessage'))
       navigate('/mi-perfil', { replace: true })
+    } catch (err: any) {
+      setErrorMessage(err.message || t('postula.auth.errors.unexpected'))
     } finally {
       setIsLoading(false)
     }
@@ -126,20 +124,21 @@ const RegisterInvitedPage: React.FC = () => {
         {/* Headline */}
         <div className="space-y-6">
           <h2 className="text-4xl font-extrabold leading-tight text-white">
-            Tu próximo empleo empieza{' '}
-            <span style={{ color: '#0E9F6E' }}>con el perfil correcto.</span>
+            Accede a las mejores oportunidades{' '}
+            <span style={{ color: '#0E9F6E' }}>presentando tu mejor versión.</span>
           </h2>
           <p className="text-lg text-gray-400 leading-relaxed">
-            Crea tu cuenta, carga tu CV y deja que la IA haga el matching por ti.
+            Crea tu cuenta, carga tu CV y déjate guiar por nuestra IA experta en el mundo del reclutamiento.
           </p>
 
           <div className="space-y-3">
             {[
               'Perfil listo en menos de 5 minutos',
-              'CV adaptado a cada vacante con IA',
-              'Match score honesto — sin algoritmos opacos',
+              'Preparación personalizada para la vacante: CV especializado, preparación para la entrevista, guía de estudio para que destaques entre los demás postulantes.',
+              'Análisis de compatibilidad con tu puesto deseado y sugerencias de cursos y capacitaciones relacionadas.',
+              'Sugerencias de puestos que encajan con tu perfil profesional.',
             ].map((feat) => (
-              <div key={feat} className="flex items-center gap-3">
+              <div key={feat} className="flex items-start gap-3">
                 <span
                   className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
                   style={{ backgroundColor: '#0E9F6E' }}

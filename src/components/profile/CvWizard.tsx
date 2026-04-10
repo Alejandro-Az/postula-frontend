@@ -10,7 +10,9 @@ import {
   User, X, Youtube, Zap,
 } from 'lucide-react'
 
+import { toast } from 'sonner'
 import { generateCvDraft, getWizardDraft, saveWizardDraft } from '@/lib/api/wizardApi'
+import { joinExpDescription, splitExpDescription } from '@/lib/api/wizardHelpers'
 import { updateProfile } from '@/lib/api/candidateProfileApi'
 import type { WizardCertification, WizardData, WizardEducation, WizardExperience } from '@/lib/api/types'
 import CvGenerationScreen from '@/components/jobs/CvGenerationScreen'
@@ -130,12 +132,20 @@ const LINK_FIELDS: {
 // ── Data helpers ──────────────────────────────────────────────────────────────
 
 const DEFAULT_DATA: WizardData = {
-  full_name: '', professional_title: '', languages: [], about: '',
+  full_name: '', professional_title: '',
+  years_of_experience: null, target_role: '', target_industry: '',
+  languages: [], about: '',
   experiences: [],
   challenges: [{ challenge: '', solution: '' }, { challenge: '', solution: '' }],
   hard_skills: [], education: [], certifications: [],
   achievements: '', licenses: [], soft_skills: [],
   linkedin: '', github: '', portfolio: '', youtube: '', twitter: '', other_link: '',
+}
+
+const EMPTY_EXPERIENCE: WizardExperience = {
+  company: '', role: '', start_date: '', end_date: '', is_current: false, description: '',
+  context_or_area: '', main_responsibility: '', tools_or_methods_used: [],
+  what_you_improved_or_delivered: '', challenge_faced: '', result_or_impact: '',
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -147,6 +157,12 @@ function normalizeWizardData(raw: any): WizardData {
     end_date: e?.end_date ?? '',
     is_current: e?.is_current ?? false,
     description: e?.description ?? '',
+    context_or_area: e?.context_or_area ?? '',
+    main_responsibility: e?.main_responsibility ?? '',
+    tools_or_methods_used: e?.tools_or_methods_used ?? [],
+    what_you_improved_or_delivered: e?.what_you_improved_or_delivered ?? '',
+    challenge_faced: e?.challenge_faced ?? '',
+    result_or_impact: e?.result_or_impact ?? '',
   })
   const normalizeEdu = (e: any): WizardEducation => ({
     institution: e?.institution ?? '',
@@ -165,6 +181,9 @@ function normalizeWizardData(raw: any): WizardData {
   return {
     full_name: raw?.full_name ?? '',
     professional_title: raw?.professional_title ?? '',
+    years_of_experience: raw?.years_of_experience ?? null,
+    target_role: raw?.target_role ?? '',
+    target_industry: raw?.target_industry ?? '',
     languages: raw?.languages ?? [],
     about: raw?.about ?? '',
     experiences: (raw?.experiences ?? []).map(normalizeExp),
@@ -186,23 +205,8 @@ function normalizeWizardData(raw: any): WizardData {
   }
 }
 
-// ── Experience description split helpers ──────────────────────────────────────
+// ── Language helpers (stored as "Inglés (Avanzado)" strings) ──────────────────
 
-const ACHIEVEMENTS_SEP = '\n\nLogros clave:\n'
-
-function splitExpDescription(desc: string): { responsibilities: string; achievements: string } {
-  const idx = desc.indexOf(ACHIEVEMENTS_SEP)
-  if (idx === -1) return { responsibilities: desc, achievements: '' }
-  return {
-    responsibilities: desc.slice(0, idx),
-    achievements: desc.slice(idx + ACHIEVEMENTS_SEP.length),
-  }
-}
-
-function joinExpDescription(responsibilities: string, achievements: string): string {
-  if (!achievements.trim()) return responsibilities
-  return `${responsibilities}${ACHIEVEMENTS_SEP}${achievements}`
-}
 
 // Language helpers (stored as "Inglés (Avanzado)" strings)
 const getLangName = (l: string) => l.replace(/\s*\([^)]+\)$/, '')
@@ -266,7 +270,10 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
   const [editedCv, setEditedCv] = useState('')
   const [isSavingFinal, setIsSavingFinal] = useState(false)
   const [saveFinalError, setSaveFinalError] = useState<string | null>(null)
-  const [generateError, setGenerateError] = useState<string | null>(null)
+  const [generateError, setGenerateError] = useState<{
+    message: string
+    details?: Record<string, string[]>
+  } | null>(null)
 
   // Tag inputs
   const [hardSkillInput, setHardSkillInput] = useState('')
@@ -276,6 +283,8 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
   const [collapsedExps, setCollapsedExps] = useState<Set<number>>(new Set())
   const [collapsedEdus, setCollapsedEdus] = useState<Set<number>>(new Set())
   const [collapsedCerts, setCollapsedCerts] = useState<Set<number>>(new Set())
+  // Expanded enrichment sections per experience (by default collapsed)
+  const [expandedEnrichments, setExpandedEnrichments] = useState<Set<number>>(new Set())
 
   // Temp license form
   const [licName, setLicName] = useState('')
@@ -287,7 +296,15 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
   // ── Load draft ──
 
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen) {
+      // Resetear el estado al cerrar para que al reabrir nunca se vea
+      // ni por un frame el estado de la sesión anterior.
+      setData(DEFAULT_DATA)
+      setIsLoadingDraft(true)
+      setPhase('idle')
+      setExpandedEnrichments(new Set())
+      return
+    }
     let cancelled = false
     setIsLoadingDraft(true)
     setPhase('idle')
@@ -325,24 +342,26 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
   const updateData = (patch: Partial<WizardData>) => setData((p) => ({ ...p, ...patch }))
 
   const updateExp = (i: number, patch: Partial<WizardExperience>) =>
-    updateData({ experiences: data.experiences.map((e, idx) => idx === i ? { ...e, ...patch } : e) })
+    setData((prev) => ({ ...prev, experiences: prev.experiences.map((e, idx) => idx === i ? { ...e, ...patch } : e) }))
 
   const updateEdu = (i: number, patch: Partial<WizardEducation>) =>
-    updateData({ education: data.education.map((e, idx) => idx === i ? { ...e, ...patch } : e) })
+    setData((prev) => ({ ...prev, education: prev.education.map((e, idx) => idx === i ? { ...e, ...patch } : e) }))
 
   const updateCert = (i: number, patch: Partial<WizardCertification>) =>
-    updateData({ certifications: data.certifications.map((c, idx) => idx === i ? { ...c, ...patch } : c) })
+    setData((prev) => ({ ...prev, certifications: prev.certifications.map((c, idx) => idx === i ? { ...c, ...patch } : c) }))
 
   const updateChallenge = (i: number, key: 'challenge' | 'solution', val: string) =>
-    updateData({ challenges: data.challenges.map((c, idx) => idx === i ? { ...c, [key]: val.slice(0, 1000) } : c) })
+    setData((prev) => ({ ...prev, challenges: prev.challenges.map((c, idx) => idx === i ? { ...c, [key]: val.slice(0, 1000) } : c) }))
 
   const toggleLanguage = (lang: string) => {
-    const isOn = data.languages.some((l) => getLangName(l) === lang)
-    updateData({ languages: isOn ? data.languages.filter((l) => getLangName(l) !== lang) : [...data.languages, lang] })
+    setData((prev) => {
+      const isOn = prev.languages.some((l) => getLangName(l) === lang)
+      return { ...prev, languages: isOn ? prev.languages.filter((l) => getLangName(l) !== lang) : [...prev.languages, lang] }
+    })
   }
 
   const setLangLevel = (lang: string, level: string) =>
-    updateData({ languages: data.languages.map((l) => getLangName(l) === lang ? `${lang} (${level})` : l) })
+    setData((prev) => ({ ...prev, languages: prev.languages.map((l) => getLangName(l) === lang ? `${lang} (${level})` : l) }))
 
   const toggleCollapse = (setter: React.Dispatch<React.SetStateAction<Set<number>>>, i: number) =>
     setter((prev) => { const next = new Set(prev); if (next.has(i)) next.delete(i); else next.add(i); return next })
@@ -385,8 +404,16 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
   const doSave = (step: number, d: WizardData) => {
     setIsSavingDraft(true)
     void saveWizardDraft({ current_step: step, data: d })
-      .then(() => setIsSavingDraft(false))
-      .catch(() => setIsSavingDraft(false))
+      .then((result) => {
+        setIsSavingDraft(false)
+        if (!result.ok) {
+          toast.error(`No se pudo guardar el borrador: ${result.error.message || 'Error desconocido'}`)
+        }
+      })
+      .catch(() => {
+        setIsSavingDraft(false)
+        toast.error('No se pudo guardar el borrador. Revisa tu conexión.')
+      })
   }
 
   const goNext = () => {
@@ -416,7 +443,10 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
       setPhase('done')
       setTimeout(() => setPhase('result'), 1500)
     } else {
-      setGenerateError(result.error.message || 'No se pudo generar el CV.')
+      setGenerateError({
+        message: result.error.message || 'No se pudo generar el CV.',
+        details: result.error.details as Record<string, string[]> | undefined,
+      })
       setPhase('error')
     }
   }
@@ -451,6 +481,29 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
           <input type="text" value={data.professional_title}
             onChange={(e) => updateData({ professional_title: e.target.value })}
             placeholder="ej. Desarrolladora Full Stack · React & Node.js" style={inputCss} />
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-4">
+        <div>
+          <FieldLabel>Años de experiencia</FieldLabel>
+          <input type="number" min={0} max={60}
+            value={data.years_of_experience ?? ''}
+            onChange={(e) => updateData({ years_of_experience: e.target.value !== '' ? parseInt(e.target.value, 10) : null })}
+            placeholder="ej. 5" style={inputCss} />
+        </div>
+        <div>
+          <FieldLabel>Puesto objetivo</FieldLabel>
+          <input type="text" value={data.target_role}
+            onChange={(e) => updateData({ target_role: e.target.value })}
+            placeholder="Auxiliar administrativo, Asesor de ventas, Docente…"
+            style={inputCss} />
+        </div>
+        <div>
+          <FieldLabel>Industria objetivo</FieldLabel>
+          <input type="text" value={data.target_industry}
+            onChange={(e) => updateData({ target_industry: e.target.value })}
+            placeholder="Tecnología, Educación, Salud, Retail…"
+            style={inputCss} />
         </div>
       </div>
       <div>
@@ -539,8 +592,9 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
               <div className="flex items-center gap-2 shrink-0 ml-2">
                 <button type="button" onClick={(e) => {
                     e.stopPropagation()
-                    updateData({ experiences: data.experiences.filter((_, idx) => idx !== i) })
+                    setData((prev) => ({ ...prev, experiences: prev.experiences.filter((_, idx) => idx !== i) }))
                     removeIndexed(setCollapsedExps, i)
+                    removeIndexed(setExpandedEnrichments, i)
                   }}
                   className="p-1 rounded-md transition-opacity hover:opacity-70"
                   style={{ color: 'var(--postula-error-text)' }}>
@@ -584,17 +638,18 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
                 </label>
                 {(() => {
                   const { responsibilities, achievements } = splitExpDescription(exp.description)
+                  const enrichOpen = expandedEnrichments.has(i)
                   return (
                     <div className="space-y-3">
                       <div>
                         <div className="flex items-center justify-between mb-1">
                           <FieldLabel>Responsabilidades</FieldLabel>
-                          <CharCount current={responsibilities.length} max={2000} />
+                          <CharCount current={responsibilities.length} max={500} />
                         </div>
                         <textarea
                           value={responsibilities}
                           rows={4}
-                          onChange={(e) => updateExp(i, { description: joinExpDescription(e.target.value.slice(0, 2000), achievements) })}
+                          onChange={(e) => updateExp(i, { description: joinExpDescription(e.target.value.slice(0, 500), achievements) })}
                           placeholder="Describe tus principales responsabilidades en este puesto..."
                           style={{ ...textareaCss, minHeight: '90px' }}
                         />
@@ -602,15 +657,78 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
                       <div>
                         <div className="flex items-center justify-between mb-1">
                           <FieldLabel>Logros clave</FieldLabel>
-                          <CharCount current={achievements.length} max={2000} />
+                          <CharCount current={achievements.length} max={1500} />
                         </div>
                         <textarea
                           value={achievements}
                           rows={4}
-                          onChange={(e) => updateExp(i, { description: joinExpDescription(responsibilities, e.target.value.slice(0, 2000)) })}
+                          onChange={(e) => updateExp(i, { description: joinExpDescription(responsibilities, e.target.value.slice(0, 1500)) })}
                           placeholder="Logros con métricas: ↑ 35% en ventas, reduje el tiempo de deploy en 40%, lideré equipo de 5..."
                           style={{ ...textareaCss, minHeight: '90px' }}
                         />
+                      </div>
+                      <div>
+                        <button type="button"
+                          onClick={() => toggleCollapse(setExpandedEnrichments, i)}
+                          className="flex items-center gap-1 text-xs font-medium mt-1 transition-opacity hover:opacity-70"
+                          style={{ color: 'var(--postula-blue)', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+                          {enrichOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                          {enrichOpen ? 'Ocultar contexto adicional' : 'Enriquecer descripción (opcional)'}
+                        </button>
+                        {enrichOpen && (
+                          <div className="mt-3 space-y-3 rounded-xl p-4"
+                            style={{ backgroundColor: 'var(--postula-bg)', border: '1px solid var(--postula-border)' }}>
+                            <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--postula-muted)' }}>
+                              Ayuda a la IA a redactar mejor esta experiencia
+                            </p>
+                            <div>
+                              <FieldLabel>Contexto o área</FieldLabel>
+                              <input type="text" value={exp.context_or_area ?? ''}
+                                onChange={(e) => updateExp(i, { context_or_area: e.target.value })}
+                                placeholder="Atención a clientes en sucursal, Gestión administrativa escolar, Plataforma de psicología financiera"
+                                style={inputCss} />
+                            </div>
+                            <div>
+                              <FieldLabel>Responsabilidad principal</FieldLabel>
+                              <input type="text" value={exp.main_responsibility ?? ''}
+                                onChange={(e) => updateExp(i, { main_responsibility: e.target.value })}
+                                placeholder="Seguimiento de incidencias y coordinación de casos"
+                                style={inputCss} />
+                            </div>
+                            <div>
+                              <FieldLabel>Herramientas o métodos usados</FieldLabel>
+                              <input type="text"
+                                value={(exp.tools_or_methods_used ?? []).join(', ')}
+                                onChange={(e) => updateExp(i, {
+                                  tools_or_methods_used: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
+                                })}
+                                placeholder="CRM, Excel, llamadas / Laravel, JWT, OpenAI API"
+                                style={inputCss} />
+                              <p className="mt-1 text-xs" style={{ color: 'var(--postula-muted)' }}>Separa las herramientas con comas</p>
+                            </div>
+                            <div>
+                              <FieldLabel>¿Qué mejoraste o entregaste?</FieldLabel>
+                              <input type="text" value={exp.what_you_improved_or_delivered ?? ''}
+                                onChange={(e) => updateExp(i, { what_you_improved_or_delivered: e.target.value })}
+                                placeholder="Mejor control del seguimiento, Automatización del flujo, Entrega más ordenada del servicio"
+                                style={inputCss} />
+                            </div>
+                            <div>
+                              <FieldLabel>Reto enfrentado</FieldLabel>
+                              <input type="text" value={exp.challenge_faced ?? ''}
+                                onChange={(e) => updateExp(i, { challenge_faced: e.target.value })}
+                                placeholder="Volumen alto de solicitudes, Procesos manuales dispersos"
+                                style={inputCss} />
+                            </div>
+                            <div>
+                              <FieldLabel>Resultado o impacto</FieldLabel>
+                              <input type="text" value={exp.result_or_impact ?? ''}
+                                onChange={(e) => updateExp(i, { result_or_impact: e.target.value })}
+                                placeholder="Continuidad en la atención, Mejor trazabilidad, Menor retrabajo operativo"
+                                style={inputCss} />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   )
@@ -623,12 +741,7 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
       {data.experiences.length < 6 && (
         <button type="button"
           onClick={() => {
-            updateData({ experiences: [...data.experiences, { company: '', role: '', start_date: '', end_date: '', is_current: false, description: '' }] })
-            setCollapsedExps((prev) => {
-              const next = new Set(prev)
-              // New item (last index) starts expanded — not added to collapsed set
-              return next
-            })
+            setData((prev) => ({ ...prev, experiences: [...prev.experiences, { ...EMPTY_EXPERIENCE }] }))
           }}
           className="w-full rounded-xl py-3 text-sm font-medium"
           style={{ border: '2px dashed var(--postula-border)', color: 'var(--postula-blue)' }}>
@@ -646,7 +759,7 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
   // Step 2: Retos y soluciones
   const renderStep2 = () => (
     <div className="space-y-5">
-      <div className="rounded-xl p-4 text-sm" style={{ backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E' }}>
+      <div className="rounded-xl p-4 text-sm" style={{ backgroundColor: 'var(--postula-warn-bg)', border: '1px solid var(--postula-warn-border)', color: 'var(--postula-warn-text)' }}>
         <p className="font-semibold mb-1">¿Por qué esto importa para la IA?</p>
         <p>Los retos y soluciones son el insumo más valioso para personalizar tu CV. La IA los convierte en bullets de logro potentes y cartas de presentación diferenciadas.</p>
       </div>
@@ -654,31 +767,31 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
         {data.challenges.map((ch, i) => (
           <React.Fragment key={i}>
             <div className="rounded-xl p-4 space-y-2"
-              style={{ border: '1px solid #FECACA', backgroundColor: '#FFF5F5' }}>
+              style={{ border: '1px solid var(--postula-error-border)', backgroundColor: 'var(--postula-error-bg)' }}>
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm font-bold" style={{ color: '#DC2626' }}>🔴 Reto {i + 1}</span>
+                <span className="text-sm font-bold" style={{ color: 'var(--postula-error)' }}>🔴 Reto {i + 1}</span>
                 <CharCount current={(ch.challenge ?? '').length} max={1000} />
               </div>
               <textarea value={ch.challenge ?? ''} rows={6}
                 onChange={(e) => updateChallenge(i, 'challenge', e.target.value)}
                 placeholder="Describe el reto, problema o situación compleja que enfrentaste..."
-                style={{ ...textareaCss, borderColor: '#FECACA', backgroundColor: '#fff' }} />
+                style={{ ...textareaCss, borderColor: 'var(--postula-error-border)' }} />
             </div>
             <div className="rounded-xl p-4 space-y-2"
-              style={{ border: '1px solid #BBF7D0', backgroundColor: '#F0FDF4' }}>
+              style={{ border: '1px solid var(--postula-border)', backgroundColor: 'var(--postula-jade-soft)' }}>
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm font-bold" style={{ color: '#16A34A' }}>✅ Solución {i + 1}</span>
+                <span className="text-sm font-bold" style={{ color: 'var(--postula-jade)' }}>✅ Solución {i + 1}</span>
                 <CharCount current={(ch.solution ?? '').length} max={1000} />
               </div>
               <textarea value={ch.solution ?? ''} rows={6}
                 onChange={(e) => updateChallenge(i, 'solution', e.target.value)}
                 placeholder="¿Qué acciones tomaste? ¿Cuál fue el impacto o resultado? Usa datos si puedes."
-                style={{ ...textareaCss, borderColor: '#BBF7D0', backgroundColor: '#fff' }} />
+                style={{ ...textareaCss, borderColor: 'var(--postula-border)' }} />
             </div>
           </React.Fragment>
         ))}
       </div>
-      <div className="rounded-xl p-4 text-sm" style={{ backgroundColor: '#F0FDFA', border: '1px solid #99F6E4', color: '#0F766E' }}>
+      <div className="rounded-xl p-4 text-sm" style={{ backgroundColor: 'var(--postula-blue-soft)', border: '1px solid var(--postula-border)', color: 'var(--postula-blue-text)' }}>
         <p className="font-semibold uppercase tracking-wide text-xs mb-2">💡 Ejemplo de resultado con estos datos</p>
         <p className="italic">"Lideré la migración de una arquitectura monolítica a microservicios, reduciendo el tiempo de despliegue en 40% y mejorando la disponibilidad del sistema al 99.9%."</p>
       </div>
@@ -1143,10 +1256,26 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
 
       {/* Generate error from previous attempt */}
       {phase === 'error' && generateError && (
-        <div role="alert" className="rounded-xl p-4"
+        <div role="alert" className="rounded-xl p-4 transition-all animate-in fade-in slide-in-from-bottom-2"
           style={{ backgroundColor: 'var(--postula-error-bg)', border: '1px solid var(--postula-error-border)', color: 'var(--postula-error-text)' }}>
-          <p className="text-sm font-medium">No se pudo generar el CV</p>
-          <p className="mt-1 text-xs opacity-90">{generateError}</p>
+          <p className="text-sm font-bold">No se pudo generar el CV</p>
+          <p className="mt-1 text-xs opacity-90">{generateError.message}</p>
+          {generateError.details && (
+            <ul className="mt-3 space-y-2 border-t border-black/10 pt-2">
+              {Object.entries(generateError.details).map(([field, errors]) => (
+                <li key={field} className="text-xs">
+                  <span className="font-bold uppercase tracking-wider opacity-60" style={{ fontSize: '10px' }}>{field}:</span>
+                  <div className="flex flex-col gap-0.5 mt-0.5">
+                    {errors.map((err, i) => <span key={i}>• {err}</span>)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button type="button" onClick={() => setPhase('idle')}
+            className="mt-4 w-full rounded-lg bg-black/10 py-2 text-xs font-bold hover:bg-black/20 transition-colors">
+            Entendido, volver a editar
+          </button>
         </div>
       )}
     </div>
@@ -1202,12 +1331,28 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
             </button>
           </div>
           {isEditingResult ? (
-            <textarea value={editedCv} rows={24} onChange={(e) => setEditedCv(e.target.value)}
-              style={{ ...textareaCss, fontFamily: 'monospace', fontSize: '0.8rem', backgroundColor: 'rgba(255,255,255,0.05)', color: '#fff', borderColor: 'rgba(255,255,255,0.2)' }} />
+            <textarea
+              value={editedCv}
+              rows={24}
+              onChange={(e) => setEditedCv(e.target.value)}
+              style={{
+                ...textareaCss,
+                fontFamily: 'monospace',
+                fontSize: '0.8rem',
+              }}
+            />
           ) : (
-            <div className="cv-markdown rounded-xl p-6 overflow-y-auto"
-              style={{ backgroundColor: '#fff', color: '#111827', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{generatedCv}</ReactMarkdown>
+            <div
+              className="cv-markdown rounded-xl p-6 overflow-y-auto"
+              style={{
+                backgroundColor: 'var(--postula-bg)',
+                color: 'var(--postula-text)',
+                border: '1px solid var(--postula-border)',
+              }}
+            >
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {generatedCv}
+              </ReactMarkdown>
             </div>
           )}
           {saveFinalError && (
@@ -1344,10 +1489,43 @@ const CvWizard: React.FC<CvWizardProps> = ({ isOpen, onClose, hasCv, onCvSaved }
               )
             })}
           </div>
-          {/* Tip de la IA */}
-          <div className="m-3 rounded-xl p-3" style={{ backgroundColor: '#FFFBEB', border: '1px solid #FDE68A' }}>
-            <p className="text-xs font-bold mb-1" style={{ color: '#92400E' }}>💡 Tip de la IA</p>
-            <p className="text-xs leading-relaxed" style={{ color: '#78350F' }}>{STEP_TIPS[currentStep]}</p>
+          {/* Joberto Tip */}
+          <div className="m-4 mb-6 flex flex-col gap-1">
+            <div
+              className="relative rounded-2xl rounded-bl-none px-4 py-3"
+              style={{
+                backgroundColor: '#FFFBEB',
+                border: '1px solid #FDE68A',
+                boxShadow: '0 2px 4px rgba(253, 230, 138, 0.4)',
+              }}
+            >
+              <span
+                className="absolute -left-[7px] bottom-3 h-0 w-0"
+                style={{
+                  borderTop: '8px solid transparent',
+                  borderBottom: '0px solid transparent',
+                  borderRight: '8px solid #FDE68A',
+                }}
+              />
+              <span
+                className="absolute -left-[5px] bottom-[14px] h-0 w-0"
+                style={{
+                  borderTop: '7px solid transparent',
+                  borderBottom: '0px solid transparent',
+                  borderRight: '7px solid #FFFBEB',
+                }}
+              />
+              <p className="text-xs font-bold mb-1 flex items-center gap-1.5" style={{ color: '#92400E' }}>
+                💡 Tip de Joberto
+              </p>
+              <p className="text-xs leading-relaxed" style={{ color: '#78350F' }}>{STEP_TIPS[currentStep]}</p>
+            </div>
+            <img
+              src="/joberto-quieto.png"
+              alt="Joberto"
+              className="h-28 w-auto object-contain drop-shadow-lg ml-1"
+              style={{ alignSelf: 'flex-start' }}
+            />
           </div>
         </div>
 

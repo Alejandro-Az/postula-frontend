@@ -487,6 +487,13 @@ export interface WizardExperience {
   end_date: string     // YYYY-MM or '' (ignored when is_current)
   is_current: boolean
   description: string
+  // Campos enriquecidos opcionales — ayudan a la IA a redactar mejor el CV
+  context_or_area?: string
+  main_responsibility?: string
+  tools_or_methods_used?: string[]
+  what_you_improved_or_delivered?: string
+  challenge_faced?: string
+  result_or_impact?: string
 }
 
 export interface WizardChallenge {
@@ -513,6 +520,9 @@ export interface WizardCertification {
 export interface WizardData {
   full_name: string
   professional_title: string
+  years_of_experience: number | null
+  target_role: string
+  target_industry: string
   languages: string[]
   about: string
   experiences: WizardExperience[]

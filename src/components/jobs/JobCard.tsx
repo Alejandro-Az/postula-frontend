@@ -1,12 +1,13 @@
 // src/components/jobs/JobCard.tsx
 
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Bookmark, BookmarkCheck, ExternalLink, MapPin } from 'lucide-react'
+import { Bookmark, BookmarkCheck, ExternalLink, MapPin, Flag } from 'lucide-react'
 
 import type { JobListing } from '@/lib/api/types'
 import { formatCompanyName } from '@/lib/utils'
+import { reportJob } from '@/lib/api/jobsApi'
 
 interface JobCardProps {
   job: JobListing
@@ -37,6 +38,9 @@ const MODALITY_LABEL: Record<string, string> = {
 
 const JobCard: React.FC<JobCardProps> = ({ job, onSave, isSaving = false, savedJobId }) => {
   const { t } = useTranslation('common')
+  const [isReporting, setIsReporting] = useState(false)
+  const [hasReported, setHasReported] = useState(false)
+
   const companyName = formatCompanyName(job.company_name)
   const modalityLabel = job.modality
     ? (MODALITY_LABEL[job.modality] ?? job.modality)
@@ -44,22 +48,32 @@ const JobCard: React.FC<JobCardProps> = ({ job, onSave, isSaving = false, savedJ
       ? 'Remoto'
       : null
 
+  const handleReport = async () => {
+    if (isReporting || hasReported) return
+    setIsReporting(true)
+    const result = await reportJob(job.id, 'Vacante vencida')
+    setIsReporting(false)
+    if (result.ok || result.error?.code === 'ALREADY_REPORTED') {
+      setHasReported(true)
+    }
+  }
+
   return (
     <article
-      className="rounded-2xl p-5 transition-all hover:shadow-md"
+      className="rounded-2xl p-5 transition-all hover:shadow-md relative group"
       style={{
         backgroundColor: 'var(--postula-bg-card)',
         border: '1px solid var(--postula-border)',
       }}
     >
-      {/* ── Header: logo + company/title + match badge ── */}
-      <div className="flex items-start justify-between gap-3">
+      {/* ── Header: logo + company/title + match/report badges ── */}
+      <div className="flex items-start justify-between gap-3 pr-8">
         <div className="flex min-w-0 items-start gap-3">
           {job.company_logo_url ? (
             <img
               src={job.company_logo_url}
               alt={companyName}
-              className="h-11 w-11 shrink-0 rounded-xl object-contain"
+              className="h-11 w-11 shrink-0 rounded-xl object-contain object-center bg-white"
               style={{ border: '1px solid var(--postula-border)' }}
             />
           ) : (
@@ -75,7 +89,7 @@ const JobCard: React.FC<JobCardProps> = ({ job, onSave, isSaving = false, savedJ
             </div>
           )}
 
-          <div className="min-w-0">
+          <div className="min-w-0 pr-2">
             <p className="truncate text-xs font-medium" style={{ color: 'var(--postula-muted)' }}>
               {companyName}
             </p>
@@ -88,19 +102,38 @@ const JobCard: React.FC<JobCardProps> = ({ job, onSave, isSaving = false, savedJ
           </div>
         </div>
 
-        {/* match_type badge — only for "related" (semantic fallback) results */}
-        {job.match_type === 'related' && (
-          <span
-            className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium"
-            style={{
-              backgroundColor: 'var(--postula-bg)',
-              border: '1px solid var(--postula-border)',
-              color: 'var(--postula-muted)',
+        {/* Right side items: report action + match type */}
+        <div className="absolute right-4 top-4 flex flex-col items-end gap-2">
+          {/* Report button */}
+          <button
+            type="button"
+            onClick={handleReport}
+            disabled={isReporting || hasReported}
+            className="rounded p-1.5 transition-colors hover:opacity-80"
+            title={hasReported ? 'Reportada como vencida' : 'Reportar vacante vencida'}
+            style={{ 
+              color: hasReported ? 'var(--postula-error-text)' : 'var(--postula-muted)',
+              backgroundColor: hasReported ? 'var(--postula-error-bg)' : 'transparent',
+              cursor: (isReporting || hasReported) ? 'default' : 'pointer'
             }}
           >
-            Resultado relacionado
-          </span>
-        )}
+            <Flag size={14} className={isReporting ? 'animate-pulse' : ''} aria-hidden />
+          </button>
+
+          {/* match_type badge */}
+          {job.match_type === 'related' && (
+            <span
+              className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium"
+              style={{
+                backgroundColor: 'var(--postula-bg)',
+                border: '1px solid var(--postula-border)',
+                color: 'var(--postula-muted)',
+              }}
+            >
+              Resultado relacionado
+            </span>
+          )}
+        </div>
       </div>
 
       {/* ── Tags: location, remote, seniority, contract, salary ── */}

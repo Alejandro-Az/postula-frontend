@@ -9,7 +9,13 @@
       "security": "Seguridad",
       "serviceAccounts": "Cuentas de Servicio",
       "policies": "Políticas",
-      "profile": "Perfil"
+      "profile": "Perfil",
+      "postulaCandiates": "Candidatos",
+      "postulaCompanies": "Empresas",
+      "postulaCatalogJobs": "Catálogo de vacantes",
+      "postulaCompanyJobs": "Vacantes de empresa",
+      "postulaCvRequests": "Solicitudes de CV",
+      "postulaReviews": "Reseñas"
     },
     "actions": {
       "logout": "Cerrar sesión",
@@ -746,8 +752,8 @@
       "greetingNamed": "¡Hola, {{name}}!",
       "subtitle": "Aquí están tus estadísticas y vacantes recientes.",
       "loadError": "No se pudo cargar el panel de inicio.",
-      "onboardingTitle": "Cargá tu CV para empezar",
-      "onboardingMessage": "Con tu CV podrás buscar vacantes con matching semántico y generar paquetes de postulación personalizados.",
+      "onboardingTitle": "Carga tu CV para empezar",
+      "onboardingMessage": "Con tu CV podrás generar paquetes de postulación personalizados.",
       "onboardingCta": "Ir a mi perfil →",
       "statsSection": "Resumen",
       "statTotalSaved": "Vacantes guardadas",
@@ -769,10 +775,10 @@
     },
     "profile": {
       "title": "Mi perfil",
-      "subtitle": "Configurá tus preferencias de búsqueda y cargá tu CV.",
+      "subtitle": "Configura tus preferencias de búsqueda y carga tu CV.",
       "loadError": "No se pudo cargar tu perfil.",
       "noCvTitle": "Todavía no cargaste tu CV",
-      "noCvMessage": "Sin CV, la búsqueda semántica y la generación de paquetes de CV no estarán disponibles.",
+      "noCvMessage": "Sin CV, la generación de paquetes de CV no estará disponible.",
       "cvLoaded": "CV cargado",
       "cvWordCount": "{{count}} palabras",
       "cvUpdatedAt": "Actualizado el {{date}}",

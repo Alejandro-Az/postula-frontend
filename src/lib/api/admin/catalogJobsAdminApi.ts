@@ -11,6 +11,7 @@ export interface AdminCatalogJob {
   location: string | null
   is_active: boolean
   scraped_at: string
+  reports_count: number
   description?: string | null
   apply_url?: string | null
 }
@@ -21,6 +22,7 @@ export interface GetCatalogJobsAdminParams {
   q?: string
   source?: string
   is_active?: boolean | ''
+  has_reports?: boolean
   [key: string]: string | number | boolean | null | undefined
 }
 

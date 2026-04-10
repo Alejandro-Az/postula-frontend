@@ -147,20 +147,25 @@ const LoginPublicPage: React.FC = () => {
         {/* Headline */}
         <div className="space-y-6">
           <h2 className="text-4xl font-extrabold leading-tight text-white">
-            Encuentra el trabajo correcto.{' '}
-            <span style={{ color: 'var(--postula-jade)' }}>No el primero que aparece.</span>
+            Búsqueda y matching de empleo con{' '}
+            <span style={{ color: 'var(--postula-jade)' }}>preparación de CV asistida por IA</span>
           </h2>
-          <p className="text-lg text-gray-400 leading-relaxed">
-            Búsqueda semántica con IA · Match score honesto · Paquete de CV personalizado
+          <p className="text-xl text-gray-200 font-medium">
+            Accede a las mejores oportunidades. Presenta tu mejor versión.
+          </p>
+          <p className="text-sm text-gray-400 italic">
+            Búsqueda adaptada a tu perfil · Paquete de CV con IA · Compatibilidad de vacante vs perfil del aplicante · Matching con empresas
           </p>
 
           <div className="space-y-3">
             {[
-              'Matching semántico con tus habilidades reales',
+              'Resultados de vacantes con % de compatibilidad',
               'CV adaptado a cada oferta en segundos',
-              'Seguimiento de todas tus postulaciones',
+              'Temarios y cursos recomendados relacionados con la vacante',
+              'Seguimiento de tus postulaciones',
+              'Matching con empresas. No sólo puedes aplicar a vacantes, las empresas podrán ver tu experiencia e interesarse directamente por tí.',
             ].map((feat) => (
-              <div key={feat} className="flex items-center gap-3">
+              <div key={feat} className="flex items-start gap-3">
                 <span
                   className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
                   style={{ backgroundColor: 'var(--postula-jade)' }}

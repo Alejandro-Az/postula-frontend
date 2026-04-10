@@ -24,9 +24,9 @@ vi.mock('@/lib/api/admin/cvRequestsAdminApi', () => ({
 
 const mockRequest = {
     id: 'cvreq-001',
-    company_name: 'Acme Corp',
-    candidate_alias: 'candidato_42',
-    job_title: 'Desarrollador PHP',
+    company: { id: 'co-001', name: 'Acme Corp' },
+    candidate: { id: 'cand-001', name: 'Juan Pérez', email: 'juan@ejemplo.com' },
+    job: { id: 'job-001', title: 'Desarrollador PHP' },
     status: 'pending' as const,
     compatibility_score: 0.87,
     created_at: '2026-01-15T10:00:00Z',

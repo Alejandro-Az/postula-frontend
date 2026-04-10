@@ -144,7 +144,7 @@ const Sidebar: React.FC = () => {
                             <div className="kf-divider my-4" />
                             {!isSidebarCollapsed && (
                                 <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-[#7A8394]">
-                                    Postula
+                                    Job fAInder
                                 </p>
                             )}
                             {visiblePostulaItems.map((item) => {

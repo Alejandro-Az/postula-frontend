@@ -7,9 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
+import { Loader2, KeyRound } from 'lucide-react';
 
-import Button from '@/components/ui/Button';
-import Input from '@/components/ui/Input';
 import { resetPassword } from '@/lib/api/authApi';
 import { createPasswordComplexitySchema } from '@/lib/utils/validation';
 
@@ -71,13 +70,11 @@ const ResetPasswordPage: React.FC = () => {
                     if (result.error.details.password?.[0]) {
                         setError('password', { message: result.error.details.password[0] });
                     }
-
                     if (result.error.details.password_confirmation?.[0]) {
                         setError('password_confirmation', {
                             message: result.error.details.password_confirmation[0],
                         });
                     }
-
                     if (result.error.details.email?.[0] || result.error.details.token?.[0]) {
                         setErrorMessage(
                             result.error.details.email?.[0] ||
@@ -85,7 +82,6 @@ const ResetPasswordPage: React.FC = () => {
                             result.error.message,
                         );
                     }
-
                     return;
                 }
 
@@ -100,77 +96,156 @@ const ResetPasswordPage: React.FC = () => {
         }
     };
 
+    const pageWrapper = (children: React.ReactNode) => (
+        <div
+            className="flex min-h-screen items-center justify-center p-4"
+            style={{ backgroundColor: 'var(--postula-bg)' }}
+        >
+            <div className="w-full max-w-md space-y-6">
+                {/* Logo */}
+                <Link to="/" className="flex items-center justify-center gap-3 transition-opacity hover:opacity-80">
+                    <img
+                        src="/logo-icon.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="h-10 w-10 rounded-xl object-contain"
+                    />
+                    <span className="text-xl font-bold tracking-tight" style={{ color: 'var(--postula-text)' }}>
+                        Job f<span style={{ color: '#0E9F6E' }}>AI</span>nder
+                    </span>
+                </Link>
+                {children}
+            </div>
+        </div>
+    );
+
     if (!token || !email) {
-        return (
-            <div className="flex min-h-screen items-center justify-center p-4">
-                <div className="glass-card w-full max-w-md border-[#C9A84C]/30 p-8 text-center">
-                    <h1 className="mb-4 text-2xl font-bold text-[#F0EDE6]">
+        return pageWrapper(
+            <div
+                className="rounded-2xl p-8 text-center space-y-6"
+                style={{ backgroundColor: 'var(--postula-bg-card)', border: '1px solid var(--postula-border)' }}
+            >
+                <div>
+                    <h1 className="text-2xl font-bold" style={{ color: 'var(--postula-text)' }}>
                         {t('auth.resetPassword.invalidLinkTitle')}
                     </h1>
-                    <p className="mb-6 text-[#7A8394]">
+                    <p className="mt-2 text-sm" style={{ color: 'var(--postula-muted)' }}>
                         {t('auth.resetPassword.invalidLinkMessage')}
                     </p>
-
-                    <Link to="/forgot-password">
-                        <Button variant="gold">{t('auth.resetPassword.requestNewLink')}</Button>
+                </div>
+                <Link to="/forgot-password" className="public-btn-primary inline-block text-center">
+                    {t('auth.resetPassword.requestNewLink')}
+                </Link>
+                <div>
+                    <Link to="/login" className="text-sm font-medium hover:underline" style={{ color: 'var(--postula-blue)' }}>
+                        ← {t('auth.forgotPasswordPage.backToSignIn')}
                     </Link>
                 </div>
             </div>
         );
     }
 
-    return (
-        <div className="flex min-h-screen items-center justify-center p-4">
-            <div className="glass-card w-full max-w-md border-[#C9A84C]/30 p-8">
-                <div className="mb-8 text-center">
-                    <img
-                        src="/logo.png"
-                        alt="Kaan Forge"
-                        className="mx-auto mb-6 h-20 w-20"
-                        style={{ filter: 'drop-shadow(0 0 16px rgba(201, 168, 76, 0.7))' }}
-                    />
-                    <h1 className="text-3xl font-bold text-[#F0EDE6]">{t('auth.resetPassword.title')}</h1>
-                    <p className="mt-2 text-[#7A8394]">{t('auth.resetPassword.subtitle')}</p>
+    return pageWrapper(
+        <div
+            className="rounded-2xl p-8 space-y-6"
+            style={{ backgroundColor: 'var(--postula-bg-card)', border: '1px solid var(--postula-border)' }}
+        >
+            <div className="flex items-center gap-3">
+                <div
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: 'rgba(14,159,110,0.12)' }}
+                >
+                    <KeyRound size={18} style={{ color: '#0E9F6E' }} />
                 </div>
+                <div>
+                    <h1 className="text-2xl font-bold" style={{ color: 'var(--postula-text)' }}>
+                        {t('auth.resetPassword.title')}
+                    </h1>
+                    <p className="text-sm" style={{ color: 'var(--postula-muted)' }}>
+                        {t('auth.resetPassword.subtitle')}
+                    </p>
+                </div>
+            </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                    <Input
-                        label={t('auth.resetPassword.newPassword')}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                <div>
+                    <label
+                        htmlFor="reset-password"
+                        className="mb-1.5 block text-sm font-medium"
+                        style={{ color: 'var(--postula-text)' }}
+                    >
+                        {t('auth.resetPassword.newPassword')}
+                    </label>
+                    <input
+                        id="reset-password"
                         type="password"
                         placeholder={t('auth.placeholders.password')}
-                        error={errors.password?.message}
+                        className={`public-input${errors.password ? ' public-input--error' : ''}`}
+                        autoComplete="new-password"
                         {...register('password')}
                     />
+                    {errors.password && (
+                        <p className="mt-1 text-sm" style={{ color: 'var(--postula-error)' }}>
+                            {errors.password.message}
+                        </p>
+                    )}
+                </div>
 
-                    <Input
-                        label={t('users.form.passwordConfirmation')}
+                <div>
+                    <label
+                        htmlFor="reset-password-confirm"
+                        className="mb-1.5 block text-sm font-medium"
+                        style={{ color: 'var(--postula-text)' }}
+                    >
+                        {t('users.form.passwordConfirmation')}
+                    </label>
+                    <input
+                        id="reset-password-confirm"
                         type="password"
                         placeholder={t('auth.placeholders.password')}
-                        error={errors.password_confirmation?.message}
+                        className={`public-input${errors.password_confirmation ? ' public-input--error' : ''}`}
+                        autoComplete="new-password"
                         {...register('password_confirmation')}
                     />
-
-                    {errorMessage && (
-                        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-center text-sm text-red-300">
-                            {errorMessage}
-                        </div>
+                    {errors.password_confirmation && (
+                        <p className="mt-1 text-sm" style={{ color: 'var(--postula-error)' }}>
+                            {errors.password_confirmation.message}
+                        </p>
                     )}
-
-                    <Button
-                        type="submit"
-                        variant="gold"
-                        className="w-full"
-                        disabled={isLoading}
-                    >
-                        {isLoading ? t('auth.resetPassword.resetting') : t('auth.resetPassword.resetButton')}
-                    </Button>
-                </form>
-
-                <div className="mt-6 text-center text-sm">
-                    <Link to="/login" className="text-[#7A8394] transition-colors hover:text-[#C9A84C]">
-                        {t('auth.forgotPasswordPage.backToSignIn')}
-                    </Link>
                 </div>
+
+                {errorMessage && (
+                    <div
+                        className="rounded-lg px-4 py-3 text-sm"
+                        role="alert"
+                        style={{
+                            backgroundColor: 'var(--postula-error-bg)',
+                            border: '1px solid var(--postula-error-border)',
+                            color: 'var(--postula-error-text)',
+                        }}
+                    >
+                        {errorMessage}
+                    </div>
+                )}
+
+                <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="public-btn-primary disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                    {isLoading && <Loader2 size={16} className="animate-spin" />}
+                    {isLoading ? t('auth.resetPassword.resetting') : t('auth.resetPassword.resetButton')}
+                </button>
+            </form>
+
+            <div className="text-center">
+                <Link
+                    to="/login"
+                    className="text-sm font-medium hover:underline"
+                    style={{ color: 'var(--postula-blue)' }}
+                >
+                    ← {t('auth.forgotPasswordPage.backToSignIn')}
+                </Link>
             </div>
         </div>
     );

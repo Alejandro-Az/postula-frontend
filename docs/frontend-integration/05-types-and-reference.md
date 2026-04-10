@@ -3,7 +3,7 @@
 ## Tipos TypeScript base
 
 ```ts
-type JobSource = 'computrabajo' | 'getonboard' | 'user_submitted' | 'company';
+type JobSource = 'computrabajo' | 'user_submitted' | 'company';
 type JobModality = 'remote' | 'hybrid' | 'onsite';
 type SearchMatchType = 'exact' | 'related';
 type SavedJobStatus = 'saved' | 'applied' | 'interviewing' | 'accepted' | 'rejected';
@@ -141,6 +141,79 @@ interface InterviewSimulation {
   updated_at: string;
   answers: InterviewSimulationAnswer[];
 }
+
+interface CvWizardExperience {
+  company: string;
+  position: string;
+  start_date: string;
+  end_date: string | null;
+  achievements?: string[] | null;
+  context_or_area?: string | null;
+  main_responsibility?: string | null;
+  tools_or_methods_used?: string[] | null;
+  what_you_improved_or_delivered?: string | null;
+  challenge_faced?: string | null;
+  result_or_impact?: string | null;
+}
+
+interface CvWizardEducation {
+  institution: string;
+  degree: string;
+  field: string;
+  year?: number | null;
+}
+
+interface CvWizardCourse {
+  name: string;
+  institution?: string | null;
+  year?: number | null;
+}
+
+interface CvWizardLanguage {
+  language: string;
+  level: string;
+}
+
+interface CvWizardChallenge {
+  challenge: string;
+  solution: string;
+}
+
+interface CvWizardLinks {
+  linkedin?: string | null;
+  github?: string | null;
+  portfolio?: string | null;
+  youtube?: string | null;
+  twitter?: string | null;
+  other?: string | null;
+}
+
+interface GenerateCvDraftRequest {
+  full_name?: string | null;
+  professional_title?: string | null;
+  years_of_experience?: number | null;
+  target_role?: string | null;
+  target_industry?: string | null;
+  about_me?: string | null;
+  experience?: CvWizardExperience[] | null;
+  education?: CvWizardEducation[] | null;
+  courses?: CvWizardCourse[] | null;
+  technical_skills?: string[] | null;
+  soft_skills?: string[] | null;
+  personality?: {
+    strengths?: string[] | null;
+    weaknesses?: string[] | null;
+  } | null;
+  achievements?: string[] | null;
+  licenses?: string[] | null;
+  languages?: CvWizardLanguage[] | null;
+  challenges?: CvWizardChallenge[] | null;
+  links?: CvWizardLinks | null;
+}
+
+interface CvWizardDraftData extends GenerateCvDraftRequest {
+  [key: string]: unknown;
+}
 ```
 
 ## Notas para PDF
@@ -202,6 +275,7 @@ interface InterviewSimulation {
 - `POST /api/v1/candidate/interview-simulations`
 - `GET /api/v1/candidate/interview-simulations/{id}`
 - `POST /api/v1/candidate/interview-simulations/{id}/answers`
+- `POST /api/v1/candidate/interview-simulations/{id}/transcribe-answer`
 
 ### Empresa
 

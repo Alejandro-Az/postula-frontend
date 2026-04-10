@@ -75,6 +75,7 @@ const CatalogJobsAdminPage: React.FC = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [sourceFilter, setSourceFilter] = useState('');
     const [isActiveFilter, setIsActiveFilter] = useState<'' | 'true' | 'false'>('');
+    const [isReportedFilter, setIsReportedFilter] = useState<'' | 'true'>('');
 
     const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
@@ -98,11 +99,13 @@ const CatalogJobsAdminPage: React.FC = () => {
             qOverride?: string,
             sourceOverride?: string,
             isActiveOverride?: '' | 'true' | 'false',
+            isReportedOverride?: '' | 'true',
         ) => {
             const targetPage = pageOverride ?? currentPage;
             const targetQ = qOverride !== undefined ? qOverride : searchQuery;
             const targetSource = sourceOverride !== undefined ? sourceOverride : sourceFilter;
             const targetActive = isActiveOverride !== undefined ? isActiveOverride : isActiveFilter;
+            const targetReported = isReportedOverride !== undefined ? isReportedOverride : isReportedFilter;
 
             setIsLoading(true);
 
@@ -115,6 +118,7 @@ const CatalogJobsAdminPage: React.FC = () => {
                 if (targetQ) params.q = targetQ;
                 if (targetSource) params.source = targetSource;
                 if (targetActive !== '') params.is_active = targetActive === 'true';
+                if (targetReported !== '') params.has_reports = true;
 
                 const result = await getCatalogJobs(params);
 
@@ -131,7 +135,7 @@ const CatalogJobsAdminPage: React.FC = () => {
                 setIsLoading(false);
             }
         },
-        [currentPage, searchQuery, sourceFilter, isActiveFilter],
+        [currentPage, searchQuery, sourceFilter, isActiveFilter, isReportedFilter],
     );
 
     useEffect(() => {
@@ -146,20 +150,26 @@ const CatalogJobsAdminPage: React.FC = () => {
         searchTimeoutRef.current = setTimeout(() => {
             setSearchQuery(value);
             setCurrentPage(1);
-            void fetchJobs(1, value, sourceFilter, isActiveFilter);
+            void fetchJobs(1, value, sourceFilter, isActiveFilter, isReportedFilter);
         }, 300);
     };
 
     const handleSourceChange = (value: string) => {
         setSourceFilter(value);
         setCurrentPage(1);
-        void fetchJobs(1, searchQuery, value, isActiveFilter);
+        void fetchJobs(1, searchQuery, value, isActiveFilter, isReportedFilter);
     };
 
     const handleIsActiveChange = (value: '' | 'true' | 'false') => {
         setIsActiveFilter(value);
         setCurrentPage(1);
-        void fetchJobs(1, searchQuery, sourceFilter, value);
+        void fetchJobs(1, searchQuery, sourceFilter, value, isReportedFilter);
+    };
+
+    const handleIsReportedChange = (value: '' | 'true') => {
+        setIsReportedFilter(value);
+        setCurrentPage(1);
+        void fetchJobs(1, searchQuery, sourceFilter, isActiveFilter, value);
     };
 
     const handleToggle = useCallback(
@@ -267,6 +277,19 @@ const CatalogJobsAdminPage: React.FC = () => {
                     ) : (
                         <Badge variant="suspended">Inactiva</Badge>
                     ),
+            },
+            {
+                accessorKey: 'reports_count',
+                header: 'Reportes',
+                cell: ({ getValue }) => {
+                    const count = (getValue() as number) ?? 0;
+                    if (count === 0) return <Badge variant="info">Sin reportes</Badge>;
+                    return (
+                        <Badge variant={count >= 3 ? 'suspended' : 'warning'}>
+                            {count} {count === 1 ? 'reporte' : 'reportes'}
+                        </Badge>
+                    );
+                },
             },
             {
                 accessorKey: 'scraped_at',
@@ -392,8 +415,6 @@ const CatalogJobsAdminPage: React.FC = () => {
                             <option value="">Todas las fuentes</option>
                             <option value="computrabajo">Computrabajo</option>
                             <option value="user_submitted">Enviadas</option>
-                            <option value="linkedin">LinkedIn</option>
-                            <option value="indeed">Indeed</option>
                         </select>
                     </div>
 
@@ -408,6 +429,19 @@ const CatalogJobsAdminPage: React.FC = () => {
                             <option value="">Todas</option>
                             <option value="true">Activas</option>
                             <option value="false">Inactivas</option>
+                        </select>
+                    </div>
+
+                    <div className="w-full lg:w-48">
+                        <select
+                            value={isReportedFilter}
+                            onChange={(e) =>
+                                handleIsReportedChange(e.target.value as '' | 'true')
+                            }
+                            className="kf-input cursor-pointer appearance-none"
+                        >
+                            <option value="">Todos los reportes</option>
+                            <option value="true">Con reportes</option>
                         </select>
                     </div>
                 </div>
@@ -573,6 +607,18 @@ const CatalogJobsAdminPage: React.FC = () => {
                                 </p>
                                 <p className="mt-1 text-[#F0EDE6]">
                                     {formatDate(viewingJob.scraped_at)}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-wider text-[#7A8394]">
+                                    Reportes
+                                </p>
+                                <p className={`mt-1 font-medium ${(viewingJob.reports_count ?? 0) >= 3 ? 'text-red-400' : (viewingJob.reports_count ?? 0) > 0 ? 'text-yellow-400' : 'text-[#7A8394]'}`}>
+                                    {viewingJob.reports_count ?? 0}
+                                    {(viewingJob.reports_count ?? 0) >= 3 && (
+                                        <span className="ml-2 text-xs font-normal text-red-400">— Se recomienda revisar</span>
+                                    )}
                                 </p>
                             </div>
                         </div>

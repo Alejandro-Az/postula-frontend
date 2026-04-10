@@ -726,458 +726,472 @@ const SearchPage: React.FC = () => {
 
   return (
     <>
-    {isSubmitOpen && <SubmitJobModal onClose={() => setIsSubmitOpen(false)} />}
-    <div style={{ backgroundColor: 'var(--postula-bg)', minHeight: '100%' }}>
+      {isSubmitOpen && <SubmitJobModal onClose={() => setIsSubmitOpen(false)} />}
+      <div style={{ backgroundColor: 'var(--postula-bg)', minHeight: '100%' }}>
 
-      {/* ── Hero — initial state ──────────────────────────────────────────── */}
-      {!hasSearched && (
-        <div className="flex flex-col items-center px-4 py-14 md:py-20">
+        {/* ── Hero — initial state ──────────────────────────────────────────── */}
+        {!hasSearched && (
+          <div className="flex flex-col items-center px-4 py-6 md:py-10">
+            {/* Brand Focal Point: Joberto + Logo */}
+            <div className="mb-8 flex flex-col items-center gap-2">
+              <img
+                src="/joberto-quieto.png"
+                alt="Joberto"
+                className="h-40 w-auto shrink-0 object-contain drop-shadow-lg transition-transform hover:scale-105"
+              />
+              <img
+                src="/solo-logo.png"
+                alt="Job fAInder"
+                className="h-20 w-auto object-contain"
+                style={{ filter: 'drop-shadow(0 0 12px rgba(26, 174, 122, 0.5))' }}
+              />
+            </div>
 
-          {/* AI badge */}
-          <div
-            className="mb-6 flex items-center gap-2 rounded-full px-4 py-1 text-[13px] font-semibold transition-transform hover:scale-105"
-            style={{
-              backgroundColor: 'var(--postula-blue-soft)',
-              color: 'var(--postula-blue)',
-              border: '1px solid color-mix(in srgb, var(--postula-blue) 10%, transparent)',
-            }}
-          >
-            <span className="flex h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
-            {t('postula.search.aiBadge')}
+            {/* Unified Search Card */}
+            <div className="w-full max-w-5xl">
+              <form
+                onSubmit={onSubmit}
+                className="group relative flex flex-col md:flex-row items-stretch gap-0 overflow-hidden rounded-[24px] p-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.1)] transition-shadow hover:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.15)] md:h-[84px]"
+                style={{ backgroundColor: 'var(--postula-bg-card)', border: '1px solid var(--postula-border)' }}
+                role="search"
+              >
+                {/* Keywords section */}
+                <div
+                  className="flex flex-1 items-center gap-3 rounded-[20px] px-5 py-3 md:py-0 transition-all focus-within:shadow-sm"
+                  style={{ border: '1px solid var(--postula-border)', backgroundColor: 'var(--postula-bg)' }}
+                >
+                  <Search size={20} style={{ color: 'var(--postula-blue)' }} />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={t('postula.search.title')}
+                    className="w-full border-none bg-transparent text-[16px] font-medium outline-none"
+                    style={{ color: 'var(--postula-text)' }}
+                    aria-label={t('postula.search.title')}
+                    disabled={isLoading}
+                  />
+                </div>
+
+                {/* Location section (thinner) */}
+                <div
+                  className="flex items-center gap-2 rounded-[20px] px-5 py-3 md:py-0 md:ml-3 transition-all focus-within:shadow-sm md:w-[210px] md:flex-none"
+                  style={{ border: '1px solid var(--postula-border)', backgroundColor: 'var(--postula-bg)' }}
+                >
+                  <MapPin size={18} style={{ color: 'var(--postula-muted)' }} />
+                  <input
+                    type="text"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="Ubicación opcional"
+                    className="w-full border-none bg-transparent text-[14px] font-medium outline-none"
+                    style={{ color: 'var(--postula-text)' }}
+                    aria-label="Ubicación"
+                    disabled={isLoading}
+                  />
+                </div>
+
+                {/* Results Limit Dropdown */}
+                <div className="flex items-center px-4 py-3 md:py-0">
+                  <div className="relative">
+                    <select
+                      value={perPage}
+                      onChange={(e) => {
+                        const n = Number(e.target.value)
+                        handlePerPageChange(n)
+                      }}
+                      className="appearance-none rounded-2xl px-4 py-2.5 pr-10 text-[14px] font-bold outline-none transition-colors cursor-pointer"
+                      style={{ backgroundColor: 'var(--postula-bg)', color: 'var(--postula-text)' }}
+                      aria-label="Límite de resultados"
+                    >
+                      {LIMIT_OPTIONS.map((n) => (
+                        <option key={n} value={n}>{n} resultados</option>
+                      ))}
+                    </select>
+                    <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
+                      <svg width="10" height="6" fill="none"><path d="m1 1 4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Primary Search Button */}
+                <button
+                  type="submit"
+                  disabled={isLoading || isCoolingDown || !query.trim()}
+                  className="flex items-center justify-center rounded-2xl bg-blue-600 px-10 py-3 text-[16px] font-bold text-white shadow-lg shadow-blue-500/30 transition-all hover:bg-blue-700 hover:shadow-blue-500/40 active:scale-95 disabled:opacity-50 md:ml-2"
+                  style={{ backgroundColor: 'var(--postula-blue)' }}
+                >
+                  {isCoolingDown ? `${cooldownSeconds}s` : isLoading ? '...' : t('postula.search.button')}
+                </button>
+              </form>
+
+              {/* Feature Grid Below Search Bar */}
+              <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Left Column: Suggestions */}
+                <div
+                  className="md:col-span-2 self-start rounded-[28px] p-8 shadow-sm backdrop-blur-sm"
+                  style={{ backgroundColor: 'var(--postula-bg-card)', border: '1px solid var(--postula-border)' }}
+                >
+                  <h2 className="text-xl font-bold" style={{ color: 'var(--postula-text)' }}>
+                    {t('postula.search.suggestionsTitle')}
+                  </h2>
+                  <p className="mt-2 text-[15px] font-medium" style={{ color: 'var(--postula-muted)' }}>
+                    {t('postula.search.suggestionsSubtitle')}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {SEARCH_SUGGESTIONS.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => {
+                          const trimmedLocation = location.trim()
+                          setQuery(s)
+                          setAppliedQuery(s)
+                          setAppliedLocation(trimmedLocation)
+                          setAppliedModality(modality)
+                          setAppliedSource(source)
+                          setCurrentPage(1)
+                          lastExecutedSignatureRef.current = buildSearchSignature({
+                            q: s,
+                            page: 1,
+                            perPage,
+                            location: trimmedLocation,
+                            modality,
+                            source,
+                          })
+                          doSearch(s, trimmedLocation, 1, perPage, modality, source)
+                        }}
+                        className="rounded-2xl border px-5 py-2.5 text-[14px] font-semibold transition-all active:scale-95"
+                        style={{
+                          backgroundColor: 'var(--postula-bg)',
+                          borderColor: 'var(--postula-border)',
+                          color: 'var(--postula-text)'
+                        }}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Right Column: CTA + Modality */}
+                <div className="flex flex-col gap-6">
+                  {/* Have a vacancy card */}
+                  <div className="flex flex-col rounded-[28px] p-6 shadow-sm border" style={{ backgroundColor: 'var(--postula-bg-card)', borderColor: 'var(--postula-border)' }}>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-[18px] text-2xl shadow-sm" style={{ backgroundColor: 'var(--postula-jade-soft)', color: 'var(--postula-jade)' }}>
+                      <Plus size={24} />
+                    </div>
+                    <h3 className="mt-4 text-[17px] font-black leading-snug tracking-tight" style={{ color: 'var(--postula-text)' }}>
+                      {t('postula.search.haveJobTitle')}
+                    </h3>
+                    <p className="mt-2 text-[13px] font-medium opacity-80" style={{ color: 'var(--postula-muted)' }}>
+                      {t('postula.inicio.externalJobDesc')}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setIsSubmitOpen(true)}
+                      className="mt-5 w-full rounded-2xl bg-[var(--postula-blue)] px-4 py-3.5 text-center text-[14px] font-bold text-white shadow-xl shadow-[var(--postula-blue)]/20 transition-all hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[var(--postula-blue)]/30"
+                    >
+                      {t('postula.search.haveJobButton')}
+                    </button>
+                  </div>
+
+                  {/* Modality Filter Card */}
+                  <div
+                    className="rounded-[28px] p-8 shadow-sm backdrop-blur-sm"
+                    style={{ backgroundColor: 'var(--postula-bg-card)', border: '1px solid var(--postula-border)' }}
+                  >
+                    <h3 className="text-lg font-bold" style={{ color: 'var(--postula-text)' }}>
+                      {t('postula.search.modalityTitle')}
+                    </h3>
+                    <div className="mt-5 space-y-3">
+                      {(
+                        [
+                          { value: undefined, label: t('postula.search.modalityAny') },
+                          { value: 'remote' as const, label: t('postula.search.modalityRemote') },
+                          { value: 'hybrid' as const, label: t('postula.search.modalityHybrid') },
+                          { value: 'onsite' as const, label: t('postula.search.modalityPresencial') },
+                        ] as { value: SearchModality | undefined; label: string }[]
+                      ).map(({ value, label }) => (
+                        <button
+                          key={label}
+                          type="button"
+                          onClick={() => {
+                            setModality(value)
+                            setAppliedModality(value)
+                            setCurrentPage(1)
+                          }}
+                          style={modality === value
+                            ? { background: 'linear-gradient(135deg, var(--postula-blue) 0%, #1A56DB 100%)', color: 'white' }
+                            : { backgroundColor: 'var(--postula-bg)', color: 'var(--postula-muted)', border: '1px solid var(--postula-border)' }
+                          }
+                          className={`flex w-full items-center justify-center rounded-2xl py-3 text-[14px] font-bold transition-all ${modality === value ? 'shadow-md shadow-[var(--postula-blue)]/20' : 'hover:opacity-80'}`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+        )}
 
-          <h1
-            className="mb-2 text-center text-4xl font-black tracking-tight md:text-5xl"
-            style={{ color: 'var(--postula-dark)' }}
-          >
-            {t('postula.search.title')}
-          </h1>
-          <p
-            className="mb-12 text-center text-lg font-medium opacity-80"
-            style={{ color: 'var(--postula-muted)' }}
-          >
-            {t('postula.search.subtitleAlt')}
-          </p>
+        {/* ── Post-search: filters + results ───────────────────────────────── */}
+        {hasSearched && (
+          <div className="mx-auto max-w-4xl px-4 py-6">
 
-          {/* Unified Search Card */}
-          <div className="w-full max-w-5xl">
-            <form 
-              onSubmit={onSubmit} 
-              className="group relative flex flex-col md:flex-row items-stretch gap-0 overflow-hidden rounded-[24px] bg-white p-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.1)] transition-shadow hover:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.15)] md:h-[84px]"
-              role="search"
-            >
-              {/* Keywords section */}
-              <div className="flex flex-1 items-center gap-3 rounded-[20px] border border-gray-100 bg-gray-50/30 px-5 py-3 md:py-0 transition-all hover:border-blue-100 focus-within:border-blue-300 focus-within:bg-white focus-within:shadow-sm">
-                <Search size={20} className="shrink-0 text-blue-500/60" />
+            {/* Compact search bar + filters */}
+            <form onSubmit={onSubmit} className="mb-2 flex flex-wrap gap-2" role="search">
+              {/* Query */}
+              <div className="relative min-w-0 flex-1">
+                <Search
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+                  style={{ color: 'var(--postula-muted)' }}
+                  aria-hidden="true"
+                />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t('postula.search.placeholder')}
-                  className="w-full border-none bg-transparent text-[16px] font-medium outline-none placeholder:text-gray-400"
-                  aria-label={t('postula.search.placeholder')}
+                  className="public-input"
+                  style={{ paddingLeft: '2.25rem' }}
                   disabled={isLoading}
                 />
               </div>
 
-              {/* Location section (thinner) */}
-              <div className="flex items-center gap-2 rounded-[20px] border border-gray-100 bg-gray-50/30 px-5 py-3 md:py-0 md:ml-3 transition-all hover:border-blue-100 focus-within:border-blue-300 focus-within:bg-white focus-within:shadow-sm md:w-[210px] md:flex-none">
-                <MapPin size={18} className="shrink-0 text-gray-400" />
+              {/* Location */}
+              <div className="relative" style={{ width: '200px' }}>
+                <MapPin
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+                  style={{ color: 'var(--postula-muted)' }}
+                  aria-hidden="true"
+                />
                 <input
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Ubicación opcional"
-                  className="w-full border-none bg-transparent text-[14px] font-medium outline-none placeholder:text-gray-400"
-                  aria-label="Ubicación"
+                  placeholder="Ubicación"
+                  className="public-input"
+                  style={{ paddingLeft: '2.25rem' }}
                   disabled={isLoading}
                 />
               </div>
 
-              {/* Results Limit Dropdown */}
-              <div className="flex items-center px-4 py-3 md:py-0">
-                <div className="relative">
-                  <select
-                    value={perPage}
-                    onChange={(e) => {
-                      const n = Number(e.target.value)
-                      handlePerPageChange(n)
-                    }}
-                    className="appearance-none rounded-2xl bg-gray-50 px-4 py-2.5 pr-10 text-[14px] font-bold text-gray-700 outline-none transition-colors hover:bg-gray-100 cursor-pointer"
-                    aria-label="Límite de resultados"
-                  >
-                    {LIMIT_OPTIONS.map((n) => (
-                      <option key={n} value={n}>{n} resultados</option>
-                    ))}
-                  </select>
-                  <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
-                    <svg width="10" height="6" fill="none"><path d="m1 1 4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </div>
-                </div>
-              </div>
+              {/* Limit */}
+              <select
+                value={perPage}
+                onChange={(e) => {
+                  const n = Number(e.target.value)
+                  handlePerPageChange(n)
+                }}
+                className="public-input"
+                style={{ width: 'auto' }}
+                aria-label="Resultados por página"
+              >
+                {LIMIT_OPTIONS.map((n) => (
+                  <option key={n} value={n}>
+                    {n} resultados
+                  </option>
+                ))}
+              </select>
 
-              {/* Primary Search Button */}
+              {/* Submit */}
               <button
                 type="submit"
                 disabled={isLoading || isCoolingDown || !query.trim()}
-                className="flex items-center justify-center rounded-2xl bg-blue-600 px-10 py-3 text-[16px] font-bold text-white shadow-lg shadow-blue-500/30 transition-all hover:bg-blue-700 hover:shadow-blue-500/40 active:scale-95 disabled:opacity-50 md:ml-2"
-                style={{ backgroundColor: 'var(--postula-blue)' }}
+                className="public-btn-primary shrink-0"
+                style={{ width: 'auto', paddingLeft: '1.25rem', paddingRight: '1.25rem' }}
               >
-                {isCoolingDown ? `${cooldownSeconds}s` : isLoading ? '...' : t('postula.search.button')}
+                {isCoolingDown ? `${cooldownSeconds}s` : t('postula.search.button')}
+              </button>
+
+              {/* "Tengo una vacante" — compact bar */}
+              <button
+                type="button"
+                aria-label="Tengo una vacante"
+                onClick={() => setIsSubmitOpen(true)}
+                className="flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-opacity hover:opacity-80"
+                style={{
+                  backgroundColor: 'var(--postula-bg-card)',
+                  color: 'var(--postula-muted)',
+                  border: '1px solid var(--postula-border)',
+                }}
+              >
+                <Plus size={13} aria-hidden />
+                {t('postula.search.haveJobButton')}
               </button>
             </form>
 
-            {/* Feature Grid Below Search Bar */}
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Left Column: Suggestions */}
-              <div className="md:col-span-2 self-start rounded-[28px] bg-white/50 p-8 border border-gray-100/50 shadow-sm backdrop-blur-sm">
-                <h2 className="text-xl font-bold text-gray-900" style={{ color: 'var(--postula-dark)' }}>
-                  {t('postula.search.suggestionsTitle')}
-                </h2>
-                <p className="mt-2 text-[15px] text-gray-500 font-medium">
-                  {t('postula.search.suggestionsSubtitle')}
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {SEARCH_SUGGESTIONS.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => {
-                        const trimmedLocation = location.trim()
-                        setQuery(s)
-                        setAppliedQuery(s)
-                        setAppliedLocation(trimmedLocation)
-                        setAppliedModality(modality)
-                        setAppliedSource(source)
-                        setCurrentPage(1)
-                        lastExecutedSignatureRef.current = buildSearchSignature({
-                          q: s,
-                          page: 1,
-                          perPage,
-                          location: trimmedLocation,
-                          modality,
-                          source,
-                        })
-                        doSearch(s, trimmedLocation, 1, perPage, modality, source)
-                      }}
-                      className="rounded-2xl border border-gray-200 bg-white px-5 py-2.5 text-[14px] font-semibold text-gray-600 transition-all hover:border-emerald-200 hover:bg-emerald-50/50 hover:text-emerald-600 active:scale-95"
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right Column: CTA + Modality */}
-              <div className="flex flex-col gap-6">
-                {/* Have a vacancy card */}
-                <div className="flex flex-col rounded-[28px] p-6 shadow-sm border border-emerald-500/20" style={{ backgroundColor: 'var(--postula-bg-card)' }}>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-[18px] bg-emerald-50 text-2xl shadow-sm dark:bg-emerald-900/40">
-                    <Plus size={24} className="text-emerald-600 dark:text-emerald-400" />
-                  </div>
-                  <h3 className="mt-4 text-[17px] font-black leading-snug tracking-tight" style={{ color: 'var(--postula-text)' }}>
-                    {t('postula.search.haveJobTitle')}
-                  </h3>
-                  <p className="mt-2 text-[13px] font-medium opacity-80" style={{ color: 'var(--postula-muted)' }}>
-                    {t('postula.inicio.externalJobDesc')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsSubmitOpen(true)}
-                    className="mt-5 w-full rounded-2xl bg-[var(--postula-blue)] px-4 py-3.5 text-center text-[14px] font-bold text-white shadow-xl shadow-[var(--postula-blue)]/20 transition-all hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[var(--postula-blue)]/30"
-                  >
-                    {t('postula.search.haveJobButton')}
-                  </button>
-                </div>
-
-                {/* Modality Filter Card */}
-                <div className="rounded-[28px] bg-white/50 p-8 border border-gray-100/50 shadow-sm backdrop-blur-sm">
-                  <h3 className="text-lg font-bold text-gray-900">{t('postula.search.modalityTitle')}</h3>
-                  <div className="mt-5 space-y-3">
-                    {(
-                      [
-                        { value: undefined, label: t('postula.search.modalityAny') },
-                        { value: 'remote' as const, label: t('postula.search.modalityRemote') },
-                        { value: 'hybrid' as const, label: t('postula.search.modalityHybrid') },
-                        { value: 'onsite' as const, label: t('postula.search.modalityPresencial') },
-                      ] as { value: SearchModality | undefined; label: string }[]
-                    ).map(({ value, label }) => (
-                      <button
-                        key={label}
-                        type="button"
-                        onClick={() => {
-                          setModality(value)
-                          setAppliedModality(value)
-                          setCurrentPage(1)
-                        }}
-                        style={modality === value ? { background: 'linear-gradient(135deg, var(--postula-blue) 0%, #1A56DB 100%)' } : {}}
-                        className={`flex w-full items-center justify-center rounded-2xl py-3 text-[14px] font-bold transition-all ${modality === value ? 'text-white shadow-md shadow-emerald-500/20' : 'bg-gray-100/50 text-gray-500 hover:bg-gray-100'}`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Post-search: filters + results ───────────────────────────────── */}
-      {hasSearched && (
-        <div className="mx-auto max-w-4xl px-4 py-6">
-
-          {/* Compact search bar + filters */}
-          <form onSubmit={onSubmit} className="mb-2 flex flex-wrap gap-2" role="search">
-            {/* Query */}
-            <div className="relative min-w-0 flex-1">
-              <Search
-                size={15}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
-                style={{ color: 'var(--postula-muted)' }}
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('postula.search.placeholder')}
-                className="public-input"
-                style={{ paddingLeft: '2.25rem' }}
-                disabled={isLoading}
-              />
+            {/* Remote + source filter pills (compact row) */}
+            <div className="mb-5 flex flex-wrap gap-1.5">
+              {remoteFilters}
             </div>
 
-            {/* Location */}
-            <div className="relative" style={{ width: '200px' }}>
-              <MapPin
-                size={15}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
-                style={{ color: 'var(--postula-muted)' }}
-                aria-hidden="true"
-              />
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="Ubicación"
-                className="public-input"
-                style={{ paddingLeft: '2.25rem' }}
-                disabled={isLoading}
-              />
-            </div>
-
-            {/* Limit */}
-            <select
-              value={perPage}
-              onChange={(e) => {
-                const n = Number(e.target.value)
-                handlePerPageChange(n)
-              }}
-              className="public-input"
-              style={{ width: 'auto' }}
-              aria-label="Resultados por página"
-            >
-              {LIMIT_OPTIONS.map((n) => (
-                <option key={n} value={n}>
-                  {n} resultados
-                </option>
-              ))}
-            </select>
-
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={isLoading || isCoolingDown || !query.trim()}
-              className="public-btn-primary shrink-0"
-              style={{ width: 'auto', paddingLeft: '1.25rem', paddingRight: '1.25rem' }}
-            >
-              {isCoolingDown ? `${cooldownSeconds}s` : t('postula.search.button')}
-            </button>
-
-            {/* "Tengo una vacante" — compact bar */}
-            <button
-              type="button"
-              aria-label="Tengo una vacante"
-              onClick={() => setIsSubmitOpen(true)}
-              className="flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-opacity hover:opacity-80"
-              style={{
-                backgroundColor: 'var(--postula-bg-card)',
-                color: 'var(--postula-muted)',
-                border: '1px solid var(--postula-border)',
-              }}
-            >
-              <Plus size={13} aria-hidden />
-              {t('postula.search.haveJobButton')}
-            </button>
-          </form>
-
-          {/* Remote + source filter pills (compact row) */}
-          <div className="mb-5 flex flex-wrap gap-1.5">
-            {remoteFilters}
-          </div>
-
-          {/* Active filters from meta response */}
-          {activeFilters.length > 0 && (
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="text-xs" style={{ color: 'var(--postula-muted)' }}>
-                Filtrando por:
-              </span>
-              {activeFilters.map((f) => (
-                <span
-                  key={f}
-                  className="rounded-full px-2.5 py-0.5 text-xs font-medium"
-                  style={{
-                    backgroundColor: 'var(--postula-blue-soft)',
-                    color: 'var(--postula-blue-text)',
-                  }}
-                >
-                  {f}
+            {/* Active filters from meta response */}
+            {activeFilters.length > 0 && (
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                <span className="text-xs" style={{ color: 'var(--postula-muted)' }}>
+                  Filtrando por:
                 </span>
-              ))}
-            </div>
-          )}
-
-          {/* Error alerts */}
-          {error && (
-            <div className="mb-6">
-              {error.code === 'SEARCH_UNAVAILABLE' && (
-                <PublicAlert
-                  variant="warning"
-                  title={t('postula.search.errors.unavailableTitle')}
-                  message={t('postula.search.errors.unavailableMessage')}
-                />
-              )}
-              {error.code === 'RATE_LIMIT_EXCEEDED' && (
-                <PublicAlert
-                  variant="warning"
-                  title={t('postula.search.errors.rateLimitTitle')}
-                  message={t('postula.search.errors.rateLimitMessage', {
-                    seconds: error.retryAfter ?? cooldownSeconds,
-                  })}
-                />
-              )}
-              {(error.code === 'VALIDATION_ERROR' || error.code === 'UNKNOWN') && (
-                <PublicAlert
-                  variant="error"
-                  title={t('postula.search.errors.unknownTitle')}
-                  message={error.message ?? t('postula.search.errors.unknownMessage')}
-                />
-              )}
-            </div>
-          )}
-
-          {/* Loading skeletons */}
-          {isLoading && results.length === 0 && (
-            <div className="space-y-4" aria-live="polite" aria-busy="true">
-              {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
-                <JobCardSkeleton key={i} />
-              ))}
-            </div>
-          )}
-
-          {/* Results header + list */}
-          {results.length > 0 && (
-            <section aria-live="polite">
-              <div className="mb-4 flex items-center justify-between">
-                <p className="text-sm font-medium" style={{ color: 'var(--postula-muted)' }}>
-                  Mostrando{' '}
-                  <span style={{ color: 'var(--postula-text)' }}>
-                    {visibleRangeStart}-{visibleRangeEnd}
-                  </span>{' '}
-                  de{' '}
-                  <span style={{ color: 'var(--postula-text)' }}>{totalResults}</span>{' '}
-                  resultados para{' '}
+                {activeFilters.map((f) => (
                   <span
-                    className="rounded px-1.5 py-0.5 font-semibold"
+                    key={f}
+                    className="rounded-full px-2.5 py-0.5 text-xs font-medium"
                     style={{
                       backgroundColor: 'var(--postula-blue-soft)',
                       color: 'var(--postula-blue-text)',
                     }}
                   >
-                    {lastQuery}
+                    {f}
                   </span>
-                </p>
-                <Briefcase size={13} style={{ color: 'var(--postula-muted)' }} aria-hidden="true" />
-              </div>
-
-              {showFallbackBanner && (
-                <div className="mb-4">
-                  <PublicAlert
-                    variant="warning"
-                    title={t('postula.search.fallbackTitle')}
-                    message={t('postula.search.fallbackMessage')}
-                  />
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {results.map((job) => (
-                  <JobCard
-                    key={job.id}
-                    job={job}
-                    onSave={savedMap[job.id] === undefined ? handleSave : undefined}
-                    isSaving={savingId === job.id}
-                    savedJobId={savedMap[job.id] ?? null}
-                  />
                 ))}
               </div>
+            )}
 
-              {totalPages > 1 && (
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs font-medium" style={{ color: 'var(--postula-muted)' }}>
-                    Página {currentMetaPage} de {totalPages}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-                      disabled={!hasPreviousPage || isLoading}
-                      className="rounded-xl px-3 py-2 text-sm font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
-                      style={{
-                        backgroundColor: 'var(--postula-bg-card)',
-                        border: '1px solid var(--postula-border)',
-                        color: 'var(--postula-text)',
-                      }}
-                    >
-                      Página anterior
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-                      disabled={!hasNextPage || isLoading}
-                      className="rounded-xl px-3 py-2 text-sm font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
-                      style={{
-                        backgroundColor: 'var(--postula-blue)',
-                        color: 'white',
-                      }}
-                    >
-                      Página siguiente
-                    </button>
-                  </div>
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* Empty state */}
-          {showEmpty && (
-            <div className="py-16 text-center" aria-live="polite">
-              <div className="mb-4 text-5xl" aria-hidden="true">
-                🔍
+            {/* Error alerts */}
+            {error && (
+              <div className="mb-6">
+                {error.code === 'SEARCH_UNAVAILABLE' && (
+                  <PublicAlert
+                    variant="warning"
+                    title={t('postula.search.errors.unavailableTitle')}
+                    message={t('postula.search.errors.unavailableMessage')}
+                  />
+                )}
+                {error.code === 'RATE_LIMIT_EXCEEDED' && (
+                  <PublicAlert
+                    variant="warning"
+                    title={t('postula.search.errors.rateLimitTitle')}
+                    message={t('postula.search.errors.rateLimitMessage', {
+                      seconds: error.retryAfter ?? cooldownSeconds,
+                    })}
+                  />
+                )}
+                {(error.code === 'VALIDATION_ERROR' || error.code === 'UNKNOWN') && (
+                  <PublicAlert
+                    variant="error"
+                    title={t('postula.search.errors.unknownTitle')}
+                    message={error.message ?? t('postula.search.errors.unknownMessage')}
+                  />
+                )}
               </div>
-              <p className="text-lg font-semibold" style={{ color: 'var(--postula-text)' }}>
-                {t('postula.search.noResults', { query: lastQuery })}
-              </p>
-              <p className="mt-2 text-sm" style={{ color: 'var(--postula-muted)' }}>
-                Prueba con términos más generales o cambia la ubicación
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+            )}
+
+            {/* Loading skeletons */}
+            {isLoading && results.length === 0 && (
+              <div className="space-y-4" aria-live="polite" aria-busy="true">
+                {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+                  <JobCardSkeleton key={i} />
+                ))}
+              </div>
+            )}
+
+            {/* Results header + list */}
+            {results.length > 0 && (
+              <section aria-live="polite">
+                <div className="mb-4 flex items-center justify-between">
+                  <p className="text-sm font-medium" style={{ color: 'var(--postula-muted)' }}>
+                    Mostrando{' '}
+                    <span style={{ color: 'var(--postula-text)' }}>
+                      {visibleRangeStart}-{visibleRangeEnd}
+                    </span>{' '}
+                    de{' '}
+                    <span style={{ color: 'var(--postula-text)' }}>{totalResults}</span>{' '}
+                    resultados para{' '}
+                    <span
+                      className="rounded px-1.5 py-0.5 font-semibold"
+                      style={{
+                        backgroundColor: 'var(--postula-blue-soft)',
+                        color: 'var(--postula-blue-text)',
+                      }}
+                    >
+                      {lastQuery}
+                    </span>
+                  </p>
+                  <Briefcase size={13} style={{ color: 'var(--postula-muted)' }} aria-hidden="true" />
+                </div>
+
+                {showFallbackBanner && (
+                  <div className="mb-4">
+                    <PublicAlert
+                      variant="warning"
+                      title={t('postula.search.fallbackTitle')}
+                      message={t('postula.search.fallbackMessage')}
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  {results.map((job) => (
+                    <JobCard
+                      key={job.id}
+                      job={job}
+                      onSave={savedMap[job.id] === undefined ? handleSave : undefined}
+                      isSaving={savingId === job.id}
+                      savedJobId={savedMap[job.id] ?? null}
+                    />
+                  ))}
+                </div>
+
+                {totalPages > 1 && (
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-xs font-medium" style={{ color: 'var(--postula-muted)' }}>
+                      Página {currentMetaPage} de {totalPages}
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                        disabled={!hasPreviousPage || isLoading}
+                        className="rounded-xl px-3 py-2 text-sm font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+                        style={{
+                          backgroundColor: 'var(--postula-bg-card)',
+                          border: '1px solid var(--postula-border)',
+                          color: 'var(--postula-text)',
+                        }}
+                      >
+                        Página anterior
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                        disabled={!hasNextPage || isLoading}
+                        className="rounded-xl px-3 py-2 text-sm font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+                        style={{
+                          backgroundColor: 'var(--postula-blue)',
+                          color: 'white',
+                        }}
+                      >
+                        Página siguiente
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* Empty state */}
+            {showEmpty && (
+              <div className="py-16 text-center" aria-live="polite">
+                <div className="mb-4 text-5xl" aria-hidden="true">
+                  🔍
+                </div>
+                <p className="text-lg font-semibold" style={{ color: 'var(--postula-text)' }}>
+                  {t('postula.search.noResults', { query: lastQuery })}
+                </p>
+                <p className="mt-2 text-sm" style={{ color: 'var(--postula-muted)' }}>
+                  Prueba con términos más generales o cambia la ubicación
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </>
   )
 }

@@ -193,16 +193,50 @@ const InicioPage: React.FC = () => {
         {/* ── Main Left Area ── */}
         <div className="flex-1 min-w-0 max-w-4xl mx-auto w-full flex flex-col gap-10">
           
-          {/* Greeting */}
-          <header className="space-y-2">
-            <h1 className="text-3xl font-black tracking-tight md:text-4xl" style={{ color: 'var(--postula-text)' }}>
-              {userName
-                ? t('postula.inicio.greetingNamed', { name: userName.split(' ')[0] })
-                : t('postula.inicio.greeting')}
-            </h1>
-            <p className="text-base font-medium md:text-lg" style={{ color: 'var(--postula-muted)' }}>
-              {t('postula.inicio.subtitle')}
-            </p>
+          {/* Greeting Speech Bubble */}
+          <header className="flex items-end gap-5">
+            <img
+              src="/joberto-quieto.png"
+              alt="Joberto"
+              className="h-36 w-auto shrink-0 object-contain drop-shadow-md"
+            />
+            {/* Speech Bubble */}
+            <div
+              className="relative max-w-xl rounded-2xl rounded-bl-none px-6 py-5 shadow-sm"
+              style={{
+                backgroundColor: 'var(--postula-bg-card)',
+                border: '1px solid var(--postula-border)',
+              }}
+            >
+              {/* Tail */}
+              <span
+                className="absolute -left-2 bottom-4 h-0 w-0"
+                style={{
+                  borderTop: '10px solid transparent',
+                  borderBottom: '0px solid transparent',
+                  borderRight: '10px solid var(--postula-border)',
+                }}
+              />
+              <span
+                className="absolute -left-[7px] bottom-[17px] h-0 w-0"
+                style={{
+                  borderTop: '9px solid transparent',
+                  borderBottom: '0px solid transparent',
+                  borderRight: '9px solid var(--postula-bg-card)',
+                }}
+              />
+              
+              <div className="space-y-1">
+                <h1 className="text-3xl font-black tracking-tight md:text-4xl" style={{ color: 'var(--postula-text)' }}>
+                  {userName
+                    ? t('postula.inicio.greetingNamed', { name: userName.split(' ')[0] })
+                    : t('postula.inicio.greeting')}
+                </h1>
+                <p className="text-base font-medium md:text-lg" style={{ color: 'var(--postula-muted)' }}>
+                  {t('postula.inicio.subtitle')}
+                </p>
+              </div>
+            </div>
           </header>
 
           {/* Error State */}
@@ -297,18 +331,19 @@ const InicioPage: React.FC = () => {
                     {t('postula.inicio.recentSection')}
                   </h2>
                   <div className="relative">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--postula-muted)' }} />
                     <input
                       type="search"
                       placeholder={t('postula.inicio.searchRecentPlaceholder')}
                       value={savedSearch}
                       onChange={(e) => setSavedSearch(e.target.value)}
-                      className="w-full rounded-2xl border border-gray-200 bg-gray-50/50 py-2.5 pl-9 pr-3 text-sm font-medium outline-none transition-colors focus:border-emerald-300 focus:bg-white"
+                      className="w-full rounded-2xl border py-2.5 pl-9 pr-3 text-sm font-medium outline-none transition-colors focus:border-[var(--postula-jade)]"
+                      style={{ backgroundColor: 'var(--postula-bg)', borderColor: 'var(--postula-border)', color: 'var(--postula-text)' }}
                     />
                   </div>
                   <div className="space-y-3 max-h-[380px] overflow-y-auto pr-2">
                     {filteredSaved.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-gray-200 p-6 text-center shadow-sm" style={{ backgroundColor: 'var(--postula-bg-card)' }}>
+                      <div className="rounded-2xl border border-dashed p-6 text-center shadow-sm" style={{ backgroundColor: 'var(--postula-bg-card)', borderColor: 'var(--postula-border)' }}>
                         <p className="text-sm font-medium" style={{ color: 'var(--postula-muted)' }}>
                           Sin vacantes guardadas.
                         </p>
@@ -348,18 +383,19 @@ const InicioPage: React.FC = () => {
                     {t('postula.inicio.appliedSection')}
                   </h2>
                   <div className="relative">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--postula-muted)' }} />
                     <input
                       type="search"
                       placeholder={t('postula.inicio.searchRecentPlaceholder')}
                       value={appliedSearch}
                       onChange={(e) => setAppliedSearch(e.target.value)}
-                      className="w-full rounded-2xl border border-gray-200 bg-gray-50/50 py-2.5 pl-9 pr-3 text-sm font-medium outline-none transition-colors focus:border-blue-300 focus:bg-white"
+                      className="w-full rounded-2xl border py-2.5 pl-9 pr-3 text-sm font-medium outline-none transition-colors focus:border-[var(--postula-blue)]"
+                      style={{ backgroundColor: 'var(--postula-bg)', borderColor: 'var(--postula-border)', color: 'var(--postula-text)' }}
                     />
                   </div>
                   <div className="space-y-3 max-h-[380px] overflow-y-auto pr-2">
                     {filteredApplied.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-gray-200 p-6 text-center shadow-sm" style={{ backgroundColor: 'var(--postula-bg-card)' }}>
+                      <div className="rounded-2xl border border-dashed p-6 text-center shadow-sm" style={{ backgroundColor: 'var(--postula-bg-card)', borderColor: 'var(--postula-border)' }}>
                         <p className="text-sm font-medium" style={{ color: 'var(--postula-muted)' }}>
                           Sin vacantes aplicadas.
                         </p>
@@ -430,14 +466,17 @@ const InicioPage: React.FC = () => {
                 const _jobs = savedJobs.filter(j => j.status === status)
 
                 return (
-                  <div key={status} className="border-b border-gray-100 last:border-0 py-4 first:pt-2 last:pb-2">
+                  <div key={status} className="border-b last:border-0 py-4 first:pt-2 last:pb-2" style={{ borderColor: 'var(--postula-border)' }}>
                     <button
                       type="button"
                       onClick={() => setExpandedSummaryStatus(isExpanded ? null : status)}
                       className="flex w-full flex-row items-center justify-between text-left transition-opacity hover:opacity-80"
                     >
                       <StatusBadge status={status} />
-                      <span className="flex min-w-[32px] items-center justify-center rounded-full bg-emerald-50 px-2 py-1 text-xs font-black text-emerald-600">
+                      <span
+                        className="flex min-w-[32px] items-center justify-center rounded-full px-2 py-1 text-xs font-black"
+                        style={{ backgroundColor: 'var(--postula-bg)', color: 'var(--postula-text)' }}
+                      >
                         {count}
                       </span>
                     </button>
@@ -447,7 +486,8 @@ const InicioPage: React.FC = () => {
                            <Link
                              key={job.id}
                              to={`/vacantes/${job.id}`}
-                             className="block rounded-xl border border-gray-100 bg-white p-3 shadow-sm hover:border-emerald-200 hover:shadow-md transition-all text-left"
+                             className="block rounded-xl border p-3 shadow-sm transition-all text-left hover:shadow-md hover:brightness-110"
+                             style={{ backgroundColor: 'var(--postula-bg)', borderColor: 'var(--postula-border)' }}
                            >
                              <div className="text-xs font-bold leading-tight line-clamp-2" style={{ color: 'var(--postula-text)' }}>
                                {job.job.title}
@@ -465,7 +505,7 @@ const InicioPage: React.FC = () => {
             </div>
 
             {/* ── Nuevo Bloque: Entrevistas Confirmadas ── */}
-            <div className="mt-6 flex flex-col rounded-[28px] p-6 shadow-sm border border-emerald-500/20" style={{ backgroundColor: 'var(--postula-bg-card)' }}>
+            <div className="mt-6 flex flex-col rounded-[28px] p-6 shadow-sm border" style={{ backgroundColor: 'var(--postula-bg-card)', borderColor: 'var(--postula-border)' }}>
               <h3 className="mb-4 text-[17px] font-black leading-snug tracking-tight" style={{ color: 'var(--postula-text)' }}>
                 Entrevistas confirmadas
               </h3>
@@ -476,7 +516,8 @@ const InicioPage: React.FC = () => {
                     <Link
                       key={interview.public_id}
                       to="/mis-propuestas"
-                      className="group flex flex-col gap-1 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
+                      className="group flex flex-col gap-1 rounded-2xl border p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-[var(--postula-blue)]"
+                      style={{ backgroundColor: 'var(--postula-bg)', borderColor: 'var(--postula-border)' }}
                     >
                       <div className="text-sm font-bold line-clamp-2" style={{ color: 'var(--postula-text)' }}>
                         {interview.job?.title || 'Vacante eliminada'}
@@ -484,7 +525,10 @@ const InicioPage: React.FC = () => {
                       <div className="text-xs font-semibold" style={{ color: 'var(--postula-muted)' }}>
                         {formatCompanyName(interview.company?.name || 'Empresa confidencial')}
                       </div>
-                      <div className="mt-2 inline-flex items-center gap-1.5 self-start rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                      <div
+                        className="mt-2 inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-xs font-bold"
+                        style={{ backgroundColor: 'var(--postula-blue-soft)', color: 'var(--postula-blue)' }}
+                      >
                         <Briefcase size={12} className="shrink-0" />
                         {formatDateTime(interview.confirmed_slot!)}
                       </div>
@@ -493,7 +537,10 @@ const InicioPage: React.FC = () => {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-6 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-50 text-gray-400 dark:bg-gray-800">
+                  <div
+                    className="flex h-12 w-12 items-center justify-center rounded-full"
+                    style={{ backgroundColor: 'var(--postula-bg)', color: 'var(--postula-muted)' }}
+                  >
                     <Briefcase size={20} />
                   </div>
                   <p className="mt-3 text-sm font-medium" style={{ color: 'var(--postula-muted)' }}>

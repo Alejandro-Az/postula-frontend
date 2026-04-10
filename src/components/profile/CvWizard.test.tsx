@@ -36,7 +36,9 @@ vi.mock('@/components/jobs/CvGenerationScreen', () => ({
 const emptyDraft: WizardDraft = {
   current_step: 0,
   data: {
-    full_name: '', professional_title: '', languages: [], about: '',
+    full_name: '', professional_title: '',
+    years_of_experience: null, target_role: '', target_industry: '',
+    languages: [], about: '',
     experiences: [], challenges: [{ challenge: '', solution: '' }, { challenge: '', solution: '' }],
     hard_skills: [], education: [], certifications: [],
     achievements: '', licenses: [], soft_skills: [],

@@ -6,34 +6,27 @@
 // changes to "¡Paquete listo!" — the parent is responsible for unmounting
 // this screen after the celebration animation completes.
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 import { Check, Loader2 } from 'lucide-react'
+import { jobertoAssets } from '@/components/joberto/jobertoAssets'
 
 // ── Rotating loading messages ─────────────────────────────────────────────────
 
 const LOADING_QUIPS = [
-  'Encendiendo motores...',
-  'Tomando un café mientras proceso tu CV...',
-  'Consultando con la IA más cafeinada del equipo...',
-  'Leyendo cada bullet point con lupa...',
-  'Convirtiendo tu experiencia en magia...',
-  'Recalibrando el detector de talentos...',
-  'Esto vale la espera, lo prometemos.',
-  'Alineando estrellas y habilidades blandas...',
-  'La IA está tomando notas muy serias de ti...',
-  'Casi listo... bueno, casi casi.',
-] as const
-
-// ── Step labels ───────────────────────────────────────────────────────────────
-
-const CV_STEP_LABELS = [
-  'Analizando la vacante',
-  'Leyendo tu CV y perfil',
-  'Adaptando tu CV a esta posición',
-  'Redactando carta de presentación',
-  'Preparando preguntas de entrevista',
-  'Generando plan de estudio',
-  'Empaquetando todo',
+  'Gracias por tu espera, Joberto se está terminando su tacita de café. ☕️🐙',
+  'A Joberto se le hizo tarde pero viene nadando en camino. 🏊‍♂️💨',
+  'Joberto está desenredando sus tentáculos para teclear más rápido. ⌨️➰',
+  '¡Un segundo! A Joberto se le cayó la pluma y la está buscando con la lupa. 🖊️🔍',
+  'Joberto está revisando su libro de hacks para la búsqueda de empleo. ✨📖',
+  'Esperando a que Joberto termine de acomodarse los lentes. 👓👌',
+  'Analizando tu CV con 8 tentáculos a la vez... 🧠🐙📊',
+  'Joberto está usando su celular para llamar a sus contactos en las empresas. 📞💼',
+  'Sincronizando tus datos con el "Océano de Vacantes"... 🌊🔗',
+  'Joberto está puliendo los detalles de tu perfil para que brille. ✨✨',
+  'Buscando el "match" perfecto en nuestra base de datos... 🎯💻',
+  'Joberto está trabajando en ello... 🐙🛠️',
+  'Un momento, por favor... ⏳',
+  'Casi listo... ✨',
 ] as const
 
 // Delays (ms) for steps 2-7; step 1 is visible from mount (visibleCount starts at 1)
@@ -49,7 +42,11 @@ interface CvGenerationScreenProps {
 const CvGenerationScreen: React.FC<CvGenerationScreenProps> = ({ done }) => {
   // Step 1 is always visible; the rest appear progressively
   const [visibleCount, setVisibleCount] = useState(1)
-  const [quipIndex, setQuipIndex] = useState(0)
+
+  // Randomize 7 quips from the pool once per mount
+  const randomizedLabels = useMemo(() => {
+    return [...LOADING_QUIPS].sort(() => Math.random() - 0.5).slice(0, 7)
+  }, [])
 
   useEffect(() => {
     if (done) return // all steps shown instantly via displayCount when done
@@ -59,15 +56,7 @@ const CvGenerationScreen: React.FC<CvGenerationScreenProps> = ({ done }) => {
     return () => timers.forEach(window.clearTimeout)
   }, [done])
 
-  useEffect(() => {
-    if (done) return
-    const id = window.setInterval(() => {
-      setQuipIndex((i) => (i + 1) % LOADING_QUIPS.length)
-    }, 4_000)
-    return () => window.clearInterval(id)
-  }, [done])
-
-  const displayCount = done ? CV_STEP_LABELS.length : visibleCount
+  const displayCount = done ? randomizedLabels.length : visibleCount
 
   return (
     <div
@@ -80,6 +69,18 @@ const CvGenerationScreen: React.FC<CvGenerationScreenProps> = ({ done }) => {
         transition: 'background-color 0.7s ease',
       }}
     >
+      {/* ── Joberto Video ── */}
+      <div className="flex justify-center mb-4">
+        <video
+          src={jobertoAssets.loaderVideoMp4}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="h-28 w-28 rounded-2xl object-cover shadow-lg"
+          style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
+        />
+      </div>
       {/* ── Pulsing stars ── */}
       <div className="mb-6 flex justify-center gap-3" aria-hidden="true">
         {[0, 0.2, 0.4, 0.6, 0.8].map((d) => (
@@ -104,13 +105,6 @@ const CvGenerationScreen: React.FC<CvGenerationScreenProps> = ({ done }) => {
           <p className="text-sm" style={{ color: 'rgba(255,255,255,0.7)' }}>
             Esto tarda entre 30 y 60 segundos
           </p>
-          <p
-            key={quipIndex}
-            className="text-xs italic"
-            style={{ color: 'rgba(255,255,255,0.5)', transition: 'opacity 0.5s ease' }}
-          >
-            {LOADING_QUIPS[quipIndex]}
-          </p>
         </div>
       )}
 
@@ -119,14 +113,14 @@ const CvGenerationScreen: React.FC<CvGenerationScreenProps> = ({ done }) => {
         className="mx-auto mt-6 max-w-xs space-y-3"
         aria-label="Progreso de generación"
       >
-        {CV_STEP_LABELS.map((label, i) => {
+        {randomizedLabels.map((label, i) => {
           const visible = i < displayCount
           const complete = done || i < displayCount - 1
           const active = !done && i === displayCount - 1
 
           return (
             <li
-              key={label}
+              key={`${label}-${i}`}
               className="flex items-center gap-3"
               style={{ opacity: visible ? 1 : 0, transition: 'opacity 0.5s ease' }}
               aria-hidden={!visible}

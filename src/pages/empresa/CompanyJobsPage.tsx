@@ -296,11 +296,11 @@ const CompanyJobsPage: React.FC = () => {
                   setPageSize(Number(e.target.value))
                   setCurrentPage(1)
                 }}
-                className="text-sm border rounded px-2 py-1 bg-white outline-none"
-                style={{ borderColor: 'var(--postula-border)', color: 'var(--postula-text)' }}
+                className="text-sm border rounded px-3 py-1 outline-none transition-colors"
+                style={{ backgroundColor: 'var(--postula-bg)', borderColor: 'var(--postula-border)', color: 'var(--postula-text)' }}
               >
-                <option value={5}>5</option>
-                <option value={10}>10</option>
+                <option value={5} style={{ backgroundColor: 'var(--postula-bg)', color: 'var(--postula-text)' }}>5</option>
+                <option value={10} style={{ backgroundColor: 'var(--postula-bg)', color: 'var(--postula-text)' }}>10</option>
               </select>
             </div>
             

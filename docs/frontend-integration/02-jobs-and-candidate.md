@@ -221,6 +221,76 @@ Flujo recomendado:
 3. Revisar en editor.
 4. Guardar en perfil candidato.
 
+### Shape del payload para `generate-cv-draft`
+
+`POST /api/v1/profile/generate-cv-draft` acepta el shape viejo y uno enriquecido.
+
+Campos globales nuevos y opcionales:
+
+```json
+{
+  "years_of_experience": 4,
+  "target_role": "Desarrollador Backend",
+  "target_industry": "Tecnologia"
+}
+```
+
+Estos campos ayudan a que la IA redacte un CV mas creible y mejor orientado al puesto objetivo. No reemplazan al resto del payload.
+
+### Shape de experiencia
+
+En experiencia laboral, backend sigue sin recibir un campo separado `responsibilities`.
+El payload minimo compatible por empleo sigue siendo:
+
+```json
+{
+  "company": "ACME Corp",
+  "position": "Backend Developer",
+  "start_date": "2022",
+  "end_date": "2024",
+  "achievements": [
+    "Responsabilidad o logro 1",
+    "Responsabilidad o logro 2"
+  ]
+}
+```
+
+Reglas:
+
+- `experience` acepta hasta 6 entradas.
+- `experience[].achievements` debe ser un array de strings.
+- Cada string individual dentro de `experience[].achievements[]` acepta hasta `2000` caracteres.
+- Si frontend separa visualmente "responsabilidades" y "logros clave", ambas deben mapearse a ese mismo array `achievements`.
+
+El payload enriquecido por empleo ahora tambien puede incluir:
+
+```json
+{
+  "company": "ACME Corp",
+  "position": "Analista de operaciones",
+  "start_date": "2022",
+  "end_date": "2024",
+  "context_or_area": "Atencion a clientes y soporte operativo",
+  "main_responsibility": "Seguimiento de incidencias y coordinacion de casos",
+  "tools_or_methods_used": ["CRM", "Excel", "llamadas"],
+  "what_you_improved_or_delivered": "Mejor control del seguimiento de casos",
+  "challenge_faced": "Volumen alto de solicitudes",
+  "result_or_impact": "Continuidad en la atencion y mejor trazabilidad",
+  "achievements": [
+    "Documente y di seguimiento a incidencias prioritarias."
+  ]
+}
+```
+
+Reglas adicionales:
+
+- Todos los campos nuevos son opcionales.
+- `tools_or_methods_used` debe ser `string[]`, no texto libre unico.
+- Los nuevos campos no sustituyen `achievements`; complementan el contexto.
+- El backend usa estos campos para mejorar la redaccion del CV, pero sigue aceptando payloads viejos sin romper compatibilidad.
+- `POST /api/v1/profile/generate-cv-draft` no guarda el draft del wizard. Solo devuelve `cv_text` y derivados. Frontend no debe rehidratar el wizard desde `cv_text`.
+- La unica fuente de verdad para restaurar el wizard sigue siendo `GET /api/v1/profile/wizard`.
+
 ## Perfil del candidato
 
 - `GET /api/v1/profile`
@@ -258,6 +328,13 @@ Reglas:
 | `years_of_experience` | int 0-60\|null | |
 | `availability` | `immediate\|not_looking\|from_date\|null` | |
 | `available_from` | date\|null | Requerido si `availability = from_date` |
+| `work_modality` | `remote\|onsite\|both\|null` | |
+| `desired_title` | string max:200\|null | |
+| `desired_location` | string max:200\|null | |
+| `preferred_positions` | string[]\|null | Max 3 items |
+| `cv_text` | string max:50000\|null | Dispara regeneracion de embedding |
+
+> **Nota:** `seniority_level` ya no se acepta. Enviar ese campo no tiene efecto.
 
 ## Simulador de entrevistas IA
 
@@ -269,6 +346,7 @@ Endpoints:
 - `POST /api/v1/candidate/interview-simulations`
 - `GET /api/v1/candidate/interview-simulations/{id}`
 - `POST /api/v1/candidate/interview-simulations/{id}/answers`
+- `POST /api/v1/candidate/interview-simulations/{id}/transcribe-answer`
 
 ### Crear entrevista
 
@@ -298,6 +376,68 @@ Reglas:
 
 La API avanza una pregunta por request. Al responder la pregunta 15, backend genera el diagnostico con IA y marca la simulacion como `completed`.
 
+### Transcribir audio
+
+Este endpoint es una capa previa para UX con microfono. No guarda el audio, no guarda `answer_text` y no avanza la entrevista.
+
+Request `multipart/form-data`:
+
+```txt
+audio: File
+```
+
+MIME permitidos:
+
+- `audio/webm`
+- `video/webm`
+- `audio/mpeg`
+- `audio/mp4`
+- `video/mp4`
+- `audio/wav`
+- `audio/x-wav`
+- `audio/ogg`
+- `application/ogg`
+- `audio/x-m4a`
+- `audio/aac`
+
+Tamano maximo: 10 MB.
+
+Nota para navegadores: `MediaRecorder` en Chrome, Edge y Brave puede producir `video/webm` o `audio/webm;codecs=opus` aunque la grabacion sea solo de audio. Backend normaliza esos MIME y tambien acepta `application/octet-stream` solo cuando el archivo tiene extension de audio conocida o la firma binaria corresponde a un contenedor de audio soportado. No hace falta transcodificar con Web Audio API para v1.
+
+Si el navegador envia el archivo con nombre generico como `blob`, backend deriva un nombre seguro con extension (`answer.webm`, `answer.ogg`, etc.) antes de enviarlo a OpenAI. Aun asi, frontend debe preferir mandar un `File` con nombre estable para reducir ambiguedad.
+
+Response:
+
+```json
+{
+  "ok": true,
+  "data": {
+    "transcript": "Texto transcrito de la respuesta.",
+    "language": "es"
+  }
+}
+```
+
+Flujo recomendado en frontend:
+
+1. Grabar audio.
+2. Envolver el `Blob` en un `File` con nombre y tipo estables, por ejemplo `answer.webm`.
+3. Enviar a `transcribe-answer`.
+4. Poner `data.transcript` en el textarea.
+5. Permitir edicion manual.
+6. Enviar el texto final a `/answers`.
+
+Ejemplo:
+
+```ts
+const type = blob.type || 'audio/webm'
+const file = new File([blob], 'answer.webm', { type })
+const formData = new FormData()
+formData.append('audio', file)
+// No configurar Content-Type manualmente; el navegador debe agregar el boundary multipart.
+await api.post(`/candidate/interview-simulations/${simulationId}/transcribe-answer`, formData)
+```
+
 Campos relevantes de respuesta:
 
 - `language_mode`: `es`, `en`, `mixed`
@@ -324,13 +464,7 @@ Errores relevantes:
 | `INTERVIEW_SIMULATION_NOT_FOUND` | 404 | Simulacion o pregunta actual no encontrada |
 | `VALIDATION_ERROR` | 422 | Payload invalido |
 | `GENERATION_FAILED` | 503 | Fallo al generar diagnostico |
-| `work_modality` | `remote\|onsite\|both\|null` | |
-| `desired_title` | string max:200\|null | |
-| `desired_location` | string max:200\|null | |
-| `preferred_positions` | string[]\|null | Max 3 items |
-| `cv_text` | string max:50000\|null | Dispara regeneracion de embedding |
-
-> **Nota:** `seniority_level` ya no se acepta. Enviar ese campo no tiene efecto.
+| `TRANSCRIPTION_FAILED` | 503 | Fallo al transcribir audio |
 
 ### Comportamiento de `availability = not_looking`
 

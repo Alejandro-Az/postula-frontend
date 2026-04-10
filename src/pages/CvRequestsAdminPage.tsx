@@ -151,24 +151,26 @@ const CvRequestsAdminPage: React.FC = () => {
     const columns = useMemo<ColumnDef<AdminCvRequest>[]>(
         () => [
             {
-                accessorKey: 'company_name',
+                id: 'company',
                 header: 'Empresa',
-                cell: ({ getValue }) => (
-                    <span className="font-medium text-[#F0EDE6]">{getValue() as string}</span>
+                cell: ({ row }) => (
+                    <span className="font-medium text-[#F0EDE6]">{row.original.company?.name ?? '—'}</span>
                 ),
             },
             {
-                accessorKey: 'candidate_alias',
+                id: 'candidate',
                 header: 'Candidato',
-                cell: ({ getValue }) => (
-                    <span className="text-[#7A8394]">{getValue() as string}</span>
-                ),
+                cell: ({ row }) => {
+                    const c = row.original.candidate;
+                    const label = c?.name || c?.email || 'Sin candidato';
+                    return <span className="text-[#7A8394]">{label}</span>;
+                },
             },
             {
-                accessorKey: 'job_title',
+                id: 'job',
                 header: 'Vacante',
-                cell: ({ getValue }) => (
-                    <span className="text-[#F0EDE6]">{getValue() as string}</span>
+                cell: ({ row }) => (
+                    <span className="text-[#F0EDE6]">{row.original.job?.title ?? '—'}</span>
                 ),
             },
             {
@@ -396,21 +398,23 @@ const CvRequestsAdminPage: React.FC = () => {
                                 <p className="text-xs font-semibold uppercase tracking-wider text-[#7A8394]">
                                     Empresa
                                 </p>
-                                <p className="mt-1 text-[#F0EDE6]">{viewingRequest.company_name}</p>
+                                <p className="mt-1 text-[#F0EDE6]">{viewingRequest.company?.name ?? '—'}</p>
                             </div>
 
                             <div>
                                 <p className="text-xs font-semibold uppercase tracking-wider text-[#7A8394]">
                                     Candidato
                                 </p>
-                                <p className="mt-1 text-[#F0EDE6]">{viewingRequest.candidate_alias}</p>
+                                <p className="mt-1 text-[#F0EDE6]">
+                                    {viewingRequest.candidate?.name || viewingRequest.candidate?.email || 'Sin candidato'}
+                                </p>
                             </div>
 
                             <div>
                                 <p className="text-xs font-semibold uppercase tracking-wider text-[#7A8394]">
                                     Vacante
                                 </p>
-                                <p className="mt-1 text-[#F0EDE6]">{viewingRequest.job_title}</p>
+                                <p className="mt-1 text-[#F0EDE6]">{viewingRequest.job?.title ?? '—'}</p>
                             </div>
 
                             <div>

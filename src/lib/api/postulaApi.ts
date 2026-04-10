@@ -12,6 +12,7 @@ export interface RegisterInvitedPayload {
   email: string
   password: string
   password_confirmation: string
+  is_open_to_work?: boolean
 }
 
 export interface RegisterInvitedResponse {
